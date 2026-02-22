@@ -12,7 +12,7 @@ import {
   TIME_FORMAT,
 } from "@/utils/constants";
 import { combineDateTime, formatTime, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   AppointmentStatusEnum,
   AppointmentType,
@@ -78,7 +78,6 @@ type Props = {
 };
 
 const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
   const theme = useMantineTheme();
@@ -267,6 +266,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
             error_message: e.message,
             error_url: pathname,
             error_function: "handleCancelAppointment",
+            error_user_email: userData.email,
             error_user_id: userData.id,
           },
         });

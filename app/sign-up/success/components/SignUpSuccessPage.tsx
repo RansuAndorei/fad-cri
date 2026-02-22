@@ -1,7 +1,8 @@
 "use client";
 
 import { insertError } from "@/app/actions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   Button,
   Center,
@@ -20,10 +21,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getEmailResendTimer } from "../../actions";
 import { resendEmail } from "../actions";
-import { isAppError } from "@/utils/functions";
 
 const SignUpSuccessPage = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const emailQuery = searchParams.get("email");

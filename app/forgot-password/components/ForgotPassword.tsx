@@ -2,7 +2,7 @@
 
 import { insertError } from "@/app/actions";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   Alert,
   Anchor,
@@ -33,7 +33,6 @@ import { useState } from "react";
 import { sendResetPasswordEmail } from "../actions";
 
 const ForgotPasswordPage = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";

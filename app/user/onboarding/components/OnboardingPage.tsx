@@ -3,7 +3,7 @@
 import { insertError, insertUser, uploadImage } from "@/app/actions";
 import { useUserActions, useUserData } from "@/stores/useUserStore";
 import { formatDate, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { GenderEnum, OnboardingFormValues } from "@/utils/types";
 import { Button, Container, Group, Stepper, Title } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
@@ -17,7 +17,6 @@ import ProfileSetup from "./ProfileSetup";
 import Summary from "./Summary";
 
 const OnboardingPage = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const userData = useUserData();
 
   const router = useRouter();

@@ -4,7 +4,7 @@ import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { LATE_FEE_LABEL_LIST } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { SettingsEnum } from "@/utils/types";
 import {
   Badge,
@@ -33,7 +33,6 @@ type Props = {
 };
 
 const FinancialSettingsPage = ({ financialData }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const theme = useMantineTheme();
   const pathname = usePathname();
   const userData = useUserData();

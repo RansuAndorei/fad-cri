@@ -3,7 +3,7 @@
 import { insertError, uploadImage } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { combineDateTime, formatDecimal, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { AttachmentTableInsert, BookingFormValues, PaymentMethod } from "@/utils/types";
 import {
   Alert,
@@ -29,7 +29,6 @@ type Props = {
 };
 
 const Payment = ({ handleStepChange }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

@@ -3,7 +3,8 @@
 import { insertError, uploadImage } from "@/app/actions";
 import PasswordInputWithStrengthMeter from "@/app/sign-up/components/PasswordInputWithStrengthMeter";
 import { useUserActions, useUserData, useUserProfile } from "@/stores/useUserStore";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import { UserProfilePasswordType } from "@/utils/types";
 import {
   Avatar,
@@ -46,10 +47,8 @@ import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { resetPassword, updateUser } from "../actions";
 import ProfileSkeleton from "./ProfileSkeleton";
-import { isAppError } from "@/utils/functions";
 
 const UserProfileSettingsPage = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const theme = useMantineTheme();
   const pathname = usePathname();
   const computedColorScheme = useComputedColorScheme();

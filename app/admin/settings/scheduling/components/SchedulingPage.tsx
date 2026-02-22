@@ -4,7 +4,7 @@ import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { DAYS_OF_THE_WEEK } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { DaysEnum, ScheduleSlotTableRow } from "@/utils/types";
 import {
   ActionIcon,
@@ -36,7 +36,6 @@ type Props = {
 };
 
 const SchedulingPage = ({ scheduleSlotData }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const theme = useMantineTheme();
   const pathname = usePathname();
   const userData = useUserData();

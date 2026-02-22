@@ -3,7 +3,7 @@
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { formatPeso, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { ServiceTypeTableRow } from "@/utils/types";
 import {
   Badge,
@@ -41,7 +41,6 @@ type Props = {
 };
 
 const ServiceTypePage = ({ serviceTypeData }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
   const router = useRouter();

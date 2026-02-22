@@ -7,7 +7,7 @@ import HeroSection from "@/app/components/Shared/HeroSection/HeroSection";
 import { useUserData } from "@/stores/useUserStore";
 import { DATE_FORMAT, DAYS_OF_THE_WEEK, TIME_FORMAT } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   Alert,
   Badge,
@@ -59,7 +59,6 @@ type Props = {
 };
 
 const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const theme = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
   const userData = useUserData();

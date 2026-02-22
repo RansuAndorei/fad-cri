@@ -5,7 +5,8 @@ import { insertError } from "@/app/actions";
 import { useLoadingActions } from "@/stores/useLoadingStore";
 import { useUserData } from "@/stores/useUserStore";
 import { ADMIN_NAVIGATION_ITEMS, HELP_TAB_LIST, TAB_LIST } from "@/utils/constants";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   Box,
   Burger,
@@ -42,10 +43,8 @@ import { useEffect, useState } from "react";
 import ProfileDropdown from "../ProfileDropdown/ProfileDropdown";
 import ColorSchemeToggle from "./ColorSchemeToggle";
 import classes from "./Header.module.css";
-import { isAppError } from "@/utils/functions";
 
 const Header = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const router = useRouter();
   const pathname = usePathname();
   const userData = useUserData();

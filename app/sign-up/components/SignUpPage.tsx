@@ -4,7 +4,7 @@ import { insertError } from "@/app/actions";
 import OAuth from "@/app/components/OAuth/OAuth";
 import { SMALL_SCREEN } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { SignUpFormValues } from "@/utils/types";
 import {
   Box,
@@ -31,7 +31,6 @@ import { checkIfEmailExists, signUpUser } from "../actions";
 import PasswordInputWithStrengthMeter from "./PasswordInputWithStrengthMeter";
 
 const SignUpPage = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const router = useRouter();
   const pathname = usePathname();
   const smallScreen = useMediaQuery(SMALL_SCREEN);

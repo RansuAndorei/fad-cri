@@ -2,7 +2,7 @@ import { insertError } from "@/app/actions";
 import { useIsLoading, useLoadingActions } from "@/stores/useLoadingStore";
 import { useUserData, useUserProfile } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   Avatar,
   Box,
@@ -20,7 +20,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const ProfileDropdown = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const router = useRouter();
   const isLoading = useIsLoading();

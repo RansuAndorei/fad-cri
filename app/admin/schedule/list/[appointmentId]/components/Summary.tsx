@@ -3,7 +3,6 @@ import { updateAppointment } from "@/app/api/paymongo/webhook/actions";
 import { getDateAppointments, recheckSchedule } from "@/app/user/booking/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { combineDateTime, formatWordDate, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
 import { AppointmentType, RescheduleScheduleType, ScheduleSlotTableRow } from "@/utils/types";
 import {
   ActionIcon,
@@ -31,11 +30,12 @@ import { IconExclamationCircle, IconHistory, IconInfoCircle } from "@tabler/icon
 import { toUpper } from "lodash";
 import moment from "moment";
 
+import { TIME_FORMAT } from "@/utils/constants";
+import { supabaseClient } from "@/utils/supabase/client";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { fetchBlockedSchedules } from "../../../calendar/actions";
-import { TIME_FORMAT } from "@/utils/constants";
 
 type Props = {
   appointmentData: AppointmentType;
@@ -45,7 +45,6 @@ type Props = {
 };
 
 const Summary = ({ appointmentData, serverTime, scheduleSlot, maxScheduleDateMonth }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

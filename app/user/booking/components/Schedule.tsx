@@ -3,7 +3,7 @@ import { fetchBlockedSchedules } from "@/app/admin/schedule/calendar/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { TIME_FORMAT } from "@/utils/constants";
 import { formatWordDate, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { BookingFormValues, ScheduleSlotTableRow } from "@/utils/types";
 import { Alert, Loader, Paper, Select, Stack, Title } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
@@ -23,7 +23,6 @@ type Props = {
 };
 
 const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

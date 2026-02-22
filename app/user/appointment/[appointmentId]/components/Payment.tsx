@@ -4,7 +4,7 @@ import { insertError } from "@/app/actions";
 import { getBookingFee } from "@/app/user/booking/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { formatDecimal, isAppError, statusToColor } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { PaymentMethod, PaymentTableRow } from "@/utils/types";
 import {
   Alert,
@@ -33,7 +33,6 @@ type Props = {
 };
 
 const Payment = ({ appointmentId, payment }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const userData = useUserData();
   const pathname = usePathname();
 

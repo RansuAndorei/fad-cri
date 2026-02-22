@@ -1,7 +1,7 @@
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { ROW_PER_PAGE } from "@/utils/constants";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { isAppError } from "@/utils/functions";
 import { DashboardClientType, DashboardTypeType, StackedBarChartDataType } from "@/utils/types";
 import { Box, Flex, LoadingOverlay, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -19,7 +19,7 @@ import AppointmentStatusTracker from "./AppointmentStatusTracker";
 import ClientTable from "./ClientTable/ClientTable";
 import MonthlyStatistics from "./MonthlyStatistics";
 import TypeTable from "./TypeTable/TypeTable";
-import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 
 type Props = {
   startDateFilter: Date | null;
@@ -29,7 +29,6 @@ type Props = {
 };
 
 const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

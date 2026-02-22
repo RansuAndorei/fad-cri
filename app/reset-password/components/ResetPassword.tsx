@@ -4,7 +4,7 @@ import { insertError } from "@/app/actions";
 import PasswordInputWithStrengthMeter from "@/app/sign-up/components/PasswordInputWithStrengthMeter";
 import { useUserData } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { SignUpFormValues } from "@/utils/types";
 import {
   Box,
@@ -28,7 +28,6 @@ import { FormProvider, useForm } from "react-hook-form";
 import { resetPassword } from "../actions";
 
 const ResetPasswordPage = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const router = useRouter();
   const userData = useUserData();

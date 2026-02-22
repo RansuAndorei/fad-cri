@@ -2,7 +2,8 @@
 
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import { ServiceTypeTableInsert, ServiceTypeTableRow } from "@/utils/types";
 import { DragDropContext, Draggable, Droppable, DropResult } from "@hello-pangea/dnd";
 import {
@@ -28,7 +29,6 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { insertServiceType, updateServiceType } from "../../actions";
 import { checkServiceType } from "../actions";
-import { isAppError } from "@/utils/functions";
 
 type DraggableListProps = {
   label: string;
@@ -125,7 +125,6 @@ type Props = {
 };
 
 const CreateServiceTypePage = ({ serviceTypeData }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const router = useRouter();
   const pathname = usePathname();
   const userData = useUserData();

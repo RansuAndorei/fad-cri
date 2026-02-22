@@ -10,7 +10,7 @@ import {
   isAppError,
   statusToColor,
 } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { AppointmentStatusEnum, AppointmentTableType, SelectDataType } from "@/utils/types";
 import {
   ActionIcon,
@@ -51,7 +51,6 @@ const AppointmentListPage = ({
   serviceTypeOptions,
   userList,
 }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const userData = useUserData();
   const router = useRouter();
   const pathname = usePathname();
@@ -119,6 +118,7 @@ const AppointmentListPage = ({
             error_message: e.message,
             error_url: pathname,
             error_function: "handleFetchAppointmentList",
+            error_user_email: userData.email,
             error_user_id: userData.id,
           },
         });

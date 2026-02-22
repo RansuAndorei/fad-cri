@@ -2,7 +2,8 @@
 
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import { ServiceTypeTableRow } from "@/utils/types";
 import {
   ActionIcon,
@@ -37,14 +38,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { deleteServiceType, getServiceTypeSettings } from "../actions";
-import { isAppError } from "@/utils/functions";
 
 type Props = {
   serviceTypeData: ServiceTypeTableRow[];
 };
 
 const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const theme = useMantineTheme();
   const pathname = usePathname();
   const userData = useUserData();

@@ -3,7 +3,7 @@
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import {
   ActionIcon,
   Badge,
@@ -33,7 +33,6 @@ type Props = {
 };
 
 const RemindersPage = ({ reminderList }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const theme = useMantineTheme();
   const pathname = usePathname();
   const userData = useUserData();

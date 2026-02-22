@@ -2,7 +2,7 @@ import { insertError } from "@/app/actions";
 import { isAppError } from "@/utils/functions";
 import { FacebookIcon } from "@/utils/icons/FacebookIcon";
 import { GoogleIcon } from "@/utils/icons/GoogleIcon";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { Button, Divider, Flex } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 
@@ -10,7 +10,6 @@ import { Provider } from "@supabase/supabase-js";
 import { usePathname } from "next/navigation";
 
 const OAuth = () => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
 
   const handleSignin = async (provider: Provider) => {

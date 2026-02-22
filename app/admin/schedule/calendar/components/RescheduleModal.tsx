@@ -1,8 +1,9 @@
 import { insertError } from "@/app/actions";
 import { getDateAppointments } from "@/app/user/booking/actions";
 import { useUserData } from "@/stores/useUserStore";
+import { TIME_FORMAT } from "@/utils/constants";
 import { formatWordDate, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { RescheduleScheduleType, ScheduleSlotTableRow } from "@/utils/types";
 import { Alert, Button, Flex, Loader, Modal, Select, Stack } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
@@ -14,7 +15,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { fetchBlockedSchedules } from "../actions";
-import { TIME_FORMAT } from "@/utils/constants";
 
 type Props = {
   rescheduleModalOpened: boolean;
@@ -33,7 +33,6 @@ const RescheduleModal = ({
   scheduleSlot,
   openSelectedAppointmentModal,
 }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

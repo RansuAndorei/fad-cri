@@ -5,7 +5,7 @@ import { getDateAppointments, recheckSchedule } from "@/app/user/booking/actions
 import { useUserData } from "@/stores/useUserStore";
 import { TIME_FORMAT } from "@/utils/constants";
 import { combineDateTime, formatWordDate, isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { AppointmentType, RescheduleScheduleType, ScheduleSlotTableRow } from "@/utils/types";
 import {
   ActionIcon,
@@ -55,7 +55,6 @@ const Summary = ({
   specificAddress,
   pinLocation,
 }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

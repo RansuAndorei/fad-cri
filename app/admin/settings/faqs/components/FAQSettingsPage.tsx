@@ -4,7 +4,6 @@ import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { FAQS_DATA } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseBrowserClient } from "@/utils/supabase/client";
 import { FAQCategoryEnum, FAQSettingsType } from "@/utils/types";
 import {
   Accordion,
@@ -36,6 +35,7 @@ import { useRef, useState } from "react";
 import { v4 } from "uuid";
 import { insertFAQs } from "../actions";
 
+import { supabaseClient } from "@/utils/supabase/client";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 
 type Props = {
@@ -47,7 +47,6 @@ type FormValues = {
 };
 
 const FAQSettingsPage = ({ faqList }: Props) => {
-  const supabaseClient = createSupabaseBrowserClient();
   const pathname = usePathname();
   const userData = useUserData();
 

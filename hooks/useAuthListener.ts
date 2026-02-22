@@ -3,7 +3,7 @@
 import { insertError } from "@/app/actions";
 import { useUserActions } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
-import { supabaseClient } from "@/utils/supabase/single-client";
+import { supabaseClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
