@@ -220,7 +220,7 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                 return (
                   <Accordion.Item key={category} value={category}>
                     <Accordion.Control>
-                      <Group justify="space-between">
+                      <Group justify="space-between" mr="xs">
                         <Text fw={600}>{FAQS_DATA[category].label}</Text>
                         <Badge color={FAQS_DATA[category].color}>{list.length}</Badge>
                       </Group>
