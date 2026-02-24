@@ -1,7 +1,6 @@
 "use client";
 
 import { Box, Button, Stack, Text, Title, useMantineColorScheme } from "@mantine/core";
-import Image from "next/image";
 import Link from "next/link";
 
 const HeroSection = () => {
@@ -24,13 +23,18 @@ const HeroSection = () => {
       }}
     >
       {/* Background Image */}
-      <Image
-        src="/images/background.jpeg"
-        alt="FAD CRI background"
-        fill
-        style={{ objectFit: "cover" }}
-        priority
-        unoptimized
+      <Box
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          backgroundImage: `url(/images/background.jpeg)`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          zIndex: 0,
+        }}
       />
 
       {/* Overlay Color */}

@@ -107,20 +107,18 @@ const GuidelinesPage = ({
   ];
 
   const dos = [
+    "Apply cuticle oil time to time daily",
+    "Use nail file when trimming nails",
+    "Fills / maintenance every 2-4 weeks for best nail care results",
+    "Return for proper removal",
+  ];
+
+  const donts = [
     "Do not use your nails as tools. Use your fingers",
     "Do not peel your nail enhancement",
     "Do not DIY removals",
     "Do not skip appointments for fills/maintenance",
     "Avoid harsh chemicals without gloves",
-  ];
-
-  const donts = [
-    "Do not pick or peel gel polish",
-    "Avoid excessive water exposure in first 24 hours",
-    "Do not use nails as tools",
-    "Avoid harsh chemicals without gloves",
-    "Do not skip appointments for fills/maintenance",
-    "Avoid DIY removal of gel or extensions",
   ];
 
   return (
