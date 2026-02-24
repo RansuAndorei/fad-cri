@@ -106,6 +106,14 @@ const GuidelinesPage = ({
     },
   ];
 
+  const dos = [
+    "Do not use your nails as tools. Use your fingers",
+    "Do not peel your nail enhancement",
+    "Do not DIY removals",
+    "Do not skip appointments for fills/maintenance",
+    "Avoid harsh chemicals without gloves",
+  ];
+
   const donts = [
     "Do not pick or peel gel polish",
     "Avoid excessive water exposure in first 24 hours",
@@ -113,15 +121,6 @@ const GuidelinesPage = ({
     "Avoid harsh chemicals without gloves",
     "Do not skip appointments for fills/maintenance",
     "Avoid DIY removal of gel or extensions",
-  ];
-
-  const dos = [
-    "Moisturize hands and cuticles daily",
-    "Wear gloves when cleaning or washing dishes",
-    "File nails in one direction only",
-    "Apply cuticle oil regularly",
-    "Book fills/maintenance every 2-3 weeks",
-    "Return for professional removal",
   ];
 
   return (

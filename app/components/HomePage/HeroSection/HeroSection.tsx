@@ -30,6 +30,7 @@ const HeroSection = () => {
         fill
         style={{ objectFit: "cover" }}
         priority
+        unoptimized
       />
 
       {/* Overlay Color */}
