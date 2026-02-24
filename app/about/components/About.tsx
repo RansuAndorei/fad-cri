@@ -307,7 +307,7 @@ const AboutPage = ({
                 Today, Fad Cri is proud to serve hundreds of clients from various places who have
                 trusted us. We’ve built more than a business. We’ve built not only a
                 client-technician bond but also strong and deep relationship. We’ve also built a
-                community of people who, share our values, appreciate quality and creativity, and
+                community of people who share our values, appreciate quality and creativity, and
                 embrace the confidence that comes with it.
               </Text>
             </Stack>

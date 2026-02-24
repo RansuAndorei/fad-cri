@@ -68,42 +68,40 @@ const GuidelinesPage = ({
       icon: IconCalendar,
       title: "Booking & Appointments",
       points: [
-        "Book appointments online by pc or phone",
-        "Arrive 5-10 minutes early for check-in",
-        "10-minute grace period for late arrivals",
+        "Book your appointment online by PC or mobile",
+        "Arriving 5-10mins early for check-in is highly appreciated",
+        "10 minute grace period for late arrivals",
         "Appointments are confirmed via web application",
-        "Walk-ins welcome based on availability",
+        "By appointment. Walk-ins are welcome based on availability",
       ],
     },
     {
       icon: IconCurrencyPeso,
       title: "Payment & Fees",
       points: [
-        `${formatPeso(bookingFee)} booking fee required to secure appointment`,
-        "Booking fee applies to total service cost",
-        "Accept cash and GCash",
-        "Payment due at time of service",
-        "Prices subject to change without notice",
+        `${formatPeso(bookingFee)} reservation fee is required to secure your slot which is deductible to your total service cost`,
+        "We accept cash or online banking payments",
+        "Transparency every after service",
+        "Prices subject to change without prior notice",
       ],
     },
     {
       icon: IconX,
-      title: "Cancellation Policy",
+      title: "Rescheduling & Cancellation",
       points: [
-        "Rescheduling is allowed only once.",
-        "No-show: Booking fee forfeited",
-        "Emergency exceptions considered case-by-case",
+        "Rescheduling is allowed only once within the same month, 3 days prior to your appointment",
+        "Cancellation is allowed, fee applies",
+        "No-show: Cancelled appointment, fee applies",
+        "Emergency exceptions are always considered ",
       ],
     },
     {
       icon: IconShieldCheck,
       title: "Health & Safety",
       points: [
-        "All tools sterilized in hospital-grade autoclave",
-        "Disposable files and buffers used per client",
-        "Workstations sanitized between appointments",
-        "Premium products from trusted brands",
-        "Notify us of allergies or sensitivities",
+        "All tools are sterilized every client",
+        "Disposables are used per client",
+        "Work stations are sanitized between clients",
       ],
     },
   ];
@@ -185,7 +183,7 @@ const GuidelinesPage = ({
                 </Group>
               </Badge>
               <Title order={2} ta="center">
-                Salon Policies
+                HOME-BASED PRIVATE NAIL STUDIO GUIDELINES AND POLICIES
               </Title>
               <Text size="lg" c="dimmed" ta="center" maw={700}>
                 Important policies to ensure a great experience for everyone
