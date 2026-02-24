@@ -1,5 +1,4 @@
 import { insertError } from "@/app/actions";
-import { fetchSystemSettings } from "@/app/admin/settings/actions";
 import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { AppointmentType, ScheduleSlotTableRow } from "@/utils/types";
 import { redirect } from "next/navigation";
@@ -31,21 +30,18 @@ const Page = async ({ params, searchParams }: Props) => {
 
   let appointmentData: AppointmentType;
   let scheduleSlot: ScheduleSlotTableRow[] = [];
-  let maxScheduleDateMonth: number;
   const serverTime = moment.tz(TIME_ZONE).format(DATE_AND_TIME_FORMAT);
   try {
-    const [appointment, scheduleSlotData, settingsData] = await Promise.all([
+    const [appointment, scheduleSlotData] = await Promise.all([
       getAppointmentData(supabaseClient, {
         appointmentId,
         userId: user.id,
         isCancelled: status === "cancelled",
       }),
       fetchScheduleSlot(supabaseClient),
-      fetchSystemSettings(supabaseClient, { keyList: ["MAX_SCHEDULE_DATE_MONTH"] }),
     ]);
     appointmentData = appointment;
     scheduleSlot = scheduleSlotData;
-    maxScheduleDateMonth = Number(settingsData.MAX_SCHEDULE_DATE_MONTH.system_setting_value);
   } catch (e) {
     if (isAppError(e)) {
       const pathname = `/user/appointment/${appointmentId}`;
@@ -69,7 +65,6 @@ const Page = async ({ params, searchParams }: Props) => {
       appointmentData={appointmentData}
       serverTime={serverTime}
       scheduleSlot={scheduleSlot}
-      maxScheduleDateMonth={maxScheduleDateMonth}
     />
   );
 };

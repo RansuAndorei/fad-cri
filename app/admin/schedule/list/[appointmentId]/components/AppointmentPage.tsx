@@ -17,15 +17,9 @@ type Props = {
   appointmentData: AppointmentType;
   serverTime: string;
   scheduleSlot: ScheduleSlotTableRow[];
-  maxScheduleDateMonth: number;
 };
 
-const AppointmentPage = ({
-  appointmentData,
-  serverTime,
-  scheduleSlot,
-  maxScheduleDateMonth,
-}: Props) => {
+const AppointmentPage = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
   return (
     <Container size="md" py="xl">
       <Group mb="md" wrap="nowrap">
@@ -58,7 +52,6 @@ const AppointmentPage = ({
             appointmentData={appointmentData}
             serverTime={serverTime}
             scheduleSlot={scheduleSlot}
-            maxScheduleDateMonth={maxScheduleDateMonth}
           />
         </Tabs.Panel>
 

@@ -22,9 +22,11 @@ export const deleteServiceType = async (
 ) => {
   const { serviceTypeId } = params;
 
+  const serverTime = await getServerTime(supabaseClient);
   const { error } = await supabaseClient
     .from("service_type_table")
     .update({
+      service_type_date_updated: serverTime,
       service_type_is_disabled: true,
     })
     .eq("service_type_id", serviceTypeId);

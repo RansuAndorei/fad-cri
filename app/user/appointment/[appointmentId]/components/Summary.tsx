@@ -42,7 +42,6 @@ type Props = {
   appointmentData: AppointmentType;
   serverTime: string;
   scheduleSlot: ScheduleSlotTableRow[];
-  maxScheduleDateMonth: number;
   specificAddress: string;
   pinLocation: string;
 };
@@ -51,7 +50,6 @@ const Summary = ({
   appointmentData,
   serverTime,
   scheduleSlot,
-  maxScheduleDateMonth,
   specificAddress,
   pinLocation,
 }: Props) => {
@@ -128,7 +126,6 @@ const Summary = ({
                 error={errors.scheduleDate?.message}
                 required
                 value={field.value || null}
-                minDate={moment(serverTime).add(1, "day").format()}
                 onChange={(value) => {
                   if (value) {
                     handleDateChange(value);
@@ -136,7 +133,16 @@ const Summary = ({
                 }}
                 disabled={isLoading}
                 rightSection={isLoading ? <Loader size={14} /> : null}
-                maxDate={moment(serverTime).add(maxScheduleDateMonth, "months").format()}
+                minDate={moment
+                  .min(
+                    moment.max(
+                      moment(appointmentData.appointment_schedule).startOf("month"),
+                      moment(serverTime).add(1, "day").startOf("day"),
+                    ),
+                    moment(appointmentData.appointment_schedule).endOf("month"),
+                  )
+                  .toDate()}
+                maxDate={moment(appointmentData.appointment_schedule).endOf("month").toDate()}
               />
             )}
           />

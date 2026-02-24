@@ -21,7 +21,7 @@ const DividerSection = () => {
       }}
     >
       <Title order={2} mb={20}>
-        Book Your Appointment Today
+        Book Fad Cri and experience the difference
       </Title>
       <Button
         variant="outline"
@@ -29,7 +29,7 @@ const DividerSection = () => {
         component={Link}
         href="/user/booking-info"
       >
-        Book an Appointment
+        Book your Appointment
       </Button>
     </Box>
   );

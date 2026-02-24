@@ -247,7 +247,7 @@ const GalleryPage = () => {
             style={{ lineHeight: 1.7, fontSize: 20 }}
           >
             Explore our collection of beautiful nail designs and transformations. From classic
-            elegance to bold statement pieces, see what&apos;s possible at FadCri.
+            elegance to bold statement pieces, see what&apos;s possible at Fad Cri.
           </Text>
         </Stack>
 

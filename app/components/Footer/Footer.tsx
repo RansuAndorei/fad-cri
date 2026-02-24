@@ -41,7 +41,7 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
       <Box mx="auto" w="100%" maw={1600}>
         <Flex justify="space-between" p="xl" gap="xl" wrap="wrap">
           <Stack style={{ flex: 1 }} gap="xs">
-            <Title order={4}>FadCri</Title>
+            <Title order={4}>Fad Cri</Title>
             <Stack gap={0}>
               {TAB_LIST.map(({ label, icon }) => {
                 const path = toLower(label) === "home" ? "/" : `/${label.split(" ").join("-")}`;

@@ -1,8 +1,8 @@
 import { insertError } from "@/app/actions";
+import { isAppError } from "@/utils/functions";
 import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { NextResponse } from "next/server";
 import { updateAppointment, updatePayment } from "./actions";
-import { isAppError } from "@/utils/functions";
 
 export async function POST(req: Request) {
   const supabaseClient = await createSupabaseServerClient();
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
             payment_status: "PAID",
             payment_external_id: paymentId,
             payment_date_paid: datePaid,
+            payment_date_updated: new Date().toISOString(),
           },
           paymentIntentId,
         }),
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
           payment_status: "FAILED",
           payment_failure_message: attributes.failed_message ?? "Unknown error",
           payment_failure_code: attributes.failed_code ?? null,
+          payment_date_updated: new Date().toISOString(),
         },
         paymentIntentId,
       });

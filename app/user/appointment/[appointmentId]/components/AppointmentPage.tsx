@@ -20,7 +20,6 @@ type Props = {
   serverTime: string;
   reminderList: string[];
   scheduleSlot: ScheduleSlotTableRow[];
-  maxScheduleDateMonth: number;
   specificAddress: string;
   pinLocation: string;
 };
@@ -30,7 +29,6 @@ const AppointmentPage = ({
   serverTime,
   reminderList,
   scheduleSlot,
-  maxScheduleDateMonth,
   specificAddress,
   pinLocation,
 }: Props) => {
@@ -69,7 +67,6 @@ const AppointmentPage = ({
             appointmentData={appointmentData}
             serverTime={serverTime}
             scheduleSlot={scheduleSlot}
-            maxScheduleDateMonth={maxScheduleDateMonth}
             specificAddress={specificAddress}
             pinLocation={pinLocation}
           />

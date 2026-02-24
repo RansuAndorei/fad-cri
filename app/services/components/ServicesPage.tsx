@@ -74,9 +74,7 @@ const ServicesPage = ({ services }: Props) => {
               icon={IconSparkles}
               badgeLabel="Premium Nail Services"
               title="Our Services"
-              description="Experience the art of nail care with our premium services. From classic gel polish to
-            advanced nail enhancements, we offer treatments that combine beauty, strength, and
-            lasting results."
+              description="Discover the beauty of healthy nails with our exceptional nail care to advanced nail enhancements, and naturally lifted lashes as we provide relaxing treatments that combines precision, beauty, and long-lasting results."
             />
 
             <Flex gap="md" mt="xl" align="center" justify="center" wrap="wrap">
@@ -270,7 +268,7 @@ const ServicesPage = ({ services }: Props) => {
             })}
           </SimpleGrid>
 
-          {/* Why Choose FadCri */}
+          {/* Why Choose Fad Cri */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="xl">
             <Stack align="center" gap="xl">
               <Badge size="xl" radius="xl" variant="light" color={isDark ? "white" : "dark"}>
@@ -297,7 +295,7 @@ const ServicesPage = ({ services }: Props) => {
                     Premium Quality
                   </Text>
                   <Text size="sm" c="dimmed">
-                    We use only the finest products and materials for exceptional results
+                    We use only the finest products and materials for exceptional results.
                   </Text>
                 </Stack>
 
@@ -309,7 +307,9 @@ const ServicesPage = ({ services }: Props) => {
                     Expert Care
                   </Text>
                   <Text size="sm" c="dimmed">
-                    Skilled technicians with years of experience and continuous training
+                    Our highly skilled nail and lash technicians bring years of hands-on expertise
+                    and are continuously trained in the latest advanced techniques, ensuring
+                    precision, exceptional nail care, and beautiful results.
                   </Text>
                 </Stack>
 
@@ -321,7 +321,8 @@ const ServicesPage = ({ services }: Props) => {
                     Creative Design
                   </Text>
                   <Text size="sm" c="dimmed">
-                    From classic to trendy, we bring your nail art vision to life
+                    From classic to trendy, we bring your nail art vision to life with our
+                    aesthetics.
                   </Text>
                 </Stack>
 
@@ -333,7 +334,8 @@ const ServicesPage = ({ services }: Props) => {
                     Hygiene First
                   </Text>
                   <Text size="sm" c="dimmed">
-                    Hospital-grade sterilization and strict safety protocols
+                    We use disposable materials for each client, sterilize every tool after use, and
+                    follow safety protocols.
                   </Text>
                 </Stack>
               </SimpleGrid>
@@ -343,8 +345,8 @@ const ServicesPage = ({ services }: Props) => {
           {/* CTA Section */}
           <CTASection
             icon={IconSparkles}
-            title="Ready for Beautiful Nails?"
-            description="Book your appointment today and experience the FadCri difference!"
+            title="Ready for Fad Cri Experience?"
+            description="Book your appointment today and experience the difference!"
           />
         </Stack>
       </Container>

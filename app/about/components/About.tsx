@@ -73,7 +73,7 @@ const AboutPage = ({
     {
       name: "Jeremy De Guzman",
       role: "Founder & Head Nail Technician",
-      bio: `With ${yearsSince2019} years of experience in the nail industry, Jemy founded FadCri to bring premium nail care to Bulacan.`,
+      bio: `With ${yearsSince2019} years of experience in the nail industry, Jemy founded Fad Cri to bring premium nail care to Bulacan.`,
       avatar: "JD",
     },
   ];
@@ -139,9 +139,8 @@ const AboutPage = ({
             <HeroSection
               icon={IconInfoCircle}
               badgeLabel="Our Story"
-              title="About FadCri"
-              description="More than just a nail salon — we're a community dedicated to helping you feel
-            beautiful, confident, and pampered. Welcome to the FadCri family."
+              title="About Fad Cri"
+              description="More than just a home-based private nail studio, Fad Cri is a community that cares. Our services you enjoy help us extend a hand to those in need. By supporting us, you become part of a tradition of sharing blessings and spreading kindness. Welcome to Fad Cri family!"
             />
           </Stack>
 
@@ -198,7 +197,7 @@ const AboutPage = ({
                   Our Story
                 </Title>
                 <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
-                  FadCri was born from a simple dream: to create a nail salon where quality,
+                  Fad Cri was born from a simple dream: to create a nail salon where quality,
                   artistry, and care come together seamlessly. Founded in 2019, what started as a
                   passion project in Obando, Bulacan has grown into a beloved destination for nail
                   enthusiasts across the region.
@@ -221,7 +220,7 @@ const AboutPage = ({
                 applications to intricate nail art, ensuring you receive nothing but the best.
               </Text>
               <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
-                Today, FadCri is proud to serve hundreds of clients who trust us with their nail
+                Today, Fad Cri is proud to serve hundreds of clients who trust us with their nail
                 care. We&apos;ve built more than a business — we&apos;ve built a community of people
                 who value quality, creativity, and the confidence that comes with beautifully
                 maintained nails.
@@ -507,7 +506,7 @@ const AboutPage = ({
           <CTASection
             icon={IconHeart}
             title="Become Part of Our Story"
-            description="Experience the FadCri difference and see why hundreds of clients trust us with their
+            description="Experience the Fad Cri difference and see why hundreds of clients trust us with their
                 nail care."
           />
         </Stack>

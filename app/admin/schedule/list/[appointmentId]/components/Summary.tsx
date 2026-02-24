@@ -41,10 +41,9 @@ type Props = {
   appointmentData: AppointmentType;
   serverTime: string;
   scheduleSlot: ScheduleSlotTableRow[];
-  maxScheduleDateMonth: number;
 };
 
-const Summary = ({ appointmentData, serverTime, scheduleSlot, maxScheduleDateMonth }: Props) => {
+const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
 
@@ -71,13 +70,12 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot, maxScheduleDateMon
   const isRescheduleDisabled = useMemo(() => {
     const currentDate = moment(serverTime);
     const appointmentDate = moment(schedule);
-    const hasRescheduled = isRescheduled;
 
     const isDecember = appointmentDate.month() === 11;
-    const isLessThan3Days = appointmentDate.diff(currentDate, "days") < 3;
+    const isPast = appointmentDate.isBefore(currentDate);
 
-    return isDecember || isLessThan3Days || hasRescheduled;
-  }, [schedule, isRescheduled, serverTime]);
+    return isDecember || isPast;
+  }, [schedule, serverTime]);
 
   const {
     control,
@@ -118,7 +116,7 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot, maxScheduleDateMon
                 error={errors.scheduleDate?.message}
                 required
                 value={field.value || null}
-                minDate={moment(serverTime).add(1, "day").format()}
+                minDate={moment(serverTime).format()}
                 onChange={(value) => {
                   if (value) {
                     handleDateChange(value);
@@ -126,7 +124,6 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot, maxScheduleDateMon
                 }}
                 disabled={isLoading}
                 rightSection={isLoading ? <Loader size={14} /> : null}
-                maxDate={moment(serverTime).add(maxScheduleDateMonth, "months").format()}
               />
             )}
           />
@@ -326,12 +323,12 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot, maxScheduleDateMon
       await updateAppointment(supabaseClient, {
         appointmentData: {
           appointment_schedule: combinedDateAndTime,
-          appointment_is_rescheduled: true,
+          appointment_is_rescheduled: false,
         },
         appointmentId: appointmentData.appointment_id,
       });
       setSchedule(combinedDateAndTime);
-      setIsRescheduled(true);
+      setIsRescheduled(false);
       closeRescheduleModal();
       notifications.show({
         message: "Schedule successfully updated.",

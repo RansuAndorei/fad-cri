@@ -31,7 +31,6 @@ const Page = async ({ params, searchParams }: Props) => {
   let appointmentData: AppointmentType;
   let reminderList: string[] = [];
   let scheduleSlot: ScheduleSlotTableRow[] = [];
-  let maxScheduleDateMonth: number;
   let specificAddress: string;
   let pinLocation: string;
   const serverTime = moment.tz(TIME_ZONE).format(DATE_AND_TIME_FORMAT);
@@ -45,13 +44,12 @@ const Page = async ({ params, searchParams }: Props) => {
       fetchReminders(supabaseClient),
       fetchScheduleSlot(supabaseClient),
       fetchSystemSettings(supabaseClient, {
-        keyList: ["MAX_SCHEDULE_DATE_MONTH", "SPECIFIC_ADDRESS", "PIN_LOCATION"],
+        keyList: ["SPECIFIC_ADDRESS", "PIN_LOCATION"],
       }),
     ]);
     appointmentData = appointment;
     reminderList = remindersData.map((value) => value.reminder_value);
     scheduleSlot = scheduleSlotData;
-    maxScheduleDateMonth = Number(settingsData.MAX_SCHEDULE_DATE_MONTH.system_setting_value);
     specificAddress = settingsData.SPECIFIC_ADDRESS.system_setting_value;
     pinLocation = settingsData.PIN_LOCATION.system_setting_value;
   } catch (e) {
@@ -76,7 +74,6 @@ const Page = async ({ params, searchParams }: Props) => {
       serverTime={serverTime}
       reminderList={reminderList}
       scheduleSlot={scheduleSlot}
-      maxScheduleDateMonth={maxScheduleDateMonth}
       specificAddress={specificAddress}
       pinLocation={pinLocation}
     />

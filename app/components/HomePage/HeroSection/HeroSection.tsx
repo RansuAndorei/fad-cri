@@ -52,7 +52,7 @@ const HeroSection = () => {
 
       <Box style={{ zIndex: 2 }}>
         <Text size="xl" mb={8}>
-          WELCOME TO FADCRI
+          WELCOME TO FAD CRI
         </Text>
         <Title
           mb={20}
@@ -65,7 +65,8 @@ const HeroSection = () => {
             `,
           }}
         >
-          We craft nails that are worth every cent.
+          Where nail care is our top priority, luxury remains affordable, and quality is never
+          compromised.
         </Title>
         <Button component={Link} href="/user/booking-info">
           Book an Appointment

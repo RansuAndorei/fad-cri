@@ -305,6 +305,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       await updateAppointment(supabaseClient, {
         appointmentData: {
           appointment_schedule: combinedDateAndTime,
+          appointment_is_rescheduled: false,
         },
         appointmentId: selectedAppointment.appointment_id,
       });

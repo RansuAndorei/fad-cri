@@ -15,8 +15,8 @@ import LoadingOverlay from "./components/LoadingOverlay/LoadingOverlay";
 import { Providers } from "./providers";
 
 export const metadata = {
-  title: "FadCri",
-  description: "FadCri' App Home Page",
+  title: "Fad Cri",
+  description: "Fad Cri' App Home Page",
 };
 
 const Layout = async ({ children }: { children: ReactNode }) => {

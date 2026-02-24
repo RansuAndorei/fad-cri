@@ -1,5 +1,6 @@
 import { BookingFormValues, SelectDataType } from "@/utils/types";
-import { Anchor, Paper, Radio, Select, Stack, Text, Title } from "@mantine/core";
+import { Alert, Anchor, Paper, Radio, Select, Stack, Text, Title } from "@mantine/core";
+import { IconInfoCircle } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Controller, useFormContext } from "react-hook-form";
@@ -38,6 +39,16 @@ const AppointmentType = ({ serviceTypeOptions }: Props) => {
         </Title>
 
         <Stack gap={2}>
+          <Alert
+            icon={<IconInfoCircle size={18} />}
+            title="Lash Lift Booking Notice"
+            color="blue"
+            radius="md"
+            mb="xs"
+          >
+            Lash Lift bookings are currently accepted via direct message only. This service is not
+            yet available for online booking on the website.
+          </Alert>
           <Controller
             name="type"
             control={control}

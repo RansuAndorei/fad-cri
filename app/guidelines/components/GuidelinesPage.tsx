@@ -169,7 +169,7 @@ const GuidelinesPage = ({
                 },
               }}
             >
-              By booking an appointment with FadCri, you agree to follow our policies and
+              By booking an appointment with Fad Cri, you agree to follow our policies and
               guidelines. These ensure a smooth experience for all clients and help us maintain our
               high standards of service.
             </Alert>

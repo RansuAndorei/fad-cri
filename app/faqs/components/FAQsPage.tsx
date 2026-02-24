@@ -94,7 +94,7 @@ const FAQsPage = ({
               icon={IconQuestionMark}
               badgeLabel="Help Center"
               title="Frequently Asked Questions"
-              description="Find answers to common questions about FadCri's nail services, booking process, and
+              description="Find answers to common questions about Fad Cri's nail services, booking process, and
             policies."
             />
           </Stack>
