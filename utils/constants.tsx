@@ -233,37 +233,34 @@ export const FAQS_DATA: Record<
   {
     label: string;
     icon: TablerIcon;
-    color: string;
   }
 > = {
   GENERAL_INFORMATION: {
     label: "General Information",
     icon: IconInfoCircle,
-    color: "cyan",
   },
   BOOKING_AND_APPOINTMENTS: {
     label: "Booking & Appointments",
     icon: IconCalendar,
-    color: "yellow",
   },
   PRICING_AND_PAYMENT: {
     label: "Pricing & Payment",
     icon: IconCurrencyPeso,
-    color: "teal",
   },
   SERVICES_AND_NAIL_CARE: {
     label: "Services & Nail Care",
     icon: IconPalette,
-    color: "pink",
   },
   HEALTH_AND_SAFETY: {
     label: "Health & Safety",
     icon: IconHeart,
-    color: "red",
   },
   CONTACT_AND_SUPPORT: {
     label: "Contact & Support",
     icon: IconMail,
-    color: "violet",
   },
 };
+
+export const LOGO = "/images/logo.png";
+export const LOGO_LIGHT = "/images/logo-light.png";
+export const LOGO_DARK = "/images/logo-dark.png";

@@ -9,8 +9,8 @@ const DividerSection = () => {
   const isDark = colorScheme === "dark";
 
   const gradientColor = isDark
-    ? [theme.colors.cyan[9], theme.colors.gray[8]]
-    : [theme.colors.cyan[1], theme.colors.gray[1]];
+    ? [theme.colors.gray[7], theme.colors.gray[8]]
+    : [theme.colors.gray[0], theme.colors.gray[2]];
 
   return (
     <Box
@@ -23,7 +23,12 @@ const DividerSection = () => {
       <Title order={2} mb={20}>
         Book Your Appointment Today
       </Title>
-      <Button variant="outline" component={Link} href="/user/booking-info">
+      <Button
+        variant="outline"
+        color={isDark ? "white" : "dark"}
+        component={Link}
+        href="/user/booking-info"
+      >
         Book an Appointment
       </Button>
     </Box>

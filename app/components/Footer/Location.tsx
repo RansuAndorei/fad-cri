@@ -12,7 +12,7 @@ const Location = ({ specificAddress, pinLocation }: Props) => {
       <Title order={4}>Location</Title>
 
       <Flex align="center" gap="xs">
-        <ActionIcon variant="light" color="orange" onClick={() => window.open(pinLocation)}>
+        <ActionIcon variant="light" onClick={() => window.open(pinLocation)}>
           <IconMapPin size={16} />
         </ActionIcon>
         <Text>{specificAddress}</Text>

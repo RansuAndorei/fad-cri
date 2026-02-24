@@ -38,7 +38,6 @@ type GalleryImage = {
   title: string;
   description: string;
   service: string;
-  color: string;
   aspectRatio: "square" | "portrait" | "landscape";
 };
 
@@ -56,7 +55,6 @@ const GalleryPage = () => {
       title: "Classic French Manicure",
       description: "Timeless elegance with a modern twist - gel polish French tips",
       service: "Gel Polish",
-      color: "cyan",
       aspectRatio: "square",
     },
     {
@@ -65,7 +63,6 @@ const GalleryPage = () => {
       title: "Floral Paradise",
       description: "Hand-painted flowers with delicate gold accents",
       service: "Nail Art",
-      color: "pink",
       aspectRatio: "portrait",
     },
     {
@@ -74,7 +71,6 @@ const GalleryPage = () => {
       title: "Natural BIAB Overlay",
       description: "Strengthening builder gel with nude pink finish",
       service: "BIAB",
-      color: "pink",
       aspectRatio: "landscape",
     },
     {
@@ -83,7 +79,6 @@ const GalleryPage = () => {
       title: "Almond Gel-X Extensions",
       description: "Soft pink almond extensions with glossy finish",
       service: "Gel-X Extension",
-      color: "yellow",
       aspectRatio: "square",
     },
     {
@@ -92,7 +87,6 @@ const GalleryPage = () => {
       title: "Galaxy Dreams",
       description: "Cosmic nail art with holographic glitter",
       service: "Nail Art",
-      color: "violet",
       aspectRatio: "square",
     },
     {
@@ -101,7 +95,6 @@ const GalleryPage = () => {
       title: "Ombre Sunset",
       description: "Gradient gel polish in warm sunset tones",
       service: "Gel Polish",
-      color: "orange",
       aspectRatio: "portrait",
     },
     {
@@ -110,7 +103,6 @@ const GalleryPage = () => {
       title: "Stiletto Polygel",
       description: "Bold stiletto shape with nude polygel overlay",
       service: "Polygel Overlay",
-      color: "teal",
       aspectRatio: "landscape",
     },
     {
@@ -119,7 +111,6 @@ const GalleryPage = () => {
       title: "Marble Masterpiece",
       description: "White and gold marble effect with metallic accents",
       service: "Nail Art",
-      color: "yellow",
       aspectRatio: "square",
     },
     {
@@ -128,7 +119,6 @@ const GalleryPage = () => {
       title: "Strengthening BIAB",
       description: "Builder gel for damaged nails with sheer coverage",
       service: "BIAB",
-      color: "pink",
       aspectRatio: "square",
     },
     {
@@ -137,7 +127,6 @@ const GalleryPage = () => {
       title: "Crimson Elegance",
       description: "Deep red gel polish with high-shine finish",
       service: "Gel Polish",
-      color: "red",
       aspectRatio: "portrait",
     },
     {
@@ -146,7 +135,6 @@ const GalleryPage = () => {
       title: "Tropical Vibes",
       description: "Palm leaves and exotic flowers on nude base",
       service: "Nail Art",
-      color: "green",
       aspectRatio: "landscape",
     },
     {
@@ -155,7 +143,6 @@ const GalleryPage = () => {
       title: "Long Coffin Extensions",
       description: "Gel-X coffin shape with ombre design",
       service: "Gel-X Extension",
-      color: "violet",
       aspectRatio: "square",
     },
   ];
@@ -181,20 +168,6 @@ const GalleryPage = () => {
     const prevIndex = (currentIndex - 1 + filteredImages.length) % filteredImages.length;
     setCurrentIndex(prevIndex);
     setSelectedImage(filteredImages[prevIndex]);
-  };
-
-  const getPlaceholderGradient = (color: string) => {
-    const gradients: Record<string, string> = {
-      cyan: "linear-gradient(135deg, #00bcd4 0%, #0097a7 100%)",
-      pink: "linear-gradient(135deg, #e91e63 0%, #c2185b 100%)",
-      yellow: "linear-gradient(135deg, #ffd54f 0%, #ffc107 100%)",
-      violet: "linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%)",
-      teal: "linear-gradient(135deg, #009688 0%, #00796b 100%)",
-      orange: "linear-gradient(135deg, #ff9800 0%, #f57c00 100%)",
-      red: "linear-gradient(135deg, #f44336 0%, #d32f2f 100%)",
-      green: "linear-gradient(135deg, #4caf50 0%, #388e3c 100%)",
-    };
-    return gradients[color] || gradients.cyan;
   };
 
   return (
@@ -439,7 +412,7 @@ const GalleryPage = () => {
                 style={{
                   width: "100%",
                   height: "100%",
-                  background: getPlaceholderGradient(image.color),
+
                   position: "relative",
                   display: "flex",
                   alignItems: "center",
@@ -675,8 +648,6 @@ const GalleryPage = () => {
             {/* Image */}
             <Box
               style={{
-                background: getPlaceholderGradient(selectedImage.color),
-                borderRadius: 16,
                 overflow: "hidden",
                 position: "relative",
                 minHeight: "500px",

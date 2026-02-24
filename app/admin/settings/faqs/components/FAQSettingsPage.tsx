@@ -222,7 +222,7 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                     <Accordion.Control>
                       <Group justify="space-between" mr="xs">
                         <Text fw={600}>{FAQS_DATA[category].label}</Text>
-                        <Badge color={FAQS_DATA[category].color}>{list.length}</Badge>
+                        <Badge>{list.length}</Badge>
                       </Group>
                     </Accordion.Control>
 
@@ -239,9 +239,7 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                           return (
                             <Paper key={faq.faq_id} p="md" radius="md" withBorder shadow="xs">
                               <Group align="flex-start">
-                                <Badge color={FAQS_DATA[category].color} variant="light">
-                                  {faq.faq_order}
-                                </Badge>
+                                <Badge variant="light">{faq.faq_order}</Badge>
 
                                 <Box flex={1}>
                                   <Controller
@@ -281,7 +279,6 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                                     <ActionIcon
                                       disabled={index === 0}
                                       onClick={() => moveFAQ(index, category, "up")}
-                                      color={FAQS_DATA[category].color}
                                     >
                                       <IconChevronUp size={16} />
                                     </ActionIcon>
@@ -291,7 +288,6 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                                     <ActionIcon
                                       disabled={index === list.length - 1}
                                       onClick={() => moveFAQ(index, category, "down")}
-                                      color={FAQS_DATA[category].color}
                                     >
                                       <IconChevronDown size={16} />
                                     </ActionIcon>
@@ -303,7 +299,7 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                                   onClick={() => removeFAQ(fieldIndex, category)}
                                   variant="light"
                                 >
-                                  <IconTrash size={16} />
+                                  <IconTrash size={14} />
                                 </ActionIcon>
                               </Group>
                             </Paper>

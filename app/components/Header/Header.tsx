@@ -4,7 +4,13 @@ import { insertError } from "@/app/actions";
 
 import { useLoadingActions } from "@/stores/useLoadingStore";
 import { useUserData } from "@/stores/useUserStore";
-import { ADMIN_NAVIGATION_ITEMS, HELP_TAB_LIST, TAB_LIST } from "@/utils/constants";
+import {
+  ADMIN_NAVIGATION_ITEMS,
+  HELP_TAB_LIST,
+  LOGO_DARK,
+  LOGO_LIGHT,
+  TAB_LIST,
+} from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import {
@@ -116,7 +122,13 @@ const Header = () => {
             ) : null}
 
             <UnstyledButton component={Link} href="/" className={classes.logo}>
-              <Image alt="logo" width={55} height={50} src={"/images/logo.png"} priority />
+              <Image
+                alt="logo"
+                width={100}
+                height={21}
+                src={isDark ? LOGO_DARK : LOGO_LIGHT}
+                priority
+              />
             </UnstyledButton>
             <ColorSchemeToggle />
           </Flex>
@@ -166,12 +178,12 @@ const Header = () => {
 
           <Group visibleFrom="sm" gap="xs">
             {!isOnboarding && isAdmin && isNotAdminRoute ? (
-              <Button component={Link} href="/admin/dashboard">
+              <Button component={Link} href="/admin/dashboard" color={isDark ? "gray" : "dark"}>
                 Admin Dashboard
               </Button>
             ) : null}
             {!isOnboarding && !isAdmin ? (
-              <Button component={Link} href="/user/booking-info">
+              <Button component={Link} href="/user/booking-info" color={isDark ? "gray" : "dark"}>
                 Book an Appointment
               </Button>
             ) : null}
@@ -196,7 +208,13 @@ const Header = () => {
           <Center>
             <Flex align="center" justify="center">
               <UnstyledButton component={Link} href="/">
-                <Image alt="logo" width={55} height={50} src={"/images/logo.png"} priority />
+                <Image
+                  alt="logo"
+                  width={100}
+                  height={21}
+                  src={isDark ? LOGO_DARK : LOGO_LIGHT}
+                  priority
+                />
               </UnstyledButton>
             </Flex>
           </Center>
@@ -322,7 +340,13 @@ const Header = () => {
           <Center>
             <Flex align="center" justify="center">
               <UnstyledButton component={Link} href="/">
-                <Image alt="logo" width={55} height={50} src={"/images/logo.png"} priority />
+                <Image
+                  alt="logo"
+                  width={100}
+                  height={21}
+                  src={isDark ? LOGO_DARK : LOGO_LIGHT}
+                  priority
+                />
               </UnstyledButton>
             </Flex>
           </Center>

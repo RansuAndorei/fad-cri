@@ -1,6 +1,6 @@
 "use client";
 
-import { HELP_TAB_LIST, TAB_LIST } from "@/utils/constants";
+import { HELP_TAB_LIST, LOGO_DARK, LOGO_LIGHT, TAB_LIST } from "@/utils/constants";
 import { ScheduleRangeType } from "@/utils/types";
 import {
   ActionIcon,
@@ -37,7 +37,7 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
   const theme = useMantineTheme();
 
   return (
-    <Box className={classes.footer} style={{ backgroundColor: theme.colors.cyan[isDark ? 9 : 0] }}>
+    <Box className={classes.footer} style={{ backgroundColor: theme.colors.gray[isDark ? 9 : 0] }}>
       <Box mx="auto" w="100%" maw={1600}>
         <Flex justify="space-between" p="xl" gap="xl" wrap="wrap">
           <Stack style={{ flex: 1 }} gap="xs">
@@ -80,10 +80,16 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
         </Flex>
       </Box>
 
-      <Divider size="sm" color="cyan" />
+      <Divider size="sm" />
       <Container className={classes.inner}>
         <UnstyledButton component={Link} href="/" className={classes.logo}>
-          <Image alt="logo" width={35} height={40} src={"/images/logo.png"} priority />
+          <Image
+            alt="logo"
+            src={isDark ? LOGO_DARK : LOGO_LIGHT}
+            priority
+            width={100}
+            height={21}
+          />
         </UnstyledButton>
         <Group gap={0} className={classes.links} justify="flex-end" wrap="nowrap">
           <ActionIcon

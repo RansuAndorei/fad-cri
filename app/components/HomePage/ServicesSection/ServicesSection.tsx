@@ -24,7 +24,17 @@ const ServicesSection = ({ serviceList }: Props) => {
             <Text>OUR PREMIUM SERVICES</Text>
             <Title>Professional Care for Your Needs</Title>
           </Stack>
-          <Text>{serviceList.join(" | ")}</Text>
+          <Text
+            ta="center"
+            style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}
+          >
+            {serviceList.map((service, idx) => (
+              <span key={idx} style={{ whiteSpace: "nowrap" }}>
+                {service}
+                {idx < serviceList.length - 1 && " |"}
+              </span>
+            ))}
+          </Text>
           <Button variant="outline" component={Link} href="/services">
             See More
           </Button>

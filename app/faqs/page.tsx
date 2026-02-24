@@ -35,7 +35,6 @@ const Page = async () => {
       return {
         id: category,
         category: FAQS_DATA[formattedCategory].label,
-        color: FAQS_DATA[formattedCategory].color,
         faqList: faqData
           .filter((faq) => faq.faq_category === category)
           .map((faq) => ({ question: faq.faq_question, answer: faq.faq_answer })),

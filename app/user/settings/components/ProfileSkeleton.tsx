@@ -16,9 +16,7 @@ const ProfileSkeleton = ({ isDark = false }: { isDark?: boolean }) => {
     <Box
       style={{
         minHeight: "100vh",
-        background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
+        background: theme.colors.gray[isDark ? 8 : 1],
         padding: "48px 0",
       }}
     >

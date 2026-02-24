@@ -1,3 +1,4 @@
+import { getServerTime } from "@/app/user/booking/actions";
 import { Database } from "@/utils/database";
 import { ServiceTypeTableInsert, ServiceTypeTableUpdate } from "@/utils/types";
 import { SupabaseClient } from "@supabase/supabase-js";
@@ -54,9 +55,10 @@ export const updateServiceType = async (
   },
 ) => {
   const { serviceTypeId, serviceTypeData } = params;
+  const serverTime = await getServerTime(supabaseClient);
   const { error } = await supabaseClient
     .from("service_type_table")
-    .update(serviceTypeData)
+    .update({ ...serviceTypeData, service_type_date_updated: serverTime })
     .eq("service_type_id", serviceTypeId);
   if (error) throw error;
 };

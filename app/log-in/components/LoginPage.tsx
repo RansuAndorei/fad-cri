@@ -4,6 +4,7 @@ import { insertError } from "@/app/actions";
 import OAuth from "@/app/components/OAuth/OAuth";
 import { SMALL_SCREEN } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import { LogInFormValues } from "@/utils/types";
 import {
   Box,
@@ -27,7 +28,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import validator from "validator";
 import { signInUser } from "../actions";
-import { supabaseClient } from "@/utils/supabase/client";
 
 const LoginPage = () => {
   const router = useRouter();
@@ -60,7 +60,6 @@ const LoginPage = () => {
       notifications.clean();
       notifications.show({
         title: "Note!",
-        color: "cyan",
         message: "To book an appointment, you need to log in or create an account first.",
       });
     }

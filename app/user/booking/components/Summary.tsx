@@ -2,14 +2,23 @@ import { formatWordDate } from "@/utils/functions";
 import { BookingFormValues } from "@/utils/types";
 import { Alert, Anchor, Badge, Card, Image, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconInfoCircle } from "@tabler/icons-react";
+import { useEffect, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 const Summary = () => {
+  const ref = useRef<HTMLHeadingElement>(null);
   const { getValues } = useFormContext<BookingFormValues>();
   const values = getValues();
 
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      ref.current.focus();
+    }
+  }, []);
+
   return (
-    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder radius="md">
+    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder radius="md" ref={ref}>
       <Stack gap="lg">
         <Title c="dimmed" order={3}>
           Booking Summary
@@ -17,7 +26,7 @@ const Summary = () => {
 
         {/* Appointment Card */}
         <Card shadow="sm" radius="md" p={{ base: "sm", xs: "xl" }} withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             Appointment Details
           </Title>
           <Stack gap={4}>
@@ -44,7 +53,7 @@ const Summary = () => {
         {/* Nail Inspiration Card */}
         {values.inspo && (
           <Card shadow="sm" radius="md" p={{ base: "sm", xs: "xl" }} withBorder>
-            <Title order={5} mb={8} c="cyan">
+            <Title order={5} mb={8} c="gray">
               Nail Design Inspiration
             </Title>
             <Stack align="center" gap={6}>
@@ -63,16 +72,14 @@ const Summary = () => {
                 />
               </Anchor>
 
-              <Badge color="yellow.9" variant="light">
-                Uploaded Nail Design Inspiration
-              </Badge>
+              <Badge variant="light">Uploaded Nail Design Inspiration</Badge>
             </Stack>
           </Card>
         )}
 
         {/* Schedule Card */}
         <Card shadow="sm" radius="md" p={{ base: "sm", xs: "xl" }} withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             Schedule
           </Title>
           <Stack gap={4}>
@@ -86,7 +93,7 @@ const Summary = () => {
               <Alert
                 icon={<IconInfoCircle size={16} />}
                 title="Additional Information"
-                color="cyan"
+                color="blue"
                 radius="md"
                 variant="light"
                 mt="xs"

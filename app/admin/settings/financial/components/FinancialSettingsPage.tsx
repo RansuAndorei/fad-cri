@@ -123,13 +123,13 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.cyan[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Group mb="md">
-                <IconCurrencyPeso size={24} color={theme.colors.cyan[6]} />
+                <IconCurrencyPeso size={24} />
                 <Box>
-                  <Text fw={600} size="lg" c="cyan.8">
+                  <Text fw={600} size="lg">
                     Booking Fee
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -147,12 +147,6 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
                 prefix="₱"
                 thousandSeparator=","
                 min={0}
-                styles={{
-                  input: {
-                    color: theme.colors.cyan[6],
-                    border: `2px solid ${theme.colors.cyan[2]}`,
-                  },
-                }}
               />
             </Paper>
 
@@ -162,13 +156,13 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.yellow[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Group mb="md">
-                <IconCalendar size={24} color={theme.colors.yellow[5]} />
+                <IconCalendar size={24} />
                 <Box>
-                  <Text fw={600} size="lg" c="yellow.8">
+                  <Text fw={600} size="lg">
                     Max Schedule Date
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -189,12 +183,6 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
                 suffix=" months"
                 min={1}
                 max={12}
-                styles={{
-                  input: {
-                    color: theme.colors.yellow[7],
-                    border: `2px solid ${theme.colors.yellow[2]}`,
-                  },
-                }}
               />
             </Paper>
 
@@ -204,11 +192,11 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.cyan[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Box mb="md">
-                <Text fw={600} size="lg" c="cyan.8">
+                <Text fw={600} size="lg">
                   Late Fees
                 </Text>
                 <Text size="sm" c="dimmed">
@@ -221,7 +209,7 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
               <Stack gap="md">
                 {LATE_FEE_LABEL_LIST.map((label, index) => (
                   <Group key={label} align="center" gap="md">
-                    <Badge size="lg" variant="light" color="cyan" w={180}>
+                    <Badge size="lg" variant="light" w={180}>
                       {label}
                     </Badge>
 
@@ -232,11 +220,6 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
                       prefix="₱"
                       thousandSeparator=","
                       min={0}
-                      styles={{
-                        input: {
-                          border: `2px solid ${theme.colors.cyan[2]}`,
-                        },
-                      }}
                     />
                   </Group>
                 ))}

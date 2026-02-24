@@ -3,7 +3,7 @@
 import CTASection from "@/app/components/Shared/CTASection/CTASection";
 import HeroSection from "@/app/components/Shared/HeroSection/HeroSection";
 import { LATE_FEES_LABEL } from "@/utils/constants";
-import { formatPeso } from "@/utils/functions";
+import { formatPeso, mobileNumberFormatter } from "@/utils/functions";
 import {
   Alert,
   Badge,
@@ -22,10 +22,14 @@ import {
 } from "@mantine/core";
 import {
   IconAlertCircle,
+  IconAlertOctagon,
   IconCalendar,
   IconCheck,
   IconChecklist,
   IconClipboardList,
+  IconClock,
+  IconClockExclamation,
+  IconClockPause,
   IconCurrencyPeso,
   IconHeartHandshake,
   IconMail,
@@ -55,7 +59,7 @@ const GuidelinesPage = ({
   lateFee4,
   email,
 }: Props) => {
-  const theme = useMantineTheme();
+  const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -63,7 +67,6 @@ const GuidelinesPage = ({
     {
       icon: IconCalendar,
       title: "Booking & Appointments",
-      color: "cyan",
       points: [
         "Book appointments online by pc or phone",
         "Arrive 5-10 minutes early for check-in",
@@ -75,7 +78,6 @@ const GuidelinesPage = ({
     {
       icon: IconCurrencyPeso,
       title: "Payment & Fees",
-      color: "yellow",
       points: [
         `${formatPeso(bookingFee)} booking fee required to secure appointment`,
         "Booking fee applies to total service cost",
@@ -87,7 +89,6 @@ const GuidelinesPage = ({
     {
       icon: IconX,
       title: "Cancellation Policy",
-      color: "red",
       points: [
         "Rescheduling is allowed only once.",
         "No-show: Booking fee forfeited",
@@ -97,7 +98,6 @@ const GuidelinesPage = ({
     {
       icon: IconShieldCheck,
       title: "Health & Safety",
-      color: "green",
       points: [
         "All tools sterilized in hospital-grade autoclave",
         "Disposable files and buffers used per client",
@@ -131,9 +131,8 @@ const GuidelinesPage = ({
       style={{
         minHeight: "100vh",
         background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
-
+          isDark ? colors.dark[6] : colors.gray[1]
+        } 0%, ${isDark ? colors.gray[6] : colors.gray[2]} 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -153,13 +152,13 @@ const GuidelinesPage = ({
             {/* Important Notice */}
             <Alert
               variant="light"
-              color="yellow"
+              color="gray"
               radius="lg"
               title="Please Read Carefully"
               icon={<IconAlertCircle size={24} />}
               styles={{
                 root: {
-                  border: `2px solid ${theme.colors.yellow[6]}`,
+                  border: `2px solid ${colors.gray[6]}`,
                 },
                 title: {
                   fontSize: 18,
@@ -179,13 +178,13 @@ const GuidelinesPage = ({
           {/* Policies Grid */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Stack align="center" mb={40}>
-              <Badge size="xl" radius="xl" color="violet" variant="light">
+              <Badge size="xl" radius="xl" variant="light">
                 <Group gap="xs">
                   <IconChecklist size={18} />
                   <Text fw={700}>Our Policies</Text>
                 </Group>
               </Badge>
-              <Title order={2} ta="center" c="cyan">
+              <Title order={2} ta="center">
                 Salon Policies
               </Title>
               <Text size="lg" c="dimmed" ta="center" maw={700}>
@@ -203,22 +202,14 @@ const GuidelinesPage = ({
                     radius="xl"
                     shadow="sm"
                     style={{
-                      border: `2px solid ${
-                        policy.color === "cyan"
-                          ? theme.colors.cyan[1]
-                          : policy.color === "yellow"
-                            ? theme.colors.yellow[1]
-                            : policy.color === "red"
-                              ? theme.colors.red[1]
-                              : theme.colors.green[1]
-                      }`,
+                      border: `2px solid ${colors.gray[1]}`,
                     }}
                   >
                     <Group mb="md">
-                      <ThemeIcon size={50} radius="xl" variant="light" color={policy.color}>
+                      <ThemeIcon size={50} radius="xl" variant="light">
                         <Icon size={26} />
                       </ThemeIcon>
-                      <Text fw={700} size="lg" c="cyan" style={{ flex: 1 }}>
+                      <Text fw={700} size="lg" style={{ flex: 1 }}>
                         {policy.title}
                       </Text>
                     </Group>
@@ -226,7 +217,12 @@ const GuidelinesPage = ({
                       spacing="xs"
                       size="sm"
                       icon={
-                        <ThemeIcon size={20} radius="xl" variant="light" color={policy.color}>
+                        <ThemeIcon
+                          size={20}
+                          radius="xl"
+                          variant="light"
+                          color={isDark ? "white" : "dark"}
+                        >
                           <IconCheck size={12} />
                         </ThemeIcon>
                       }
@@ -244,13 +240,13 @@ const GuidelinesPage = ({
           {/* Cancellation Fee Breakdown */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Stack align="center" mb={40}>
-              <Badge size="xl" radius="xl" color="red" variant="light">
+              <Badge size="xl" radius="xl" variant="light">
                 <Group gap="xs">
                   <IconWallet size={18} />
                   <Text fw={700}>Fee Structure</Text>
                 </Group>
               </Badge>
-              <Title order={2} ta="center" c="cyan">
+              <Title order={2} ta="center">
                 Late Fees
               </Title>
             </Stack>
@@ -260,7 +256,7 @@ const GuidelinesPage = ({
                 p="xl"
                 radius="xl"
                 style={{
-                  background: theme.colors.yellow[5],
+                  background: colors.dark[2],
                   transition: "all 0.3s ease",
                   position: "relative",
                 }}
@@ -276,7 +272,7 @@ const GuidelinesPage = ({
               >
                 <Stack align="center" ta="center" gap="md">
                   <ThemeIcon size={60} radius="xl" color="white" variant="light">
-                    <IconCheck size={32} />
+                    <IconClock size={32} />
                   </ThemeIcon>
                   <Text fw={800} size="xl" c="white">
                     {LATE_FEES_LABEL[0]}
@@ -291,7 +287,7 @@ const GuidelinesPage = ({
                 p="xl"
                 radius="xl"
                 style={{
-                  background: theme.colors.orange[5],
+                  background: colors.dark[4],
                   transition: "all 0.3s ease",
                   position: "relative",
                 }}
@@ -307,7 +303,7 @@ const GuidelinesPage = ({
               >
                 <Stack align="center" ta="center" gap="md">
                   <ThemeIcon size={60} radius="xl" color="white" variant="light">
-                    <IconCheck size={32} />
+                    <IconClockPause size={32} />
                   </ThemeIcon>
                   <Text fw={800} size="xl" c="white">
                     {LATE_FEES_LABEL[1]}
@@ -322,7 +318,7 @@ const GuidelinesPage = ({
                 p="xl"
                 radius="xl"
                 style={{
-                  background: theme.colors.red[5],
+                  background: colors.dark[6],
                   transition: "all 0.3s ease",
                   position: "relative",
                 }}
@@ -338,7 +334,7 @@ const GuidelinesPage = ({
               >
                 <Stack align="center" ta="center" gap="md">
                   <ThemeIcon size={60} radius="xl" color="white" variant="light">
-                    <IconCheck size={32} />
+                    <IconClockExclamation size={32} />
                   </ThemeIcon>
                   <Text fw={800} size="xl" c="white">
                     {LATE_FEES_LABEL[2]}
@@ -353,7 +349,7 @@ const GuidelinesPage = ({
                 p="xl"
                 radius="xl"
                 style={{
-                  background: theme.colors.dark[5],
+                  background: colors.dark[8],
                   transition: "all 0.3s ease",
                   position: "relative",
                 }}
@@ -369,7 +365,7 @@ const GuidelinesPage = ({
               >
                 <Stack align="center" ta="center" gap="md">
                   <ThemeIcon size={60} radius="xl" color="white" variant="light">
-                    <IconCheck size={32} />
+                    <IconAlertOctagon size={32} />
                   </ThemeIcon>
                   <Text fw={800} size="xl" c="white">
                     {LATE_FEES_LABEL[3]}
@@ -388,13 +384,11 @@ const GuidelinesPage = ({
             <Paper p={40} radius="xl" shadow="lg">
               <Stack gap="lg">
                 <Group>
-                  <ThemeIcon size={60} radius="xl" variant="light" color="green">
+                  <ThemeIcon size={60} radius="xl" variant="light">
                     <IconCheck size={32} />
                   </ThemeIcon>
                   <Box>
-                    <Title order={3} c="cyan">
-                      Do&apos;s
-                    </Title>
+                    <Title order={3}>Do&apos;s</Title>
                     <Text c="dimmed">Best practices for nail care</Text>
                   </Box>
                 </Group>
@@ -402,7 +396,7 @@ const GuidelinesPage = ({
                 <List
                   spacing="md"
                   icon={
-                    <ThemeIcon size={24} radius="xl" variant="light" color="green">
+                    <ThemeIcon size={24} radius="xl" variant="light">
                       <IconCheck size={14} />
                     </ThemeIcon>
                   }
@@ -420,13 +414,11 @@ const GuidelinesPage = ({
             <Paper p={40} radius="xl" shadow="lg">
               <Stack gap="lg">
                 <Group>
-                  <ThemeIcon size={60} radius="xl" variant="light" color="red">
+                  <ThemeIcon size={60} radius="xl" variant="light">
                     <IconX size={32} />
                   </ThemeIcon>
                   <Box>
-                    <Title order={3} c="cyan">
-                      Don&apos;ts
-                    </Title>
+                    <Title order={3}>Don&apos;ts</Title>
                     <Text c="dimmed">Things to avoid</Text>
                   </Box>
                 </Group>
@@ -434,7 +426,7 @@ const GuidelinesPage = ({
                 <List
                   spacing="md"
                   icon={
-                    <ThemeIcon size={24} radius="xl" variant="light" color="red">
+                    <ThemeIcon size={24} radius="xl" variant="light">
                       <IconX size={14} />
                     </ThemeIcon>
                   }
@@ -452,12 +444,12 @@ const GuidelinesPage = ({
           {/* Contact for Questions */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Stack align="center" gap="lg">
-              <ThemeIcon size={80} radius="xl" variant="light" color="cyan">
+              <ThemeIcon size={80} radius="xl" variant="light">
                 <IconHeartHandshake size={40} />
               </ThemeIcon>
 
               <Box ta="center">
-                <Title order={2} mb="sm" c="cyan">
+                <Title order={2} mb="sm">
                   Have Questions?
                 </Title>
                 <Text size="lg" c="dimmed" maw={600}>
@@ -466,21 +458,21 @@ const GuidelinesPage = ({
                 </Text>
               </Box>
 
-              <Group gap="lg">
+              <Group gap="xl">
                 <Group gap="xs">
-                  <ThemeIcon size={40} radius="xl" variant="light" color="pink">
+                  <ThemeIcon size={40} radius="xl" variant="light">
                     <IconPhone size={20} />
                   </ThemeIcon>
                   <Box>
                     <Text size="xs" c="dimmed" fw={600}>
                       Call Us
                     </Text>
-                    <Text fw={700}>{contactNumber}</Text>
+                    <Text fw={700}>{mobileNumberFormatter(contactNumber)}</Text>
                   </Box>
                 </Group>
 
                 <Group gap="xs">
-                  <ThemeIcon size={40} radius="xl" variant="light" color="violet">
+                  <ThemeIcon size={40} radius="xl" variant="light">
                     <IconMail size={20} />
                   </ThemeIcon>
                   <Box>

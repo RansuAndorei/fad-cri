@@ -13,18 +13,20 @@ import { IconStarFilled } from "@tabler/icons-react";
 
 const data = [
   {
-    name: "Marilene R.",
+    name: "Athena R.",
     review:
-      "Proin porta sapien ut ex tincidunt vehicula. Sed fermentum pellentesque turpis, nec bibendum lectus scelerisque eget.",
+      "Thank you for my nails! They came out even better than I expected 😍✨. I love how flawless and neat they are! Really appreciate your work—thank you so much, I love them 💅✨.",
   },
   {
-    name: "Luanna R.",
-    review: "Mauris ac fringilla ex. Nunc vitae dui id quam blandit dignissim.",
-  },
-  {
-    name: "Christa D.",
+    name: "Rizza D.",
     review:
-      "Donec luctus purus accumsan euismod molestie. Donec ut iaculis nisi. Suspendisse potenti. Quisque tristique nunc magna.",
+      "Sobrang ganda! Lakas makababae ng kamay ko ngayon, haha. Kumikinang lalo kapag sumasayaw ako at natatamaan ng ilaw, haha. Salamat po! Ang pulido ng gawa—sulit ang bayad, worth it.",
+  },
+
+  {
+    name: "Coleene S.",
+    review:
+      "Super ganda ng gawa mo at mura! I swear, mas magaling ka pang gumawa kaysa sa mga nail salon sa mall.",
   },
 ];
 
@@ -34,8 +36,8 @@ const TestimonialsSection = () => {
   const isDark = colorScheme === "dark";
 
   const gradientColor = isDark
-    ? [theme.colors.cyan[9], theme.colors.gray[8]]
-    : [theme.colors.cyan[1], theme.colors.gray[1]];
+    ? [theme.colors.gray[7], theme.colors.gray[8]]
+    : [theme.colors.gray[0], theme.colors.gray[2]];
 
   const fiveStar = () => (
     <Flex align="center" justify="center">
@@ -58,7 +60,7 @@ const TestimonialsSection = () => {
       </Title>
       <Flex justify="center" gap="xl" wrap="wrap">
         {data.map(({ name, review }, index) => (
-          <Stack key={index} maw={600} gap="xs">
+          <Stack key={index} maw={600} gap="xs" style={{ flex: 1 }} miw={200}>
             <Flex align="center" justify="center">
               {fiveStar()}
             </Flex>

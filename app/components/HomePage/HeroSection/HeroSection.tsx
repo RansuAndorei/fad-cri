@@ -1,12 +1,15 @@
 "use client";
 
-import { Box, Button, Text, Title, useMantineColorScheme } from "@mantine/core";
+import { Box, Button, Text, Title, useMantineColorScheme, useMantineTheme } from "@mantine/core";
 import Link from "next/link";
 
 const HeroSection = () => {
   const { colorScheme } = useMantineColorScheme();
+  const { colors } = useMantineTheme();
   const isDark = colorScheme === "dark";
-  const overlayColor = isDark ? 85 : 256;
+  const overlayColor = isDark ? 10 : 256;
+
+  const outlineColor = isDark ? colors.dark[3] : colors.dark[0];
 
   return (
     <Box
@@ -42,7 +45,7 @@ const HeroSection = () => {
           left: 0,
           width: "100%",
           height: "100%",
-          backgroundColor: `rgba(${overlayColor}, ${overlayColor}, ${overlayColor}, 0.4)`,
+          backgroundColor: `rgba(${overlayColor}, ${overlayColor}, ${overlayColor}, 0.5)`,
           zIndex: 1,
         }}
       />
@@ -51,7 +54,19 @@ const HeroSection = () => {
         <Text size="xl" mb={8}>
           WELCOME TO FADCRI
         </Text>
-        <Title mb={20}>We craft nails that are worth every cent.</Title>
+        <Title
+          mb={20}
+          style={{
+            textShadow: `
+              -1px -1px 0 ${outlineColor},
+              1px -1px 0 ${outlineColor},
+              -1px  1px 0 ${outlineColor},
+              1px  1px 0 ${outlineColor}
+            `,
+          }}
+        >
+          We craft nails that are worth every cent.
+        </Title>
         <Button component={Link} href="/user/booking-info">
           Book an Appointment
         </Button>

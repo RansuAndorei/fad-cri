@@ -27,7 +27,7 @@ const TimeInput = ({ schedule_slot_id, value, updateSlot }: Props) => {
       styles={{
         input: {
           fontWeight: 600,
-          border: `2px solid ${theme.colors.cyan[2]}`,
+          border: `2px solid ${theme.colors.dark[2]}`,
         },
       }}
       ref={ref}

@@ -21,6 +21,7 @@ import {
   Stack,
   Text,
   Title,
+  useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -55,6 +56,8 @@ const AppointmentListPage = ({
   const router = useRouter();
   const pathname = usePathname();
   const { colors } = useMantineTheme();
+  const computedColorScheme = useComputedColorScheme();
+  const isDark = computedColorScheme === "dark";
 
   const isAdmin = userData?.email === (process.env.NEXT_PUBLIC_ADMIN_EMAIL as string);
 
@@ -184,7 +187,7 @@ const AppointmentListPage = ({
               onSortStatusChange={setSortStatus}
               styles={{
                 header: {
-                  backgroundColor: colors.cyan[7],
+                  backgroundColor: isDark ? colors.dark[3] : colors.dark[4],
                   color: "white",
                   transition: "background-color 0.2s ease",
                 },

@@ -181,7 +181,6 @@ export type FAQType = {
   id: string;
   category: string;
   icon?: TablerIcon;
-  color: string;
   faqList: {
     question: string;
     answer: string;

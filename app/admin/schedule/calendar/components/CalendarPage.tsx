@@ -493,7 +493,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
           gap="sm"
         >
           <Button
-            variant="light"
+            variant={isDark ? "filled" : "light"}
             leftSection={<IconArrowLeft size={16} />}
             onClick={() => handleMonthChange("prev")}
             disabled={isFetching}
@@ -507,7 +507,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
           </Flex>
 
           <Button
-            variant="light"
+            variant={isDark ? "filled" : "light"}
             rightSection={<IconArrowRight size={16} />}
             onClick={() => handleMonthChange("next")}
             disabled={isFetching}

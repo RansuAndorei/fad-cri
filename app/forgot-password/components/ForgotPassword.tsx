@@ -85,12 +85,9 @@ const ForgotPasswordPage = () => {
 
   return (
     <Box
-      style={(theme) => ({
+      style={({ colors }) => ({
         minHeight: "50vh",
-        background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
-
+        backgroundColor: isDark ? colors.dark[5] : colors.gray[1],
         display: "flex",
         alignItems: "center",
         position: "relative",
@@ -105,15 +102,7 @@ const ForgotPasswordPage = () => {
               animation: "fadeInDown 0.6s ease-out",
             }}
           >
-            <ThemeIcon
-              size={80}
-              radius="xl"
-              variant="gradient"
-              gradient={{ from: "cyan", to: "yellow", deg: 135 }}
-              style={{
-                boxShadow: "0 8px 32px rgba(0, 188, 212, 0.3)",
-              }}
-            >
+            <ThemeIcon size={80} radius="xl">
               <IconLock size={40} />
             </ThemeIcon>
           </Box>
@@ -137,17 +126,10 @@ const ForgotPasswordPage = () => {
                 <Stack gap="xs" ta="center">
                   <Title
                     order={1}
-                    style={(theme) => ({
+                    style={{
                       fontSize: 32,
                       fontWeight: 800,
-                      background: `linear-gradient(
-                        135deg,
-                        ${theme.colors.cyan[5]} 0%,
-                        ${theme.colors.yellow[5]} 100%
-                      )`,
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                    })}
+                    }}
                   >
                     Forgot Password?
                   </Title>
@@ -188,18 +170,12 @@ const ForgotPasswordPage = () => {
                     size="md"
                     radius="md"
                     required
-                    styles={(theme) => ({
+                    styles={{
                       input: {
                         borderWidth: 2,
                         transition: "all 0.2s ease",
-                        "&:focus": {
-                          borderColor: theme.colors.cyan[5],
-                          boxShadow: `0 0 0 3px ${
-                            isDark ? "rgba(0, 188, 212, 0.2)" : "rgba(0, 188, 212, 0.1)"
-                          }`,
-                        },
                       },
-                    })}
+                    }}
                   />
 
                   <Button
@@ -209,24 +185,8 @@ const ForgotPasswordPage = () => {
                     fullWidth
                     loading={isLoading}
                     leftSection={!isLoading && <IconMail size={18} />}
-                    styles={(theme) => ({
-                      root: {
-                        background: `linear-gradient(
-                            135deg,
-                            ${theme.colors.cyan[5]} 0%,
-                            ${theme.colors.yellow[5]} 100%
-                          )`,
-                        transition: "all 0.3s ease",
-                        "&:hover": {
-                          transform: "translateY(-2px)",
-                          boxShadow: "0 8px 24px rgba(0, 188, 212, 0.3)",
-                        },
-                        "&:active": {
-                          transform: "translateY(0)",
-                        },
-                      },
-                    })}
                     onClick={handleResetPassword}
+                    color={isDark ? "gray" : "dark"}
                   >
                     Send Reset Link
                   </Button>
@@ -239,13 +199,7 @@ const ForgotPasswordPage = () => {
                     href="/log-in"
                     size="sm"
                     fw={600}
-                    style={(theme) => ({
-                      color: isDark ? theme.colors.cyan[4] : theme.colors.cyan[7],
-                      textDecoration: "none",
-                      "&:hover": {
-                        textDecoration: "underline",
-                      },
-                    })}
+                    c={isDark ? "gray.0" : "dark"}
                   >
                     Back to Login
                   </Anchor>
@@ -262,7 +216,6 @@ const ForgotPasswordPage = () => {
                     size={80}
                     radius="xl"
                     variant="light"
-                    color="green"
                     style={{
                       boxShadow: "0 8px 32px rgba(76, 175, 80, 0.2)",
                     }}
@@ -275,7 +228,7 @@ const ForgotPasswordPage = () => {
                   <Title
                     order={2}
                     style={(theme) => ({
-                      color: isDark ? theme.colors.green[4] : theme.colors.green[7],
+                      color: isDark ? theme.colors.gray[4] : theme.colors.gray[7],
                     })}
                   >
                     Check Your Email!
@@ -288,22 +241,15 @@ const ForgotPasswordPage = () => {
                   >
                     We&apos;ve sent password reset instructions to:
                   </Text>
-                  <Text
-                    fw={600}
-                    style={(theme) => ({
-                      color: isDark ? theme.colors.cyan[4] : theme.colors.cyan[7],
-                    })}
-                  >
-                    {email}
-                  </Text>
+                  <Text fw={600}>{email}</Text>
                 </Stack>
 
                 <Box
                   p="md"
-                  style={(theme) => ({
-                    background: isDark ? "rgba(0, 188, 212, 0.1)" : "rgba(0, 188, 212, 0.05)",
-                    borderRadius: theme.radius.md,
-                    border: `1px solid ${isDark ? theme.colors.cyan[9] : theme.colors.cyan[2]}`,
+                  style={({ colors, radius }) => ({
+                    background: colors.gray,
+                    borderRadius: radius.md,
+                    border: `1px solid ${isDark ? colors.gray[6] : colors.gray[4]}`,
                   })}
                 >
                   <Stack gap="xs">
@@ -324,7 +270,8 @@ const ForgotPasswordPage = () => {
                   <Button
                     component={Link}
                     href="/log-in"
-                    variant="light"
+                    variant={isDark ? "filled" : "light"}
+                    color={isDark ? "gray" : "dark"}
                     size="md"
                     radius="md"
                     fullWidth
@@ -341,7 +288,7 @@ const ForgotPasswordPage = () => {
                       size="xs"
                       onClick={() => setIsSuccess(false)}
                       style={(theme) => ({
-                        color: isDark ? theme.colors.cyan[4] : theme.colors.cyan[7],
+                        color: isDark ? theme.colors.dark[0] : theme.colors.dark[7],
                       })}
                     >
                       Try again

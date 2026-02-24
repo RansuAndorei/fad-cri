@@ -8,7 +8,7 @@ import classes from "./DetailsSection.module.css";
 const data = [
   {
     title: "FAQs",
-    image: "/images/faqs.png",
+    image: "/images/faqs.jpg",
     description:
       "Find answers to frequently asked questions about our services, appointments, and policies. Get the information you need to make your experience smooth and enjoyable.",
     link: "/faqs",

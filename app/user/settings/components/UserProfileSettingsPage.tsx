@@ -248,14 +248,14 @@ const UserProfileSettingsPage = () => {
     <Box
       style={{
         minHeight: "100vh",
-        background: `linear-gradient(135deg, ${theme.colors.cyan[isDark ? 3 : 0]} 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
+        background: theme.colors.gray[isDark ? 8 : 1],
         padding: "48px 0",
       }}
     >
       <Container size="md">
         {/* Header */}
         <Box>
-          <Title order={1} mb="xs" c={isDark ? "cyan.0" : "cyan"}>
+          <Title order={1} mb="xs">
             My Profile
           </Title>
           <Text size="lg" c={isDark ? "gray.1" : "dimmed"}>
@@ -269,7 +269,7 @@ const UserProfileSettingsPage = () => {
             p={{ base: "lg", xs: "xl" }}
             radius="lg"
             shadow="sm"
-            style={{ border: `2px solid ${theme.colors.cyan[2]}` }}
+            style={{ border: `2px solid ${theme.colors.dark[2]}` }}
           >
             <Group>
               <Box style={{ position: "relative" }}>
@@ -277,7 +277,7 @@ const UserProfileSettingsPage = () => {
                   src={userProfileData.user_avatar}
                   size={120}
                   radius={120}
-                  style={{ border: `4px solid ${theme.colors.cyan[5]}` }}
+                  style={{ border: `4px solid ${theme.colors.dark[5]}` }}
                 >
                   {userProfile.user_first_name.charAt(0)}
                   {userProfile.user_last_name.charAt(0)}
@@ -290,7 +290,7 @@ const UserProfileSettingsPage = () => {
                         position: "absolute",
                         bottom: 0,
                         right: 0,
-                        background: `linear-gradient(135deg, ${theme.colors.cyan[5]} 0%, ${theme.colors.yellow[4]} 100%)`,
+                        background: `linear-gradient(135deg, ${theme.colors.dark[5]} 0%, ${theme.colors.gray[4]} 100%)`,
                         borderRadius: "50%",
                         width: 36,
                         height: 36,
@@ -307,13 +307,17 @@ const UserProfileSettingsPage = () => {
                 </FileButton>
               </Box>
               <Box>
-                <Text fw={700} size="xl" c={theme.colors.cyan[7]}>
+                <Text fw={700} size="xl">
                   {userProfile.user_first_name} {userProfile.user_last_name}
                 </Text>
                 <Text size="sm" c="dimmed">
                   {userProfile.user_email}
                 </Text>
-                <Badge mt="xs" variant="light" color="cyan">
+                <Badge
+                  mt="xs"
+                  variant={isDark ? "filled" : "light"}
+                  color={isDark ? "gray" : "dark"}
+                >
                   Active Member
                 </Badge>
               </Box>
@@ -325,12 +329,12 @@ const UserProfileSettingsPage = () => {
             p={{ base: "lg", xs: "xl" }}
             radius="lg"
             shadow="sm"
-            style={{ border: `2px solid ${theme.colors.yellow[2]}` }}
+            style={{ border: `2px solid ${theme.colors.dark[2]}` }}
           >
             <Group mb="lg">
-              <IconUser size={24} color={theme.colors.yellow[4]} />
+              <IconUser size={24} color={theme.colors.dark[isDark ? 0 : 4]} />
               <Box>
-                <Text fw={600} size="lg" c={theme.colors.yellow[7]}>
+                <Text fw={600} size="lg">
                   Personal Information
                 </Text>
                 <Text size="sm" c="dimmed">
@@ -349,9 +353,6 @@ const UserProfileSettingsPage = () => {
                     const value = e.currentTarget.value;
                     handleUpdateUserData("user_first_name", value);
                   }}
-                  styles={{
-                    input: { border: `2px solid ${theme.colors.yellow[2]}` },
-                  }}
                   maxLength={50}
                 />
                 <TextInput
@@ -361,9 +362,6 @@ const UserProfileSettingsPage = () => {
                   onChange={(e) => {
                     const value = e.currentTarget.value;
                     handleUpdateUserData("user_last_name", value);
-                  }}
-                  styles={{
-                    input: { border: `2px solid ${theme.colors.yellow[2]}` },
                   }}
                   maxLength={50}
                 />
@@ -379,9 +377,6 @@ const UserProfileSettingsPage = () => {
                 }}
                 leftSection={<IconMail size={14} />}
                 type="email"
-                styles={{
-                  input: { border: `2px solid ${theme.colors.yellow[2]}` },
-                }}
                 readOnly
                 variant="filled"
               />
@@ -402,9 +397,6 @@ const UserProfileSettingsPage = () => {
                   handleUpdateUserData("user_phone_number", value);
                 }}
                 leftSection={<Text size="sm">+63</Text>}
-                styles={{
-                  input: { border: `2px solid ${theme.colors.yellow[2]}` },
-                }}
               />
 
               <Group grow>
@@ -418,9 +410,6 @@ const UserProfileSettingsPage = () => {
                     { value: "FEMALE", label: "Female" },
                     { value: "OTHER", label: "Other" },
                   ]}
-                  styles={{
-                    input: { border: `2px solid ${theme.colors.yellow[2]}` },
-                  }}
                   leftSection={<IconGenderMale size={14} />}
                 />
                 <DateInput
@@ -430,9 +419,6 @@ const UserProfileSettingsPage = () => {
                   onChange={(val) => handleUpdateUserData("user_birth_date", val)}
                   leftSection={<IconCalendar size={14} />}
                   maxDate={new Date()}
-                  styles={{
-                    input: { border: `2px solid ${theme.colors.yellow[2]}` },
-                  }}
                 />
               </Group>
             </Stack>
@@ -443,13 +429,13 @@ const UserProfileSettingsPage = () => {
             p={{ base: "lg", xs: "xl" }}
             radius="lg"
             shadow="sm"
-            style={{ border: `2px solid ${theme.colors.cyan[2]}` }}
+            style={{ border: `2px solid ${theme.colors.dark[2]}` }}
           >
             <Group justify="space-between" mb="md">
               <Group>
-                <IconShieldCheck size={24} color={theme.colors.cyan[5]} />
+                <IconShieldCheck size={24} color={theme.colors.dark[isDark ? 0 : 4]} />
                 <Box>
-                  <Text fw={600} size="lg" c={theme.colors.cyan[7]}>
+                  <Text fw={600} size="lg">
                     Security
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -461,7 +447,7 @@ const UserProfileSettingsPage = () => {
                 leftSection={<IconLock size={18} />}
                 onClick={openPasswordModal}
                 variant="light"
-                color="cyan"
+                color="c={theme.colors.dark[7]}"
                 radius="md"
               >
                 Change Password
@@ -471,7 +457,7 @@ const UserProfileSettingsPage = () => {
             <Divider my="md" />
 
             <Group gap="xs">
-              <IconLock size={16} color={theme.colors.cyan[5]} />
+              <IconLock size={16} color={theme.colors.dark[isDark ? 0 : 4]} />
               <Text size="sm" c="dimmed">
                 User data last changed: {moment(userData.updated_at).fromNow()}
               </Text>
@@ -500,7 +486,7 @@ const UserProfileSettingsPage = () => {
           centered
           radius="md"
           styles={{
-            title: { fontSize: 20, fontWeight: 600, color: theme.colors.cyan[7] },
+            title: { fontSize: 20, fontWeight: 600, color: theme.colors.dark[7] },
           }}
           withCloseButton={false}
           closeOnClickOutside={false}

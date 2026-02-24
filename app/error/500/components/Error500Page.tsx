@@ -42,9 +42,9 @@ const Error500Page = () => {
               )`
           : `linear-gradient(
                 180deg,
-                ${theme.colors.red[0]} 0%,
-                ${theme.colors.orange[0]} 50%,
-                ${theme.colors.yellow[0]} 100%
+                ${theme.colors.gray[1]} 0%,
+                ${theme.colors.gray[2]} 50%,
+                ${theme.colors.gray[3]} 100%
               )`,
         display: "flex",
         alignItems: "center",
@@ -55,54 +55,32 @@ const Error500Page = () => {
           {/* 500 Display */}
           <Text
             ta="center"
-            style={(theme) => ({
+            style={{
               fontSize: 180,
               fontWeight: 900,
               lineHeight: 1,
               letterSpacing: "-0.05em",
 
-              backgroundImage: isDark
-                ? `linear-gradient(
-            135deg,
-            ${theme.colors.red[4]},
-            ${theme.colors.orange[4]},
-            ${theme.colors.yellow[3]}
-          )`
-                : `linear-gradient(
-            135deg,
-            ${theme.colors.red[6]},
-            ${theme.colors.orange[5]},
-            ${theme.colors.yellow[4]}
-          )`,
-
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-
-              color: "transparent",
-              WebkitTextFillColor: "transparent",
-
-              // prevents repaint glitch on theme switch
               willChange: "background",
-            })}
+            }}
           >
             500
           </Text>
 
           {/* Header */}
           <Stack align="center" gap="md" mb="xl">
-            <Group gap="xs">
-              <ThemeIcon size={40} radius="xl" variant={isDark ? "filled" : "light"} color="red">
+            <Group gap="xl">
+              <ThemeIcon size={40} radius="xl" variant={isDark ? "filled" : "light"}>
                 <IconAlertTriangle size={22} />
               </ThemeIcon>
 
               <Title
                 order={1}
                 ta="center"
-                style={(theme) => ({
+                style={{
                   fontSize: 48,
                   fontWeight: 800,
-                  color: isDark ? theme.colors.red[4] : theme.colors.red[8],
-                })}
+                }}
               >
                 Server Error
               </Title>
@@ -129,8 +107,6 @@ const Error500Page = () => {
               radius="xl"
               leftSection={<IconArrowLeft size={20} />}
               onClick={() => router.back()}
-              variant="gradient"
-              gradient={{ from: "orange", to: "red", deg: 135 }}
               styles={{
                 root: {
                   padding: "12px 32px",
@@ -139,6 +115,8 @@ const Error500Page = () => {
                   "&:hover": { transform: "translateY(-2px)" },
                 },
               }}
+              variant="light"
+              color={isDark ? "white" : "dark"}
             >
               Go Back
             </Button>
@@ -149,8 +127,6 @@ const Error500Page = () => {
               size="lg"
               radius="xl"
               leftSection={<IconHome size={20} />}
-              variant="gradient"
-              gradient={{ from: "yellow", to: "orange", deg: 135 }}
               styles={{
                 root: {
                   padding: "12px 32px",
@@ -170,32 +146,20 @@ const Error500Page = () => {
             radius="xl"
             w="100%"
             maw={700}
-            style={(theme) => ({
-              background: isDark ? theme.colors.dark[6] : "rgba(255, 255, 255, 0.9)",
-              border: `2px solid ${isDark ? theme.colors.dark[4] : theme.colors.orange[2]}`,
-            })}
+            style={{
+              background: isDark ? "rgba(30, 30, 30, 0.7)" : "rgba(255, 255, 255, 0.8)",
+            }}
           >
             <Stack gap="md">
               <Group>
-                <ThemeIcon size={50} radius="xl" variant="light" color="orange">
+                <ThemeIcon size={50} radius="xl" variant="light">
                   <IconTools size={26} />
                 </ThemeIcon>
                 <Box>
-                  <Text
-                    fw={700}
-                    size="lg"
-                    style={(theme) => ({
-                      color: isDark ? theme.colors.orange[4] : theme.colors.orange[8],
-                    })}
-                  >
+                  <Text fw={700} size="lg">
                     What you can try:
                   </Text>
-                  <Text
-                    size="sm"
-                    style={(theme) => ({
-                      color: isDark ? theme.colors.gray[5] : theme.colors.gray[6],
-                    })}
-                  >
+                  <Text size="sm" c="dimmed">
                     While we fix this issue
                   </Text>
                 </Box>
@@ -205,7 +169,7 @@ const Error500Page = () => {
                 spacing="sm"
                 size="md"
                 icon={
-                  <ThemeIcon size={24} radius="xl" variant="light" color="orange">
+                  <ThemeIcon size={24} radius="xl" variant="light">
                     <IconBug size={14} />
                   </ThemeIcon>
                 }
@@ -224,35 +188,21 @@ const Error500Page = () => {
           {/* Fun Message */}
           <Box
             p="xl"
-            style={(theme) => ({
+            style={{
               background: isDark ? "rgba(30, 30, 30, 0.7)" : "rgba(255, 255, 255, 0.8)",
               backdropFilter: "blur(10px)",
               borderRadius: 20,
-              border: `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.orange[2]}`,
-            })}
+            }}
           >
             <Group gap="xs" justify="center">
-              <IconSparkles size={24} color="var(--mantine-color-orange-5)" />
+              <IconSparkles size={24} color="gray" />
 
-              <Text
-                size="lg"
-                fw={600}
-                ta="center"
-                style={(theme) => ({
-                  background: `linear-gradient(
-                    135deg,
-                    ${theme.colors.orange[5]} 0%,
-                    ${theme.colors.red[5]} 100%
-                  )`,
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                })}
-              >
+              <Text size="lg" fw={600} ta="center">
                 Even the best manicures need a little touch-up sometimes! We&apos;ll have this fixed
                 soon. 💅
               </Text>
 
-              <IconSparkles size={24} color="var(--mantine-color-red-5)" />
+              <IconSparkles size={24} color="gray" />
             </Group>
           </Box>
         </Stack>

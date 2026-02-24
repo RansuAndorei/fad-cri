@@ -12,7 +12,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { toUpper } from "lodash";
 import moment from "moment";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { getDateAppointments } from "../actions";
 
@@ -23,8 +23,16 @@ type Props = {
 };
 
 const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
+  const ref = useRef<HTMLHeadingElement>(null);
   const pathname = usePathname();
   const userData = useUserData();
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      ref.current.focus();
+    }
+  }, []);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -121,7 +129,7 @@ const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
   };
 
   return (
-    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder>
+    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder ref={ref}>
       <Stack gap="md">
         <Title c="dimmed" order={3} mb="xs">
           Schedule
@@ -181,7 +189,7 @@ const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
           <Alert
             icon={<IconInfoCircle size={16} />}
             title="Additional Information"
-            color="cyan"
+            color="blue"
             radius="md"
             variant="light"
           >

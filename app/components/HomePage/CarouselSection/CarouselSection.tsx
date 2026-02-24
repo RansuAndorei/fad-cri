@@ -1,55 +1,62 @@
 "use client";
 
 import { Carousel } from "@mantine/carousel";
-import { Box, Button, Container, Paper, Text, Title } from "@mantine/core";
+import { Box, Container, Paper, Text, Title, useMantineTheme } from "@mantine/core";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 const data = [
   {
-    image: "/images/carousel-1.jpg",
-    title: "Donec turpis",
-    category: "Cras",
-    textColor: "black",
-    buttonColor: ["blue", "cyan"],
-  },
-  {
-    image: "/images/carousel-2.jpg",
-    title: "Aliquam orci massa",
-    category: "Aliquam",
-    textColor: "white",
-    buttonColor: ["red", "orange"],
-  },
-  {
-    image: "/images/carousel-3.jpg",
-    title: "Ut cursus nisi vitae",
-    category: "Nulla",
-    textColor: "white",
-    buttonColor: ["green", "lime"],
-  },
-  {
     image: "/images/carousel-4.jpg",
-    title: "Suspendisse ac orci",
-    category: "Quisque",
-    textColor: "black",
-    buttonColor: ["pink", "grape"],
+    title: "Hard Builder Gel",
+    category: "Builder Gel",
+    textColor: "white",
   },
   {
     image: "/images/carousel-5.jpg",
-    title: "Maecenas suscipit",
-    category: "Vestibulum",
+    title: "Soft Builder Gel",
+    category: "Builder Gel",
+    textColor: "white",
+  },
+  {
+    image: "/images/carousel-6.jpg",
+    title: "Gel-X",
+    category: "Extensions",
+    textColor: "white",
+  },
+  {
+    image: "/images/carousel-1.jpg",
+    title: "Dry Manicure",
+    category: "Manicure",
     textColor: "black",
-    buttonColor: ["red", "pink"],
+  },
+  {
+    image: "/images/carousel-2.jpg",
+    title: "Dry Pedicure",
+    category: "Pedicure",
+    textColor: "white",
+  },
+  {
+    image: "/images/carousel-3.jpg",
+    title: "Dry Pedicure With Builder Gel & Polish",
+    category: "Pedicure",
+    textColor: "black",
+  },
+
+  {
+    image: "/images/carousel-7.jpg",
+    title: "Lash Lift",
+    category: "Lashes",
+    textColor: "white",
   },
 ];
-
 type Props = {
   image: string;
   title: string;
   category: string;
   textColor: string;
-  buttonColor: string[];
 };
 
-const Card = ({ image, title, category, textColor, buttonColor }: Props) => {
+const Card = ({ image, title, category, textColor }: Props) => {
   return (
     <Paper
       shadow="md"
@@ -83,14 +90,13 @@ const Card = ({ image, title, category, textColor, buttonColor }: Props) => {
           {title}
         </Title>
       </Box>
-      <Button variant="gradient" gradient={{ from: buttonColor[0], to: buttonColor[1], deg: 90 }}>
-        View
-      </Button>
     </Paper>
   );
 };
 
 const CarouselSection = () => {
+  const { colors } = useMantineTheme();
+
   const slides = data.map((item) => (
     <Carousel.Slide key={item.title}>
       <Card {...item} />
@@ -105,6 +111,17 @@ const CarouselSection = () => {
         slideGap={2}
         emblaOptions={{ align: "start", slidesToScroll: 1, loop: true, dragFree: true }}
         controlSize={50}
+        previousControlIcon={<IconChevronLeft size={16} />}
+        nextControlIcon={<IconChevronRight size={16} />}
+        styles={{
+          control: {
+            backgroundColor: colors.dark[6],
+            color: "white",
+            "&:hover": {
+              backgroundColor: colors.dark[9],
+            },
+          },
+        }}
       >
         {slides}
       </Carousel>

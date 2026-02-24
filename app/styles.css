@@ -4,5 +4,5 @@
 }
 
 .custom-appointment-table thead th:hover {
-  background-color: #0c8599 !important; /* cyan[8] for a darker hover */
+  background-color: #242424 !important;
 }

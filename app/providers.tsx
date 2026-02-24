@@ -2,11 +2,11 @@
 
 import { useAuthListener } from "@/hooks/useAuthListener";
 import { useUserHasInitialized, useUserIsLoading } from "@/stores/useUserStore";
-import { Center, Flex, Loader, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
-import Image from "next/image";
 import { ReactNode } from "react";
+import CustomLoader from "./components/CustomLoader/CustomLoader";
 import ProgressBar from "./components/ProgressBar";
 
 type Props = {
@@ -23,7 +23,7 @@ export function Providers({ children }: Props) {
   return (
     <MantineProvider
       theme={{
-        primaryColor: "cyan",
+        primaryColor: "dark",
         fontFamily: "CorporateAProRegular, sans-serif",
         components: {
           Button: { styles: { root: { fontWeight: 100, fontSize: 16 } } },
@@ -42,18 +42,7 @@ export function Providers({ children }: Props) {
       <ModalsProvider>
         <ProgressBar />
         <Notifications />
-
-        {showInitialLoader ? (
-          <Center h="100vh">
-            <Flex gap="xl" align="center">
-              <Loader type="dots" size="sm" />
-              <Image alt="logo" width={55} height={50} src={"/images/logo.png"} priority />
-              <Loader type="dots" size="sm" />
-            </Flex>
-          </Center>
-        ) : (
-          children
-        )}
+        {showInitialLoader ? <CustomLoader /> : children}
       </ModalsProvider>
     </MantineProvider>
   );

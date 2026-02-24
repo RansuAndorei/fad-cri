@@ -59,7 +59,7 @@ const SummaryModal = ({
       <Stack gap="xs">
         {/* Appointment Card */}
         <Card shadow="sm" radius="md" p="md" withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             Appointment Details
           </Title>
           <Stack gap={4}>
@@ -89,7 +89,7 @@ const SummaryModal = ({
         {/* Nail Inspiration Card */}
         {appointmentDetails.appointment_nail_design?.attachment_path ? (
           <Card shadow="sm" radius="md" p="md" withBorder>
-            <Title order={5} mb={8} c="cyan">
+            <Title order={5} mb={8} c="gray">
               Nail Design Inspiration
             </Title>
             <Stack align="center" gap={6}>
@@ -109,15 +109,13 @@ const SummaryModal = ({
                 />
               </UnstyledButton>
 
-              <Badge color="yellow.9" variant="light">
-                Uploaded Nail Design Inspiration
-              </Badge>
+              <Badge variant="light">Uploaded Nail Design Inspiration</Badge>
             </Stack>
           </Card>
         ) : null}
         {/* Schedule Card */}
         <Card shadow="sm" radius="md" p="md" withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             {`Schedule${appointmentData.appointment_is_rescheduled ? " (Rescheduled)" : ""}`}
           </Title>
           <Stack gap={4}>
@@ -132,7 +130,7 @@ const SummaryModal = ({
               <Alert
                 icon={<IconInfoCircle size={16} />}
                 title="Additional Information"
-                color="cyan"
+                color="blue"
                 radius="md"
                 variant="light"
                 mt="xs"
@@ -144,7 +142,7 @@ const SummaryModal = ({
         </Card>
         {/* Payment Card */}
         <Card shadow="sm" radius="md" p="md" withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             Payment
           </Title>
           <Stack gap={4}>
@@ -160,7 +158,7 @@ const SummaryModal = ({
         {/* Completion Card */}
         {appointmentData.appointment_status === "COMPLETED" && appointmentCompletion ? (
           <Card shadow="sm" radius="md" p="md" withBorder>
-            <Title order={5} mb={8} c="cyan">
+            <Title order={5} mb={8} c="gray">
               Completion
             </Title>
             <Stack align="center" gap={6}>
@@ -174,7 +172,7 @@ const SummaryModal = ({
                 style={{ display: "inline-block" }}
               >
                 <Image
-                  src={appointmentCompletion.appointment_completion_image}
+                  src={appointmentCompletion.appointment_completion_image.attachment_path}
                   alt="Completed Nails"
                   radius="md"
                   height={200}
@@ -183,9 +181,7 @@ const SummaryModal = ({
                 />
               </UnstyledButton>
 
-              <Badge color="yellow.9" variant="light">
-                Completed Nail Design
-              </Badge>
+              <Badge variant="light">Completed Nail Design</Badge>
             </Stack>
             <Text>
               <strong>Price:</strong>{" "}
@@ -197,7 +193,7 @@ const SummaryModal = ({
           <Accordion variant="separated">
             <Accordion.Item value="action">
               <Accordion.Control icon={<IconTool size={16} color="#15AABF" />}>
-                <Title c="cyan" order={4}>
+                <Title c="gray" order={4}>
                   Actions
                 </Title>
               </Accordion.Control>

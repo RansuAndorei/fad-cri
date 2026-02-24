@@ -13,16 +13,25 @@ import {
 } from "@mantine/core";
 import { Dropzone, IMAGE_MIME_TYPE } from "@mantine/dropzone";
 import { IconPhoto, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
+import { useEffect, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 
 const NailDesign = () => {
+  const ref = useRef<HTMLHeadingElement>(null);
   const { setValue, watch } = useFormContext<BookingFormValues>();
   const computedColorScheme = useComputedColorScheme();
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      ref.current.focus();
+    }
+  }, []);
 
   const file = watch("inspo");
 
   return (
-    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder radius="lg">
+    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder radius="lg" ref={ref}>
       <Stack gap="lg">
         <Group gap="xs">
           <Title order={3}>Nail Design</Title>

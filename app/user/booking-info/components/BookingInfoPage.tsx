@@ -15,7 +15,6 @@ import {
 import {
   IconAlertTriangle,
   IconCancel,
-  IconExclamationCircle,
   IconHistory,
   IconPin,
   IconSparkles,
@@ -109,23 +108,24 @@ const BookingInfoPage = ({ bookingFee, lateFee }: Props) => {
 
           <List spacing="xs" size="sm" withPadding pr="xl">
             <List.Item>
-              <b>Rescheduling is allowed only once</b>, provided it is done{" "}
-              <b>at least 3 days before the appointment</b> and <b>within the same month only</b>.
-              Rescheduling <b>less than 3 days before</b> the appointment requires a{" "}
-              <b>new reservation</b>.
+              Rescheduling is allowed <b>only once</b> and must be done{" "}
+              <b>at least 3 days before the appointment</b>.
             </List.Item>
-
             <List.Item>
-              A <b>rescheduled appointment is no longer deductible</b>, as the reservation fee will{" "}
-              <b>serve as your rescheduling fee</b>.
+              Rescheduling <b>less than 3 days before</b> requires making a <b>new reservation</b>.
             </List.Item>
-
             <List.Item>
-              <Group gap="xs">
-                <IconExclamationCircle size={16} color="#fa5252" />
-                <b>No rescheduling is allowed for December.</b> Please <b>book another slot</b> if
-                needed.
-              </Group>
+              A rescheduled appointment is <b>no longer deductible</b>, as it will serve as your{" "}
+              <b>rescheduling fee</b>.
+            </List.Item>
+            <List.Item>
+              <b>No rescheduling is allowed for December</b>.
+            </List.Item>
+            <List.Item>
+              <b>Rescheduling is only allowed within the same month</b>.
+            </List.Item>
+            <List.Item>
+              Please <b>book another slot</b> if needed.
             </List.Item>
           </List>
 

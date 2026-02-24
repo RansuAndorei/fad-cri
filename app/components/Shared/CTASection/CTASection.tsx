@@ -29,7 +29,7 @@ const CTASection = ({ icon: Icon, title, description }: Props) => {
       radius="xl"
       shadow="xl"
       style={{
-        background: `linear-gradient(135deg, ${theme.colors.cyan[isDark ? 6 : 4]} 0%, ${theme.colors.yellow[isDark ? 6 : 4]} 100%)`,
+        background: `linear-gradient(135deg, ${theme.colors.dark[isDark ? 6 : 4]} 0%, ${theme.colors.dark[isDark ? 6 : 4]} 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -66,19 +66,11 @@ const CTASection = ({ icon: Icon, title, description }: Props) => {
           href="/user/booking-info"
           size="xl"
           radius="xl"
-          color="white"
           styles={{
             root: {
-              color: theme.colors.cyan[6],
               fontWeight: 800,
               fontSize: 16,
               padding: "16px 48px",
-              transition: "all 0.2s ease",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-              "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "0 8px 30px rgba(0,0,0,0.15)",
-              },
             },
           }}
           rightSection={<IconArrowRight size={24} />}

@@ -105,9 +105,8 @@ const ResetPasswordPage = () => {
       style={(theme) => ({
         minHeight: "50vh",
         background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
-
+          theme.colors.gray[isDark ? 3 : 0]
+        } 0%, ${theme.colors.dark[isDark ? 9 : 0]} 100%)`,
         display: "flex",
         alignItems: "center",
         position: "relative",
@@ -122,15 +121,7 @@ const ResetPasswordPage = () => {
               animation: "fadeInDown 0.6s ease-out",
             }}
           >
-            <ThemeIcon
-              size={80}
-              radius="xl"
-              variant="gradient"
-              gradient={{ from: "cyan", to: "yellow", deg: 135 }}
-              style={{
-                boxShadow: "0 8px 32px rgba(76, 175, 80, 0.3)",
-              }}
-            >
+            <ThemeIcon size={80} radius="xl">
               <IconShieldCheck size={40} />
             </ThemeIcon>
           </Box>
@@ -154,17 +145,13 @@ const ResetPasswordPage = () => {
                 <Stack gap="xs" ta="center">
                   <Title
                     order={1}
-                    style={(theme) => ({
+                    style={{
                       fontSize: 32,
                       fontWeight: 800,
-                      background: `linear-gradient(
-                        135deg,
-                        ${theme.colors.teal[5]} 0%,
-                        ${theme.colors.green[5]} 100%
-                      )`,
+
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
-                    })}
+                    }}
                   >
                     Reset Password
                   </Title>

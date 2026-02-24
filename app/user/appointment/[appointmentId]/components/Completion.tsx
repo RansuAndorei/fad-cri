@@ -17,7 +17,7 @@ const Completion = ({ completionData }: Props) => {
         {/* Nail Inspiration Card */}
         {completionData?.appointment_completion_image.attachment_path ? (
           <Card shadow="sm" radius="md" p={{ base: "md", xs: "xl" }} withBorder>
-            <Title order={5} mb={8} c="cyan">
+            <Title order={5} mb={8} c="gray">
               Nail Design
             </Title>
             <Stack align="center" gap={6}>
@@ -36,9 +36,7 @@ const Completion = ({ completionData }: Props) => {
                 />
               </Anchor>
 
-              <Badge color="yellow.9" variant="light">
-                Completed Nail Design
-              </Badge>
+              <Badge variant="light">Completed Nail Design</Badge>
             </Stack>
             <Text>
               <strong>Price:</strong> {formatPeso(completionData.appointment_completion_price)}

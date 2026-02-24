@@ -17,6 +17,7 @@ import {
   TextInput,
   Textarea,
   Title,
+  useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -34,6 +35,9 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
   const theme = useMantineTheme();
   const pathname = usePathname();
   const userData = useUserData();
+  const computedColorScheme = useComputedColorScheme();
+
+  const isDark = computedColorScheme === "dark";
 
   const [initialLocationAndContactSettings, setInitialLocationAndContactSettings] =
     useState<Record<SettingsEnum, string>>(locationAndContactData);
@@ -112,13 +116,13 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.yellow[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Group mb="md">
-                <IconMap size={24} color={theme.colors.yellow[5]} />
+                <IconMap size={24} />
                 <Box>
-                  <Text fw={600} size="lg" c="yellow.8">
+                  <Text fw={600} size="lg">
                     Specific Address
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -139,11 +143,6 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
                 }}
                 placeholder="Building, floor, unit, street, barangay"
                 minRows={3}
-                styles={{
-                  input: {
-                    border: `2px solid ${theme.colors.yellow[2]}`,
-                  },
-                }}
               />
             </Paper>
 
@@ -153,13 +152,13 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.cyan[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Group mb="md">
-                <IconMap2 size={24} color={theme.colors.cyan[6]} />
+                <IconMap2 size={24} />
                 <Box>
-                  <Text fw={600} size="lg" c="cyan.8">
+                  <Text fw={600} size="lg">
                     Google Maps Link
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -180,11 +179,6 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
                   }));
                 }}
                 placeholder="Paste Google Maps URL here"
-                styles={{
-                  input: {
-                    border: `2px solid ${theme.colors.cyan[2]}`,
-                  },
-                }}
                 error={
                   locationAndContactSettings.PIN_LOCATION &&
                   !/^https?:\/\/(www\.)?google\.com\/maps/.test(
@@ -201,8 +195,7 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
                     component="a"
                     href={locationAndContactSettings.PIN_LOCATION}
                     target="_blank"
-                    variant="light"
-                    color="cyan"
+                    variant={isDark ? "filled" : "light"}
                     size="sm"
                     radius="md"
                   >
@@ -218,13 +211,13 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.yellow[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Group mb="md">
-                <IconPhone size={24} color={theme.colors.yellow[5]} />
+                <IconPhone size={24} />
                 <Box>
-                  <Text fw={600} size="lg" c="yellow.8">
+                  <Text fw={600} size="lg">
                     Contact Number
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -251,11 +244,6 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
                 }}
                 placeholder="9123456789"
                 size="md"
-                styles={{
-                  input: {
-                    border: `2px solid ${theme.colors.yellow[2]}`,
-                  },
-                }}
                 leftSection={<Text>+63</Text>}
               />
             </Paper>
@@ -266,13 +254,13 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
               radius="md"
               shadow="xs"
               style={{
-                border: `2px solid ${theme.colors.cyan[2]}`,
+                border: `2px solid ${theme.colors.dark[2]}`,
               }}
             >
               <Group mb="md">
-                <IconMail size={24} color={theme.colors.cyan[5]} />
+                <IconMail size={24} />
                 <Box>
-                  <Text fw={600} size="lg" c="cyan.8">
+                  <Text fw={600} size="lg">
                     Email
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -293,11 +281,6 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
                 }}
                 placeholder="name@example.com"
                 size="md"
-                styles={(theme) => ({
-                  input: {
-                    border: `2px solid ${theme.colors.cyan[2]}`,
-                  },
-                })}
               />
             </Paper>
 

@@ -20,7 +20,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { getBookingFee, recheckSchedule } from "../actions";
 
@@ -31,6 +31,14 @@ type Props = {
 const Payment = ({ handleStepChange }: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
+  const ref = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      ref.current.focus();
+    }
+  }, []);
 
   const [method, setMethod] = useState<PaymentMethod>("gcash");
   const [isFetchingFee, setIsFetchingFee] = useState(false);
@@ -158,7 +166,7 @@ const Payment = ({ handleStepChange }: Props) => {
   };
 
   return (
-    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder>
+    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder ref={ref}>
       <Stack gap="md">
         <LoadingOverlay visible={isFetchingFee} />
         <Title c="dimmed" order={3}>
@@ -168,7 +176,7 @@ const Payment = ({ handleStepChange }: Props) => {
         <Alert
           icon={<IconAlertCircle size={16} />}
           title="Please Note"
-          color="cyan"
+          color="blue"
           radius="md"
           variant="light"
         >

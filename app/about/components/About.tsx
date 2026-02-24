@@ -2,7 +2,11 @@
 
 import CTASection from "@/app/components/Shared/CTASection/CTASection";
 import HeroSection from "@/app/components/Shared/HeroSection/HeroSection";
-import { formatDaysInOperatingHours, formatTimeInOperatingHours } from "@/utils/functions";
+import {
+  formatDaysInOperatingHours,
+  formatTimeInOperatingHours,
+  mobileNumberFormatter,
+} from "@/utils/functions";
 import { ScheduleRangeType } from "@/utils/types";
 import {
   Avatar,
@@ -59,7 +63,7 @@ const AboutPage = ({
   pinLocation,
   email,
 }: Props) => {
-  const theme = useMantineTheme();
+  const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -71,7 +75,6 @@ const AboutPage = ({
       role: "Founder & Head Nail Technician",
       bio: `With ${yearsSince2019} years of experience in the nail industry, Jemy founded FadCri to bring premium nail care to Bulacan.`,
       avatar: "JD",
-      color: "pink",
     },
   ];
 
@@ -81,45 +84,39 @@ const AboutPage = ({
       title: "Client First",
       description:
         "Your satisfaction and comfort are our top priorities. We listen to your needs and deliver personalized service.",
-      color: "pink",
     },
     {
       icon: IconShieldCheck,
       title: "Hygiene & Safety",
       description:
         "Hospital-grade sterilization and strict safety protocols ensure a clean, safe environment for every client.",
-      color: "cyan",
     },
     {
       icon: IconAward,
       title: "Excellence",
       description:
         "We use only premium products and continuously train to stay ahead of industry trends and techniques.",
-      color: "yellow",
     },
     {
       icon: IconUsers,
       title: "Community",
       description:
         "Building lasting relationships with our clients and contributing positively to the Bulacan community.",
-      color: "violet",
     },
   ];
 
   const stats = [
-    { label: "Years in Business", value: `${yearsSince2019}+`, icon: IconCalendar, color: "cyan" },
-    { label: "Happy Clients", value: `${yearsSince2019 * 25}+`, icon: IconHeart, color: "pink" },
+    { label: "Years in Business", value: `${yearsSince2019}+`, icon: IconCalendar },
+    { label: "Happy Clients", value: `${yearsSince2019 * 25}+`, icon: IconHeart },
     {
       label: "Services Completed",
       value: `${yearsSince2019 * 250}+`,
       icon: IconSparkles,
-      color: "yellow",
     },
     {
       label: "Five Star Reviews",
       value: `${yearsSince2019 * 100}+`,
       icon: IconStar,
-      color: "violet",
     },
   ];
 
@@ -128,8 +125,8 @@ const AboutPage = ({
       style={{
         minHeight: "100vh",
         background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
+          isDark ? colors.dark[6] : colors.gray[1]
+        } 0%, ${isDark ? colors.gray[6] : colors.gray[2]} 100%)`,
 
         position: "relative",
         overflow: "hidden",
@@ -173,11 +170,11 @@ const AboutPage = ({
                   }}
                 >
                   <Stack align="center" gap="md">
-                    <ThemeIcon size={60} radius="xl" variant="light" color={stat.color}>
+                    <ThemeIcon size={60} radius="xl" variant="light">
                       <Icon size={32} />
                     </ThemeIcon>
                     <Box ta="center">
-                      <Text fw={900} size="32px" c={stat.color}>
+                      <Text fw={900} size="32px">
                         {stat.value}
                       </Text>
                       <Text size="sm" c="dimmed" fw={600} mt={4}>
@@ -193,11 +190,11 @@ const AboutPage = ({
           {/* Our Story */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Flex align="flex-start" gap="xl" mb="xl" wrap="wrap">
-              <ThemeIcon size={70} radius="xl" variant="light" color="cyan">
+              <ThemeIcon size={70} radius="xl" variant="light">
                 <IconDiamond size={36} />
               </ThemeIcon>
               <Box style={{ flex: 1 }} miw={200}>
-                <Title order={2} mb="md" c="cyan">
+                <Title order={2} mb="md">
                   Our Story
                 </Title>
                 <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
@@ -239,7 +236,7 @@ const AboutPage = ({
               radius="xl"
               shadow="lg"
               style={{
-                background: `linear-gradient(135deg, ${theme.colors.cyan[isDark ? 9 : 6]} 0%, ${theme.colors.cyan[isDark ? 6 : 2]} 100%)`,
+                background: `linear-gradient(135deg, ${colors.gray[isDark ? 7 : 4]} 0%, ${colors.gray[isDark ? 6 : 2]} 100%)`,
                 color: "white",
               }}
             >
@@ -266,7 +263,7 @@ const AboutPage = ({
               radius="xl"
               shadow="lg"
               style={{
-                background: `linear-gradient(135deg, ${theme.colors.yellow[isDark ? 9 : 6]} 0%, ${theme.colors.yellow[isDark ? 6 : 2]} 100%)`,
+                background: `linear-gradient(135deg, ${colors.gray[isDark ? 7 : 4]} 0%, ${colors.gray[isDark ? 6 : 2]} 100%)`,
                 color: "white",
               }}
             >
@@ -292,13 +289,13 @@ const AboutPage = ({
           {/* Our Values */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Stack align="center" mb={40}>
-              <Badge size="xl" radius="xl" color="violet" variant="light">
+              <Badge size="xl" radius="xl" variant="light">
                 <Group gap="xs">
                   <IconHeart size={18} />
                   <Text fw={700}>What We Stand For</Text>
                 </Group>
               </Badge>
-              <Title order={2} ta="center" c="cyan">
+              <Title order={2} ta="center">
                 Our Values
               </Title>
             </Stack>
@@ -308,11 +305,11 @@ const AboutPage = ({
                 const Icon = value.icon;
                 return (
                   <Group key={index} align="flex-start" gap="lg">
-                    <ThemeIcon size={60} radius="xl" variant="light" color={value.color}>
+                    <ThemeIcon size={60} radius="xl" variant="light">
                       <Icon size={30} />
                     </ThemeIcon>
                     <Box style={{ flex: 1 }}>
-                      <Text fw={700} size="lg" mb={8} c="cyan">
+                      <Text fw={700} size="lg" mb={8}>
                         {value.title}
                       </Text>
                       <Text c="dimmed" style={{ lineHeight: 1.6 }}>
@@ -328,13 +325,13 @@ const AboutPage = ({
           {/* Meet the Team */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Stack align="center" mb={40}>
-              <Badge size="xl" radius="xl" color="yellow" variant="light">
+              <Badge size="xl" radius="xl" variant="light">
                 <Group gap="xs">
                   <IconUsers size={18} />
                   <Text fw={700}>The Artists</Text>
                 </Group>
               </Badge>
-              <Title order={2} ta="center" c="cyan">
+              <Title order={2} ta="center">
                 Meet Our Team
               </Title>
               <Text size="lg" c="dimmed" ta="center" maw={600}>
@@ -351,7 +348,7 @@ const AboutPage = ({
                   radius="xl"
                   shadow="sm"
                   style={{
-                    border: `4px solid ${theme.colors[member.color][0]}`,
+                    border: `4px solid ${colors.dark[0]}`,
                     transition: "transform 0.2s ease",
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-8px)")}
@@ -361,7 +358,6 @@ const AboutPage = ({
                     <Avatar
                       size={100}
                       radius={100}
-                      color={member.color}
                       styles={{
                         root: {},
                         placeholder: {
@@ -373,7 +369,7 @@ const AboutPage = ({
                       {member.avatar}
                     </Avatar>
                     <Box>
-                      <Text fw={700} size="lg" c="cyan">
+                      <Text fw={700} size="lg">
                         {member.name}
                       </Text>
                       <Text size="sm" c="dimmed" fw={600} mb="md">
@@ -394,11 +390,11 @@ const AboutPage = ({
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
               <Stack gap="lg">
                 <Group>
-                  <ThemeIcon size={60} radius="xl" variant="light" color="cyan">
+                  <ThemeIcon size={60} radius="xl" variant="light">
                     <IconLocation size={32} />
                   </ThemeIcon>
                   <Box>
-                    <Text fw={700} size="lg" c="cyan">
+                    <Text fw={700} size="lg">
                       Visit Our Salon
                     </Text>
                     <Text c="dimmed">We&apos;d love to see you!</Text>
@@ -407,7 +403,7 @@ const AboutPage = ({
 
                 <Stack gap="md">
                   <Group gap="md">
-                    <ThemeIcon size={40} radius="xl" variant="light" color="pink">
+                    <ThemeIcon size={40} radius="xl" variant="light">
                       <IconMapPin size={20} />
                     </ThemeIcon>
                     <Box>
@@ -419,7 +415,7 @@ const AboutPage = ({
                   </Group>
 
                   <Group gap="md">
-                    <ThemeIcon size={40} radius="xl" variant="light" color="violet">
+                    <ThemeIcon size={40} radius="xl" variant="light">
                       <IconClock size={20} />
                     </ThemeIcon>
                     <Box>
@@ -431,20 +427,20 @@ const AboutPage = ({
                   </Group>
 
                   <Group gap="md">
-                    <ThemeIcon size={40} radius="xl" variant="light" color="yellow">
+                    <ThemeIcon size={40} radius="xl" variant="light">
                       <IconPhone size={20} />
                     </ThemeIcon>
                     <Box>
                       <Text fw={600} size="sm" c="dimmed">
                         Phone
                       </Text>
-                      <Text size="md">{contactNumber}</Text>
+                      <Text size="md">{mobileNumberFormatter(contactNumber)}</Text>
                     </Box>
                   </Group>
 
                   <Group gap="md">
-                    <ThemeIcon size={40} radius="xl" variant="light" color="teal">
-                      <IconMail size={20} />
+                    <ThemeIcon size={40} radius="xl" variant="light" color="white">
+                      <IconMail size={20} color="black" />
                     </ThemeIcon>
                     <Box>
                       <Text fw={600} size="sm" c="dimmed">
@@ -463,8 +459,8 @@ const AboutPage = ({
                 style={{
                   background: `linear-gradient(
                     135deg,
-                    ${theme.colors.cyan[1]} 0%,
-                    ${theme.colors.teal[1]} 100%
+                    ${colors.dark[1]} 0%,
+                    ${colors.gray[5]} 100%
                   )`,
                   height: "100%",
                   minHeight: 400,
@@ -483,7 +479,7 @@ const AboutPage = ({
                 onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-8px)")}
                 onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
               >
-                <IconMapPin size={120} style={{ color: "rgba(0, 131, 143, 0.2)" }} />
+                <IconMapPin size={120} color="gray" />
                 <Box
                   style={{
                     position: "absolute",
@@ -496,7 +492,7 @@ const AboutPage = ({
                     borderRadius: 12,
                   }}
                 >
-                  <Text fw={700} c="cyan">
+                  <Text fw={700} c="dark">
                     📍 {specificAddress}
                   </Text>
                   <Text size="sm" c="dimmed">

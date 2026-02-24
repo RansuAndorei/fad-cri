@@ -1,6 +1,7 @@
 import { BookingFormValues, SelectDataType } from "@/utils/types";
 import { Anchor, Paper, Radio, Select, Stack, Text, Title } from "@mantine/core";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
 type Props = {
@@ -8,6 +9,19 @@ type Props = {
 };
 
 const AppointmentType = ({ serviceTypeOptions }: Props) => {
+  const ref = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "nearest",
+      });
+      ref.current.focus();
+    }
+  }, []);
+
   const {
     formState: { errors },
     control,
@@ -17,7 +31,7 @@ const AppointmentType = ({ serviceTypeOptions }: Props) => {
   const removal = watch("removal");
 
   return (
-    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder>
+    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder ref={ref}>
       <Stack gap="md">
         <Title c="dimmed" order={3} mb="xs">
           Appointment Details

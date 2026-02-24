@@ -65,8 +65,8 @@ const AdminNavbar = () => {
                       color: isDark ? theme.colors.dark[0] : theme.colors.gray[7],
                       backgroundColor: isCurrentPage
                         ? isDark
-                          ? theme.colors.cyan[9]
-                          : theme.colors.cyan[0]
+                          ? theme.colors.dark[9]
+                          : theme.colors.gray[3]
                         : "transparent",
                     }}
                     onMouseEnter={(e) => {
@@ -79,8 +79,8 @@ const AdminNavbar = () => {
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = isCurrentPage
                         ? isDark
-                          ? theme.colors.cyan[9]
-                          : theme.colors.cyan[0]
+                          ? theme.colors.dark[9]
+                          : theme.colors.gray[3]
                         : "transparent";
                     }}
                   >
@@ -121,8 +121,8 @@ const AdminNavbar = () => {
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = isCurrentPage
                         ? isDark
-                          ? theme.colors.cyan[9]
-                          : theme.colors.cyan[0]
+                          ? theme.colors.dark[9]
+                          : theme.colors.gray[3]
                         : "transparent";
                     }}
                   >
@@ -149,8 +149,8 @@ const AdminNavbar = () => {
                               fontSize: 14,
                               backgroundColor: isSubActive
                                 ? isDark
-                                  ? theme.colors.cyan[9]
-                                  : theme.colors.cyan[0]
+                                  ? theme.colors.dark[9]
+                                  : theme.colors.gray[3]
                                 : "transparent",
                             }}
                             onMouseEnter={(e) => {
@@ -163,8 +163,8 @@ const AdminNavbar = () => {
                             onMouseLeave={(e) => {
                               e.currentTarget.style.backgroundColor = isSubActive
                                 ? isDark
-                                  ? theme.colors.cyan[9]
-                                  : theme.colors.cyan[0]
+                                  ? theme.colors.dark[9]
+                                  : theme.colors.gray[3]
                                 : "transparent";
                             }}
                             p="sm"

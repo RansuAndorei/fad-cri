@@ -201,12 +201,12 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
             p="xl"
             radius="md"
             shadow="sm"
-            style={{ border: `2px solid ${theme.colors.cyan[1]}` }}
+            style={{ border: `2px solid ${theme.colors.dark[1]}` }}
           >
             <Flex justify="space-between" mb="md" align="center" wrap="wrap" gap="xs">
               <Flex gap="lg" align="center" wrap="wrap">
                 <Box>
-                  <Text fw={600} size="lg" style={{ color: theme.colors.cyan[7] }}>
+                  <Text fw={600} size="lg">
                     Service Types
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -215,7 +215,7 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
                 </Box>
                 <Button
                   leftSection={<IconRefresh size={14} />}
-                  variant="light"
+                  variant={isDark ? "filled" : "light"}
                   onClick={handleRefresh}
                   disabled={isFetching}
                 >
@@ -224,7 +224,6 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
               </Flex>
               <Button
                 leftSection={<IconPlus size={18} />}
-                color="cyan"
                 component={Link}
                 href="/admin/settings/service-type/create"
               >
@@ -239,11 +238,7 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
                 {
                   accessor: "service_type_label",
                   title: "Service Type",
-                  render: (record) => (
-                    <Text fw={600} style={{ color: theme.colors.cyan[7] }}>
-                      {record.service_type_label}
-                    </Text>
-                  ),
+                  render: (record) => <Text fw={600}>{record.service_type_label}</Text>,
                 },
                 {
                   accessor: "service_type_is_active",
@@ -318,9 +313,9 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
               highlightOnHover
               styles={{
                 header: {
-                  background: theme.colors.cyan[isDark ? 9 : 0],
+                  background: theme.colors.dark[isDark ? 9 : 0],
                   fontWeight: 600,
-                  color: theme.colors.cyan[isDark ? 0 : 7],
+                  color: theme.colors.dark[isDark ? 0 : 7],
                 },
               }}
               fetching={isFetching}

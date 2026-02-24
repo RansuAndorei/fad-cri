@@ -29,7 +29,7 @@ import {
 import { DatePickerInput } from "@mantine/dates";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconExclamationCircle, IconHistory, IconInfoCircle, IconMap } from "@tabler/icons-react";
+import { IconHistory, IconInfoCircle, IconMap } from "@tabler/icons-react";
 import { toUpper } from "lodash";
 import moment from "moment";
 import Link from "next/link";
@@ -168,7 +168,7 @@ const Summary = ({
             <Alert
               icon={<IconInfoCircle size={16} />}
               title="Additional Information"
-              color="cyan"
+              color="blue"
               radius="md"
               variant="light"
               mt="xs"
@@ -212,20 +212,24 @@ const Summary = ({
     >
       <List spacing="lg" size="md" withPadding pr="xl" mt="xs">
         <List.Item>
-          <b>Rescheduling is allowed only once</b> if done <b>at least 3 days before</b> the
-          appointment. Rescheduling <b>less than 3 days</b> before requires a <b>new reservation</b>
-          .
+          Rescheduling is allowed <b>only once</b> and must be done{" "}
+          <b>at least 3 days before the appointment</b>.
         </List.Item>
         <List.Item>
-          A <b>rescheduled appointment is no longer deductible</b>, as it will{" "}
-          <b>serve as your rescheduling fee</b>.
+          Rescheduling <b>less than 3 days before</b> requires making a <b>new reservation</b>.
         </List.Item>
         <List.Item>
-          <Group gap="xs">
-            <IconExclamationCircle size={16} color="#fa5252" />
-            <b>No rescheduling is allowed for December.</b> Please <b>book another slot</b> if
-            needed.
-          </Group>
+          A rescheduled appointment is <b>no longer deductible</b>, as it will serve as your{" "}
+          <b>rescheduling fee</b>.
+        </List.Item>
+        <List.Item>
+          <b>No rescheduling is allowed for December</b>.
+        </List.Item>
+        <List.Item>
+          <b>Rescheduling is only allowed within the same month</b>.
+        </List.Item>
+        <List.Item>
+          Please <b>book another slot</b> if needed.
         </List.Item>
       </List>
     </Modal>
@@ -373,7 +377,7 @@ const Summary = ({
 
         {/* Appointment Card */}
         <Card shadow="sm" radius="md" p={{ base: "md", xs: "xl" }} withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             Appointment Details
           </Title>
           <Stack gap={4}>
@@ -404,7 +408,7 @@ const Summary = ({
         {/* Nail Inspiration Card */}
         {appointmentDetails.appointment_nail_design?.attachment_path ? (
           <Card shadow="sm" radius="md" p={{ base: "md", xs: "xl" }} withBorder>
-            <Title order={5} mb={8} c="cyan">
+            <Title order={5} mb={8} c="gray">
               Nail Design Inspiration
             </Title>
             <Stack align="center" gap={6}>
@@ -423,16 +427,14 @@ const Summary = ({
                 />
               </Anchor>
 
-              <Badge color="yellow.9" variant="light">
-                Uploaded Nail Design Inspiration
-              </Badge>
+              <Badge variant="light">Uploaded Nail Design Inspiration</Badge>
             </Stack>
           </Card>
         ) : null}
 
         {/* Schedule Card */}
         <Card shadow="sm" radius="md" p={{ base: "md", xs: "xl" }} withBorder>
-          <Title order={5} mb={8} c="cyan">
+          <Title order={5} mb={8} c="gray">
             {`Schedule${isRescheduled ? " (Rescheduled)" : ""}`}
           </Title>
           <Stack gap={4}>
@@ -461,7 +463,7 @@ const Summary = ({
               <Alert
                 icon={<IconInfoCircle size={16} />}
                 title="Additional Information"
-                color="cyan"
+                color="blue"
                 radius="md"
                 variant="light"
                 mt="xs"

@@ -1,4 +1,5 @@
 import { List, Paper, Space, Stack, Text, Title } from "@mantine/core";
+import { useEffect, useRef } from "react";
 
 type Props = {
   reminderList: string[];
@@ -6,12 +7,22 @@ type Props = {
 };
 
 const Reminders = ({ reminderList, isWithTopBorder }: Props) => {
+  const ref = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      ref.current.focus();
+    }
+  }, []);
+
   return (
     <Paper
       p={{ base: "sm", xs: "xl" }}
       shadow="xl"
       withBorder
       style={{ borderTop: isWithTopBorder ? "1px solid #e5e7eb" : "none" }}
+      ref={ref}
     >
       <Stack gap="md">
         <Title c="dimmed" order={3}>

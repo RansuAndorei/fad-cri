@@ -18,7 +18,7 @@ const HeroSection = ({ icon: BadgeIcon, badgeLabel, title, description }: Props)
         size="xl"
         radius="xl"
         variant="gradient"
-        gradient={{ from: "cyan", to: "yellow", deg: 45 }}
+        gradient={{ from: "dark.5", to: "gray.7", deg: 45 }}
         style={{ padding: "14px 28px" }}
       >
         <Group gap="xs">
@@ -37,7 +37,7 @@ const HeroSection = ({ icon: BadgeIcon, badgeLabel, title, description }: Props)
           fontWeight: 900,
           lineHeight: 1.1,
         }}
-        c={isDark ? "cyan.0" : "cyan"}
+        c={isDark ? "white" : "dark"}
       >
         {title}
       </Title>

@@ -43,17 +43,16 @@ type Props = {
 };
 
 const ServicesPage = ({ services }: Props) => {
-  const theme = useMantineTheme();
+  const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
   const [selectedService, setSelectedService] = useState<ServiceTypeTableRow | null>(null);
   const [modalOpened, { open: openModal, close: closeModal }] = useDisclosure(false);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
 
-  const handleLearnMore = (service: ServiceTypeTableRow, color: string) => {
+  const handleLearnMore = (service: ServiceTypeTableRow) => {
     setSelectedService(service);
-    setSelectedColor(color);
+
     openModal();
   };
 
@@ -62,16 +61,14 @@ const ServicesPage = ({ services }: Props) => {
       style={{
         minHeight: "100vh",
         background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
-
+          isDark ? colors.dark[6] : colors.gray[1]
+        } 0%, ${isDark ? colors.gray[6] : colors.gray[2]} 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
     >
       <Container size="xl" py={80}>
         <Stack gap={50}>
-          {/* Hero Section */}
           <Stack align="center">
             <HeroSection
               icon={IconSparkles}
@@ -106,7 +103,7 @@ const ServicesPage = ({ services }: Props) => {
                 size="lg"
                 radius="xl"
                 variant="outline"
-                color={isDark ? "gray.7" : "cyan"}
+                color={isDark ? "gray.2" : "gray.7"}
                 styles={{
                   root: {
                     padding: "12px 40px",
@@ -120,12 +117,11 @@ const ServicesPage = ({ services }: Props) => {
             </Flex>
           </Stack>
 
-          {/* Services Grid */}
           <SimpleGrid cols={{ base: 1, md: 2, lg: 3 }} spacing="xl">
             {services.map((service, index) => {
               const IconComponent = FEATURE_ICONS[index % FEATURE_ICONS.length];
               const color =
-                theme.colors[FEATURE_BACKGROUND_COLORS[index % FEATURE_BACKGROUND_COLORS.length]];
+                colors[FEATURE_BACKGROUND_COLORS[index % FEATURE_BACKGROUND_COLORS.length]];
 
               return (
                 <Paper
@@ -134,7 +130,7 @@ const ServicesPage = ({ services }: Props) => {
                   radius="xl"
                   shadow="xl"
                   style={{
-                    background: "white",
+                    background: isDark ? colors["gray"][9] : "white",
                     overflow: "hidden",
                     transition: "all 0.3s ease",
                     cursor: "pointer",
@@ -154,12 +150,12 @@ const ServicesPage = ({ services }: Props) => {
                   <Box
                     p="xl"
                     style={{
-                      backgroundColor: color[isDark ? 9 : 6],
+                      backgroundColor: colors.dark[isDark ? 8 : 4],
                     }}
                   >
                     <Group justify="space-between" mb="md">
                       <ThemeIcon size={60} radius="xl" color={color[0]} variant="light">
-                        <IconComponent size={32} color={isDark ? theme.colors.gray[9] : color[0]} />
+                        <IconComponent size={32} color={color[0]} />
                       </ThemeIcon>
                       <Box ta="right">
                         <Text size="xs" c="white" opacity={0.9}>
@@ -184,7 +180,7 @@ const ServicesPage = ({ services }: Props) => {
                   <Stack
                     p="xl"
                     gap="md"
-                    style={{ backgroundColor: isDark ? theme.colors["gray"][9] : "white" }}
+                    style={{ backgroundColor: isDark ? colors["gray"][9] : "white" }}
                   >
                     <Stack gap="xs">
                       <Flex justify="flex-end">
@@ -204,7 +200,12 @@ const ServicesPage = ({ services }: Props) => {
                     <Divider />
 
                     <Group gap="xs">
-                      <ThemeIcon size={24} radius="xl" variant="light" color={color[9]}>
+                      <ThemeIcon
+                        size={24}
+                        radius="xl"
+                        variant="light"
+                        color={colors.dark[isDark ? 1 : 6]}
+                      >
                         <IconClock size={14} />
                       </ThemeIcon>
                       <Text size="sm" fw={600} c="dimmed">
@@ -224,7 +225,12 @@ const ServicesPage = ({ services }: Props) => {
                         size="sm"
                         spacing={4}
                         icon={
-                          <ThemeIcon size={20} radius="xl" variant="light" color={color[6]}>
+                          <ThemeIcon
+                            size={20}
+                            radius="xl"
+                            variant="light"
+                            color={colors.dark[isDark ? 1 : 6]}
+                          >
                             <IconCheck size={12} />
                           </ThemeIcon>
                         }
@@ -243,13 +249,8 @@ const ServicesPage = ({ services }: Props) => {
                       size="md"
                       mt="xs"
                       variant="gradient"
-                      gradient={{ from: color[6], to: color[9], deg: 45 }}
-                      onClick={() =>
-                        handleLearnMore(
-                          service,
-                          FEATURE_BACKGROUND_COLORS[index % FEATURE_BACKGROUND_COLORS.length],
-                        )
-                      }
+                      gradient={{ from: colors.dark[4], to: colors.dark[5], deg: 45 }}
+                      onClick={() => handleLearnMore(service)}
                       rightSection={<IconInfoCircle size={18} />}
                       styles={{
                         root: {
@@ -272,20 +273,24 @@ const ServicesPage = ({ services }: Props) => {
           {/* Why Choose FadCri */}
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="xl">
             <Stack align="center" gap="xl">
-              <Badge size="xl" radius="xl" color="cyan" variant="light">
+              <Badge size="xl" radius="xl" variant="light" color={isDark ? "white" : "dark"}>
                 <Group gap="xs">
                   <IconHeart size={18} />
                   <Text fw={700}>Why Choose FadCri</Text>
                 </Group>
               </Badge>
 
-              <Title order={2} ta="center" style={{ color: theme.colors.cyan[8] }}>
+              <Title
+                order={2}
+                ta="center"
+                style={{ color: isDark ? colors.dark[1] : colors.dark[8] }}
+              >
                 Experience The Difference
               </Title>
 
               <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="xl" w="100%">
                 <Stack align="center" ta="center">
-                  <ThemeIcon size={70} radius="xl" variant="light" color="cyan">
+                  <ThemeIcon size={70} radius="xl" variant="light">
                     <IconSparkles size={36} />
                   </ThemeIcon>
                   <Text fw={700} size="lg">
@@ -297,7 +302,7 @@ const ServicesPage = ({ services }: Props) => {
                 </Stack>
 
                 <Stack align="center" ta="center">
-                  <ThemeIcon size={70} radius="xl" variant="light" color="violet">
+                  <ThemeIcon size={70} radius="xl" variant="light">
                     <IconHeart size={36} />
                   </ThemeIcon>
                   <Text fw={700} size="lg">
@@ -309,7 +314,7 @@ const ServicesPage = ({ services }: Props) => {
                 </Stack>
 
                 <Stack align="center" ta="center">
-                  <ThemeIcon size={70} radius="xl" variant="light" color="pink">
+                  <ThemeIcon size={70} radius="xl" variant="light">
                     <IconPalette size={36} />
                   </ThemeIcon>
                   <Text fw={700} size="lg">
@@ -321,7 +326,7 @@ const ServicesPage = ({ services }: Props) => {
                 </Stack>
 
                 <Stack align="center" ta="center">
-                  <ThemeIcon size={70} radius="xl" variant="light" color="teal">
+                  <ThemeIcon size={70} radius="xl" variant="light">
                     <IconCheck size={36} />
                   </ThemeIcon>
                   <Text fw={700} size="lg">
@@ -353,9 +358,7 @@ const ServicesPage = ({ services }: Props) => {
             {selectedService && (
               <>
                 <Box>
-                  <Title order={2} c={selectedColor || "cyan"}>
-                    {selectedService.service_type_label}
-                  </Title>
+                  <Title order={2}>{selectedService.service_type_label}</Title>
                   <Text size="sm" c="dimmed">
                     {selectedService.service_type_subtext}
                   </Text>
@@ -368,18 +371,18 @@ const ServicesPage = ({ services }: Props) => {
         radius="lg"
         centered
       >
-        {selectedService && selectedColor && (
+        {selectedService && (
           <Stack gap="lg" p="xs">
             <Box>
               <Group justify="space-between" mb="md">
-                <Badge size="lg" variant="light" color={selectedColor}>
+                <Badge size="lg" variant="light">
                   {[
                     selectedService.service_type_minimum_time_minutes,
                     selectedService.service_type_maximum_time_minutes,
                   ].join(" - ")}{" "}
                   minutes
                 </Badge>
-                <Text size="xl" fw={900} c={selectedColor}>
+                <Text size="xl" fw={900}>
                   {[
                     formatPeso(selectedService.service_type_minimum_price),
                     formatPeso(selectedService.service_type_maximum_price),
@@ -394,13 +397,13 @@ const ServicesPage = ({ services }: Props) => {
             <Divider />
 
             <Box>
-              <Text fw={700} size="lg" mb="sm" c={selectedColor}>
+              <Text fw={700} size="lg" mb="sm">
                 Features
               </Text>
               <List
                 spacing="xs"
                 icon={
-                  <ThemeIcon size={24} radius="xl" variant="light" color={selectedColor}>
+                  <ThemeIcon size={24} radius="xl" variant="light">
                     <IconCheck size={14} />
                   </ThemeIcon>
                 }
@@ -412,13 +415,13 @@ const ServicesPage = ({ services }: Props) => {
             </Box>
 
             <Box>
-              <Text fw={700} size="lg" mb="sm" c={selectedColor}>
+              <Text fw={700} size="lg" mb="sm">
                 Benefits
               </Text>
               <List
                 spacing="xs"
                 icon={
-                  <ThemeIcon size={24} radius="xl" variant="light" color={selectedColor}>
+                  <ThemeIcon size={24} radius="xl" variant="light">
                     <IconCheck size={14} />
                   </ThemeIcon>
                 }
@@ -429,11 +432,9 @@ const ServicesPage = ({ services }: Props) => {
               </List>
             </Box>
 
-            <Alert icon={<IconInfoCircle size={16} />} color={selectedColor}>
+            <Alert icon={<IconInfoCircle size={16} />}>
               <Stack>
-                <Text fw={700} c={selectedColor}>
-                  Ideal For
-                </Text>
+                <Text fw={700}>Ideal For</Text>
 
                 <Text size="sm" c="dimmed">
                   {selectedService.service_type_ideal_for_description}
@@ -449,8 +450,8 @@ const ServicesPage = ({ services }: Props) => {
               radius="xl"
               variant="gradient"
               gradient={{
-                from: theme.colors[selectedColor][6],
-                to: theme.colors[selectedColor][9],
+                from: colors.dark[6],
+                to: colors.gray[9],
                 deg: 45,
               }}
               rightSection={<IconArrowRight size={20} />}

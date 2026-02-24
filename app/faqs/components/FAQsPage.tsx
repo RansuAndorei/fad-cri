@@ -7,6 +7,7 @@ import {
   formatDaysInOperatingHours,
   formatPeso,
   formatTimeInOperatingHours,
+  mobileNumberFormatter,
 } from "@/utils/functions";
 import { FAQCategoryEnum, FAQType, ScheduleRangeType } from "@/utils/types";
 import {
@@ -49,7 +50,7 @@ const FAQsPage = ({
   bookingFee,
   faqList,
 }: Props) => {
-  const theme = useMantineTheme();
+  const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -79,8 +80,8 @@ const FAQsPage = ({
       style={{
         minHeight: "100vh",
         background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
+          isDark ? colors.dark[6] : colors.gray[1]
+        } 0%, ${isDark ? colors.gray[6] : colors.gray[2]} 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -105,16 +106,15 @@ const FAQsPage = ({
               radius="xl"
               shadow="sm"
               style={{
-                border: `2px solid ${theme.colors.cyan[1]}`,
+                border: `2px solid ${colors.dark[1]}`,
                 backdropFilter: "blur(10px)",
                 transition: "transform 0.2s ease",
-                cursor: "pointer",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px)")}
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
               <Stack align="center" gap="xs">
-                <ThemeIcon size={60} radius="xl" variant="light" color="cyan">
+                <ThemeIcon size={60} radius="xl" variant="light">
                   <IconClock size={32} />
                 </ThemeIcon>
                 <Hours data={scheduleList} />
@@ -126,19 +126,18 @@ const FAQsPage = ({
               radius="xl"
               shadow="sm"
               style={{
-                border: `2px solid ${theme.colors.yellow[1]}`,
+                border: `2px solid ${colors.dark[1]}`,
                 backdropFilter: "blur(10px)",
                 transition: "transform 0.2s ease",
-                cursor: "pointer",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px)")}
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
               <Stack align="center" gap="xs">
-                <ThemeIcon size={60} radius="xl" variant="light" color="yellow">
+                <ThemeIcon size={60} radius="xl" variant="light">
                   <IconCalendar size={32} />
                 </ThemeIcon>
-                <Text fw={700} size="lg" c="yellow">
+                <Text fw={700} size="lg">
                   {maxScheduleDateMonth} months
                 </Text>
                 <Text size="sm" c="dimmed" ta="center">
@@ -152,19 +151,18 @@ const FAQsPage = ({
               radius="xl"
               shadow="sm"
               style={{
-                border: `2px solid ${theme.colors.green[1]}`,
+                border: `2px solid ${colors.dark[1]}`,
                 backdropFilter: "blur(10px)",
                 transition: "transform 0.2s ease",
-                cursor: "pointer",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px)")}
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
               <Stack align="center" gap="xs">
-                <ThemeIcon size={60} radius="xl" variant="light" color="teal">
+                <ThemeIcon size={60} radius="xl" variant="light">
                   <IconMapPin size={32} />
                 </ThemeIcon>
-                <Text fw={700} size="lg" c="teal">
+                <Text fw={700} size="lg" ta="center">
                   {specificAddress}
                 </Text>
                 <Text size="sm" c="dimmed" ta="center">
@@ -178,20 +176,19 @@ const FAQsPage = ({
               radius="xl"
               shadow="sm"
               style={{
-                border: `2px solid ${theme.colors.pink[1]}`,
+                border: `2px solid ${colors.dark[1]}`,
                 backdropFilter: "blur(10px)",
                 transition: "transform 0.2s ease",
-                cursor: "pointer",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px)")}
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
               <Stack align="center" gap="xs">
-                <ThemeIcon size={60} radius="xl" variant="light" color="pink">
+                <ThemeIcon size={60} radius="xl" variant="light">
                   <IconPhone size={32} />
                 </ThemeIcon>
-                <Text fw={700} size="lg" c="pink">
-                  {contactNumber}
+                <Text fw={700} size="lg">
+                  {mobileNumberFormatter(contactNumber)}
                 </Text>
                 <Text size="sm" c="dimmed" ta="center">
                   Call Us
@@ -212,15 +209,15 @@ const FAQsPage = ({
                   radius="xl"
                   shadow="md"
                   style={{
-                    border: `2px solid ${theme.colors[FEATURE_BACKGROUND_COLORS[index % FEATURE_BACKGROUND_COLORS.length]]}`,
+                    border: `2px solid ${colors[FEATURE_BACKGROUND_COLORS[index % FEATURE_BACKGROUND_COLORS.length]]}`,
                   }}
                 >
                   <Group mb="xl" gap="md">
-                    <ThemeIcon size={50} radius="xl" variant="light" color={category.color}>
+                    <ThemeIcon size={50} radius="xl" variant="light">
                       <Icon size={28} />
                     </ThemeIcon>
                     <Box>
-                      <Text fw={700} size="xl" c="cyan">
+                      <Text fw={700} size="xl">
                         {category.category}
                       </Text>
                       <Text size="sm">{category.faqList.length} questions answered</Text>
@@ -233,33 +230,21 @@ const FAQsPage = ({
                     chevron={<IconChevronDown size={20} />}
                     styles={{
                       item: {
-                        border: `1px solid ${theme.colors.gray[3]}`,
+                        border: `1px solid ${colors.gray[3]}`,
                         marginBottom: 12,
-                        transition: "all 0.2s ease",
-                        "&:hover": {
-                          borderColor: "var(--mantine-color-cyan-5)",
-                          transform: "translateX(4px)",
-                        },
                       },
                       control: {
                         padding: "20px 24px",
-                        "&:hover": {
-                          backgroundColor: "var(--mantine-color-cyan-0)",
-                        },
                       },
                       label: {
                         fontSize: 16,
                         fontWeight: 600,
-                        color: "var(--mantine-color-cyan-8)",
                       },
                       content: {
                         padding: "16px 24px 24px",
                         fontSize: 15,
                         lineHeight: 1.7,
                         color: "var(--mantine-color-gray-7)",
-                      },
-                      chevron: {
-                        color: "var(--mantine-color-cyan-5)",
                       },
                     }}
                   >
@@ -296,7 +281,7 @@ const Hours = ({ data }: { data: ScheduleRangeType[] }) => {
     <Stack style={{ flex: 1 }} gap="sm">
       {data?.map((range, index) => (
         <Stack key={index} gap="xs">
-          <Text fw={700} size="lg" c="cyan" ta="center">
+          <Text fw={700} size="lg" ta="center">
             {formatDaysInOperatingHours(range.days)}
           </Text>
           <Text size="sm" c="dimmed" ta="center">

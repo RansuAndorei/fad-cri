@@ -138,12 +138,10 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
           {/* Features */}
           <Stack gap={4}>
             <Group gap="xs">
-              <ThemeIcon color="cyan" variant="subtle" size={18}>
+              <ThemeIcon variant="subtle" size={18}>
                 <IconSparkles />
               </ThemeIcon>
-              <Title c="cyan" order={3}>
-                Features
-              </Title>
+              <Title order={3}>Features</Title>
             </Group>
             <List
               spacing="xs"
@@ -151,7 +149,7 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
               mt="xs"
               center
               icon={
-                <ThemeIcon color="yellow" size={14} radius="xl">
+                <ThemeIcon size={14} radius="xl">
                   <IconCheck size={12} />
                 </ThemeIcon>
               }
@@ -167,12 +165,10 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
           {/* Benefits */}
           <Stack gap={4}>
             <Group gap="xs">
-              <ThemeIcon color="cyan" variant="subtle" size={18}>
+              <ThemeIcon variant="subtle" size={18}>
                 <IconGift />
               </ThemeIcon>
-              <Title c="cyan" order={3}>
-                Benefits
-              </Title>
+              <Title order={3}>Benefits</Title>
             </Group>
 
             <List
@@ -181,7 +177,7 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
               mt="xs"
               center
               icon={
-                <ThemeIcon color="yellow" size={14} radius="xl">
+                <ThemeIcon size={14} radius="xl">
                   <IconCheck size={12} />
                 </ThemeIcon>
               }
@@ -198,12 +194,10 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
       <Card withBorder mb="md">
         <Stack>
           <Group gap="xs">
-            <ThemeIcon color="cyan" variant="subtle" size={18}>
+            <ThemeIcon variant="subtle" size={18}>
               <IconClock />
             </ThemeIcon>
-            <Title c="cyan" order={3}>
-              Time
-            </Title>
+            <Title order={3}>Time</Title>
           </Group>
 
           <Group grow>
@@ -217,12 +211,10 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
       <Card withBorder mb="md">
         <Stack>
           <Group gap="xs">
-            <ThemeIcon color="cyan" variant="subtle" size={18}>
+            <ThemeIcon variant="subtle" size={18}>
               <IconCash />
             </ThemeIcon>
-            <Title c="cyan" order={3}>
-              Pricing
-            </Title>
+            <Title order={3}>Pricing</Title>
           </Group>
 
           <Group grow>
@@ -236,12 +228,10 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
       <Card withBorder>
         <Stack>
           <Group gap="xs">
-            <ThemeIcon color="cyan" variant="subtle" size={18}>
+            <ThemeIcon variant="subtle" size={18}>
               <IconUser size={18} />
             </ThemeIcon>
-            <Title c="cyan" order={3}>
-              Ideal For
-            </Title>
+            <Title order={3}>Ideal For</Title>
           </Group>
 
           <Text>{serviceTypeData.service_type_ideal_for_description}</Text>

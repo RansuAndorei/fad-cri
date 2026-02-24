@@ -1,15 +1,18 @@
-import { ActionIcon, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { IconMoonStars, IconSun } from "@tabler/icons-react";
 
 const ColorSchemeToggle = () => {
-  const { setColorScheme, colorScheme } = useMantineColorScheme();
+  const { setColorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme();
+  const isDark = colorScheme === "dark";
 
   return (
     <ActionIcon
-      onClick={() => setColorScheme(colorScheme === "light" ? "dark" : "light")}
+      onClick={() => setColorScheme(isDark ? "light" : "dark")}
       variant="light"
+      color={isDark ? "gray" : "dark"}
     >
-      {colorScheme === "dark" ? <IconSun size={16} /> : <IconMoonStars size={16} />}
+      {isDark ? <IconSun size={16} /> : <IconMoonStars size={16} />}
     </ActionIcon>
   );
 };

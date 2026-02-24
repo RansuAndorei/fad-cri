@@ -4,8 +4,12 @@ import { insertError } from "@/app/actions";
 import { fetchBlockedSchedules } from "@/app/admin/schedule/calendar/actions";
 import CTASection from "@/app/components/Shared/CTASection/CTASection";
 import HeroSection from "@/app/components/Shared/HeroSection/HeroSection";
-import { useUserData } from "@/stores/useUserStore";
-import { DATE_FORMAT, DAYS_OF_THE_WEEK, TIME_FORMAT } from "@/utils/constants";
+import {
+  DATE_AND_TIME_FORMAT,
+  DATE_FORMAT,
+  DAYS_OF_THE_WEEK,
+  TIME_FORMAT,
+} from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import {
@@ -17,6 +21,7 @@ import {
   Container,
   Divider,
   Grid,
+  Group,
   Paper,
   SimpleGrid,
   Skeleton,
@@ -59,9 +64,8 @@ type Props = {
 };
 
 const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
-  const theme = useMantineTheme();
+  const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
-  const userData = useUserData();
   const pathname = usePathname();
   const isDark = computedColorScheme === "dark";
 
@@ -74,24 +78,26 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
   const [isFetching, setIsFetching] = useState(false);
 
   const fetchSchedule = async () => {
-    if (!userData) return;
     try {
       setIsFetching(true);
 
       const schedules: DaySchedule[] = [];
-      const startOfMonth = currentMonth.clone().startOf("month").startOf("week");
-      const endOfMonth = currentMonth.clone().endOf("month").endOf("week");
+      const startOfMonth = currentMonth.clone().startOf("month");
+      const endOfMonth = currentMonth.clone().endOf("month");
       const day = startOfMonth.clone();
+
+      const formattedStartOfMonth = startOfMonth.format(DATE_AND_TIME_FORMAT);
+      const formattedEndOfMonth = endOfMonth.format(DATE_AND_TIME_FORMAT);
 
       const [slotsData, appointmentsData, blockedSchedule] = await Promise.all([
         fetchScheduleSlot(supabaseClient),
         fetchAppointmentPerMonth(supabaseClient, {
-          startOfMonth: startOfMonth.toISOString(),
-          endOfMonth: endOfMonth.toISOString(),
+          startOfMonth: formattedStartOfMonth,
+          endOfMonth: formattedEndOfMonth,
         }),
         fetchBlockedSchedules(supabaseClient, {
-          startDate: startOfMonth.toISOString(),
-          endDate: endOfMonth.toISOString(),
+          startDate: formattedStartOfMonth,
+          endDate: formattedEndOfMonth,
         }),
       ]);
 
@@ -148,8 +154,6 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
             error_message: e.message,
             error_url: pathname,
             error_function: "fetchSchedule",
-            error_user_email: userData.email,
-            error_user_id: userData.id,
           },
         });
       }
@@ -198,8 +202,8 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
       style={{
         minHeight: "100vh",
         background: `linear-gradient(135deg, ${
-          theme.colors.cyan[isDark ? 3 : 0]
-        } 0%, ${theme.colors.yellow[isDark ? 9 : 0]} 100%)`,
+          isDark ? colors.dark[6] : colors.gray[1]
+        } 0%, ${isDark ? colors.gray[6] : colors.gray[2]} 100%)`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -221,9 +225,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
           <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
             <Box>
               <Stack align="center" mb={40}>
-                <Title order={2} c="cyan">
-                  Pick Date & Time
-                </Title>
+                <Title order={2}>Pick Date & Time</Title>
                 <Text c="dimmed" ta="center">
                   Choose your preferred appointment slot
                 </Text>
@@ -310,18 +312,18 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                             display: !isCurrentMonth && window.innerWidth < 768 ? "none" : "block",
                             cursor: hasSlots && !isPast ? "pointer" : "not-allowed",
                             border: isSelected
-                              ? `3px solid ${theme.colors.cyan[5]}`
-                              : `1px solid ${theme.colors.gray[3]}`,
+                              ? `3px solid ${colors.dark[5]}`
+                              : `1px solid ${colors.gray[3]}`,
                             background: isSelected
-                              ? "rgba(0, 188, 212, 0.1)"
+                              ? "rgba(180, 180, 180, 0.1)"
                               : isDark
-                                ? theme.colors["dark"][7]
+                                ? colors["dark"][7]
                                 : "white",
                           }}
                           onClick={() => hasSlots && !isPast && handleDateSelect(day)}
                         >
                           <Stack gap={4}>
-                            <Text fw={600} ta="center" c="cyan">
+                            <Text fw={600} ta="center">
                               {day.format("D")}
                             </Text>
                             {!isPast && (
@@ -346,9 +348,10 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
               {selectedDate && (
                 <Box>
                   <Divider mb="lg" />
-                  <Title order={4} mb="md" c="cyan">
-                    Available Times for {selectedDate.format("MMMM D, YYYY")}
-                  </Title>
+                  <Group align="center" mb="md" gap="xs">
+                    <Text>Available slots for </Text>
+                    <Text fw="bold">{selectedDate.format("MMMM D, YYYY")}</Text>
+                  </Group>
 
                   {selectedDaySlots.length === 0 ? (
                     <Alert icon={<IconAlertCircle />} color="yellow">
@@ -360,7 +363,6 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                         <Button
                           key={slot.time}
                           variant={selectedTime?.time === slot.time ? "filled" : "light"}
-                          color={slot.available ? "cyan" : "gray"}
                           disabled={!slot.available}
                           onClick={() => slot.available && handleTimeSelect(slot.time, slot.note)}
                           leftSection={<IconClock size={16} />}
@@ -368,7 +370,11 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                             root: {
                               height: 50,
                             },
+                            label: {
+                              textDecoration: !slot.available ? "line-through" : "none",
+                            },
                           }}
+                          color={isDark ? "dark.1" : "dark"}
                         >
                           {moment(slot.time, TIME_FORMAT).format("h:mm A")}
                         </Button>
@@ -380,7 +386,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                     <Alert
                       icon={<IconInfoCircle size={16} />}
                       title="Additional Information"
-                      color="yellow"
+                      color="blue"
                       radius="md"
                       variant="light"
                       mt="sm"

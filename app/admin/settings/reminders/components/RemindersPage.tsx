@@ -6,6 +6,7 @@ import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import {
   ActionIcon,
+  Alert,
   Badge,
   Box,
   Button,
@@ -154,32 +155,22 @@ const RemindersPage = ({ reminderList }: Props) => {
         <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" radius="sm">
           <Stack gap="lg">
             {/* Info Card */}
-            <Paper
-              p={{ base: "sm", xs: "md" }}
-              radius="md"
-              shadow="sm"
-              style={{
-                border: `2px solid ${theme.colors.yellow[2]}`,
-                backgroundColor: theme.colors.yellow[0],
-              }}
-            >
-              <Group>
-                <IconBell size={16} color={theme.colors.yellow[7]} />
-                <Text size="sm" fw={500} c="yellow.8">
-                  These reminders will be displayed to customers during the booking process
-                </Text>
-              </Group>
-            </Paper>
+            <Alert icon={<IconBell size={16} />} color="blue">
+              <Text size="sm" fw={500} c="blue">
+                These reminders will be displayed to customers during the booking process
+              </Text>
+            </Alert>
+
             {/* List Card */}
             <Paper
               p={{ base: "sm", xs: "md" }}
               radius="md"
               shadow="sm"
-              style={{ border: `2px solid ${theme.colors.cyan[2]}` }}
+              style={{ border: `2px solid ${theme.colors.dark[2]}` }}
             >
               <Group justify="space-between">
                 <Box>
-                  <Text fw={600} size="lg" c="cyan.8">
+                  <Text fw={600} size="lg">
                     Reminder List
                   </Text>
                   <Text size="sm" c="dimmed">
@@ -195,10 +186,10 @@ const RemindersPage = ({ reminderList }: Props) => {
                 p={{ base: "sm", xs: "lg" }}
                 radius="md"
                 shadow="sm"
-                style={{ border: `2px solid ${theme.colors.cyan[2]}` }}
+                style={{ border: `2px solid ${theme.colors.dark[2]}` }}
               >
                 <Group align="flex-start">
-                  <Badge size="lg" variant="light" color="cyan" miw={50}>
+                  <Badge size="lg" variant="light" miw={50}>
                     #{reminder.order}
                   </Badge>
 
@@ -241,7 +232,7 @@ const RemindersPage = ({ reminderList }: Props) => {
                     variant="light"
                     onClick={() => removeReminder(reminder.id)}
                   >
-                    <IconTrash size={18} />
+                    <IconTrash size={14} />
                   </ActionIcon>
                 </Group>
               </Paper>
@@ -253,15 +244,11 @@ const RemindersPage = ({ reminderList }: Props) => {
                 radius="md"
                 shadow="sm"
                 style={{
-                  border: `2px dashed ${theme.colors.cyan[2]}`,
+                  border: `2px dashed ${theme.colors.dark[2]}`,
                   textAlign: "center",
                 }}
               >
-                <IconBell
-                  size={48}
-                  color={theme.colors.cyan[2]}
-                  style={{ margin: "0 auto 16px" }}
-                />
+                <IconBell size={48} style={{ margin: "0 auto 16px" }} />
                 <Text c="dimmed" size="lg" mb="md">
                   No reminders yet
                 </Text>
@@ -270,7 +257,6 @@ const RemindersPage = ({ reminderList }: Props) => {
                   leftSection={<IconPlus size={18} />}
                   onClick={addReminder}
                   variant="light"
-                  color="cyan"
                   radius="md"
                 >
                   Add Your First Reminder

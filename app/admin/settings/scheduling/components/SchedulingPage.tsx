@@ -158,11 +158,11 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
                 p={{ base: "sm", xs: "xl" }}
                 radius="lg"
                 shadow="xs"
-                style={{ border: `2px solid ${theme.colors.cyan[2]}` }}
+                style={{ border: `2px solid ${theme.colors.dark[2]}` }}
               >
                 <Flex mb="md" align="center" gap="md">
-                  <IconClock size={24} color={theme.colors.cyan[6]} />
-                  <Badge size="lg" variant="light" color="cyan">
+                  <IconClock size={24} />
+                  <Badge size="lg" variant="light">
                     {day}
                   </Badge>
                   <Text size="sm" c="dimmed">
@@ -186,7 +186,7 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
                         gap="md"
                         wrap="wrap"
                       >
-                        <Badge variant="light" radius="xl" h={30} color="yellow">
+                        <Badge variant="light" radius="xl" h={30}>
                           {index + 1}
                         </Badge>
                         <TimeInput
@@ -195,11 +195,6 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
                           updateSlot={updateSlot}
                         />
                         <TextInput
-                          styles={{
-                            input: {
-                              border: `2px solid ${theme.colors.cyan[2]}`,
-                            },
-                          }}
                           style={{ flex: 1 }}
                           size="md"
                           placeholder="Additional note"
@@ -214,9 +209,8 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
                           color="red"
                           variant="light"
                           onClick={() => removeSlot(slot.schedule_slot_id)}
-                          size="lg"
                         >
-                          <IconTrash size={16} />
+                          <IconTrash size={14} />
                         </ActionIcon>
                       </Flex>
                     ))}

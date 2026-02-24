@@ -12,7 +12,6 @@ export const fetchAppointmentPerMonth = async (
   params: { startOfMonth: string; endOfMonth: string },
 ) => {
   const { startOfMonth, endOfMonth } = params;
-
   const { data, error } = await supabaseClient
     .from("appointment_table")
     .select("appointment_schedule")

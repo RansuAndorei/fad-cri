@@ -206,7 +206,7 @@ const RescheduleModal = ({
             <Alert
               icon={<IconInfoCircle size={16} />}
               title="Additional Information"
-              color="cyan"
+              color="blue"
               radius="md"
               variant="light"
               mt="xs"

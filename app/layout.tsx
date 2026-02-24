@@ -7,6 +7,7 @@ import "@mantine/tiptap/styles.css";
 import "mantine-datatable/styles.css";
 import "./styles.css";
 
+import { LOGO } from "@/utils/constants";
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { ReactNode } from "react";
 import HomeLayout from "./components/HomeLayout/HomeLayout";
@@ -23,7 +24,7 @@ const Layout = async ({ children }: { children: ReactNode }) => {
     <html lang="en" {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript defaultColorScheme="light" />
-        <link rel="shortcut icon" href="/images/logo.png" />
+        <link rel="shortcut icon" href={LOGO} />
       </head>
       <body>
         <Providers>
