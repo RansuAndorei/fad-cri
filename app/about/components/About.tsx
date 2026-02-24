@@ -16,6 +16,7 @@ import {
   Divider,
   Flex,
   Group,
+  List,
   Paper,
   SimpleGrid,
   Stack,
@@ -71,37 +72,41 @@ const AboutPage = ({
 
   const team = [
     {
-      name: "Jeremy De Guzman",
-      role: "Founder & Head Nail Technician",
-      bio: `With ${yearsSince2019} years of experience in the nail industry, Jemy founded Fad Cri to bring premium nail care to Bulacan.`,
-      avatar: "JD",
+      name: "Ms. Jemy",
+      role: "Owner and Head Nail Master",
+      avatar: "MJ",
+    },
+    {
+      name: "Ms. Bianca",
+      role: "Lash Artist",
+      avatar: "MB",
     },
   ];
 
   const values = [
     {
       icon: IconHeart,
-      title: "Client First",
+      title: "Health First",
       description:
-        "Your satisfaction and comfort are our top priorities. We listen to your needs and deliver personalized service.",
+        "Proper care is our top priority for both nails and lashes, ensuring your satisfaction and comfort with every service.",
     },
     {
       icon: IconShieldCheck,
       title: "Hygiene & Safety",
       description:
-        "Hospital-grade sterilization and strict safety protocols ensure a clean, safe environment for every client.",
+        "Strict sterilization and safety protocols guarantee a clean and safe environment for every client.",
     },
     {
       icon: IconAward,
       title: "Excellence",
       description:
-        "We use only premium products and continuously train to stay ahead of industry trends and techniques.",
+        "We perform with precision and continuously train in advanced techniques to stay ahead of industry trends. We use only premium products to ensure top-tier remark.",
     },
     {
       icon: IconUsers,
-      title: "Community",
+      title: "Family",
       description:
-        "Building lasting relationships with our clients and contributing positively to the Bulacan community.",
+        "We build lasting relationships with our clients and give back by sharing blessings to those in need.",
     },
   ];
 
@@ -194,36 +199,116 @@ const AboutPage = ({
               </ThemeIcon>
               <Box style={{ flex: 1 }} miw={200}>
                 <Title order={2} mb="md">
-                  Our Story
+                  OUR STORY
                 </Title>
-                <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
-                  Fad Cri was born from a simple dream: to create a nail salon where quality,
-                  artistry, and care come together seamlessly. Founded in 2019, what started as a
-                  passion project in Obando, Bulacan has grown into a beloved destination for nail
-                  enthusiasts across the region.
-                </Text>
+                <Stack>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    Fad Cri was born from a little girl who loved adding colors to her nails, with a
+                    simple dream: to become a manicurist serving beautiful nails where quality,
+                    artistry, and care come together seamlessly. Founded in 2019 by Jeremy Joy
+                    Jeremias De Guzman at 18 years old, what started as a hobby has grown into a
+                    loyal clientele who believed in her passion and continues to support from
+                    different places.
+                  </Text>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    Through family, friends, acquaintances, and word of mouth, Fad Cri grew from her
+                    dedication, hard work, perseverance, and love for what she does. It was not
+                    started as a business, but simply to continue creating beautiful nails until
+                    people from different places began to recognize her works, where her passion
+                    turned into her source of livelihood.
+                  </Text>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    When Fad Cri was starting to establish, it was to built with a heart for sharing
+                    blessings and helping others. The outreach program did not start immediately
+                    because the income was first used to support her sibling’s education. The act of
+                    helping and sharing blessings with others began in 2025, and it has become a
+                    tradition to continue every year.
+                  </Text>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    Pursuing this passion over a corporate profession is something she would never
+                    regret. Through it, she has shaped herself and her dreams. Beyond establishing
+                    and succeeding in this passion, Fad Cri has been able to help many people
+                    because of its heart to share the blessings it receives.
+                  </Text>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    And now, as blessings continue to pour in for Fad Cri because of the people who
+                    support and believe in it, everyone can be assured that what has been started
+                    will be cared for, improved, and cherished even more. Fad Cri would not exist
+                    without the people who believed in her passion, especially her mother, Principal
+                    Joerlin Jeremias De Guzman.
+                  </Text>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    Fad Cri is the very best and most meaningful investment Ms. Jemy has ever made.
+                    This is something she would never trade or let go of.
+                  </Text>
+                  <Text
+                    size="lg"
+                    c="dimmed"
+                    style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+                  >
+                    This is the legacy she wants to leave for the future.
+                  </Text>
+                </Stack>
               </Box>
             </Flex>
 
             <Divider my="xl" />
 
             <Stack gap="lg">
-              <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
-                We believe that beautiful nails are more than just an accessory — they&apos;re a
-                form of self-expression and self-care. Every service we provide is crafted with
-                attention to detail, using only premium products that we trust on our own nails.
+              <Text
+                size="lg"
+                c="dimmed"
+                style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+              >
+                We believe that beautiful nails and lashes are more than just accessories but a form
+                of self-expression and self-love. Every service we provide, in an aesthetically
+                pleasing and relaxing ambiance, comes with exceptional care and attention to detail,
+                upholding our studio’s high standards.
               </Text>
-              <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
-                What sets us apart is our commitment to both artistry and nail health. We don&apos;t
-                just make your nails look good; we ensure they stay strong and healthy. Our
-                technicians are continuously trained in the latest techniques, from BIAB
-                applications to intricate nail art, ensuring you receive nothing but the best.
+              <Text
+                size="lg"
+                c="dimmed"
+                style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+              >
+                What makes us different is our commitment to both artistry and health. We don’t just
+                make your nails and lashes look good; we ensure they remain strong and healthy. Our
+                technicians are continuously trained in the latest techniques, ensuring you receive
+                nothing but the best service.
               </Text>
-              <Text size="lg" c="dimmed" style={{ lineHeight: 1.8 }}>
-                Today, Fad Cri is proud to serve hundreds of clients who trust us with their nail
-                care. We&apos;ve built more than a business — we&apos;ve built a community of people
-                who value quality, creativity, and the confidence that comes with beautifully
-                maintained nails.
+              <Text
+                size="lg"
+                c="dimmed"
+                style={{ lineHeight: 1.8, textIndent: "2em", textAlign: "justify" }}
+              >
+                Today, Fad Cri is proud to serve hundreds of clients from various places who have
+                trusted us. We’ve built more than a business. We’ve built not only a
+                client-technician bond but also strong and deep relationship. We’ve also built a
+                community of people who, share our values, appreciate quality and creativity, and
+                embrace the confidence that comes with it.
               </Text>
             </Stack>
           </Paper>
@@ -246,14 +331,34 @@ const AboutPage = ({
                 <Title order={3} c={isDark ? "white" : "dark"}>
                   Our Mission
                 </Title>
-                <Text
-                  size="lg"
-                  style={{ lineHeight: 1.7, opacity: 0.95 }}
-                  c={isDark ? "white" : "dark"}
-                >
-                  To provide exceptional nail care services that combine artistry, quality, and
-                  professionalism, making every client feel valued, beautiful, and confident.
-                </Text>
+                <List>
+                  <List.Item>
+                    <Text
+                      size="lg"
+                      style={{
+                        lineHeight: 1.7,
+                        opacity: 0.95,
+                      }}
+                      c={isDark ? "white" : "dark"}
+                    >
+                      To provide proper nail health along with exceptional care and services that
+                      combine quality, artistry, and professionalism, making every client feel
+                      valued and beautiful.
+                    </Text>
+                  </List.Item>
+                  <List.Item>
+                    <Text
+                      size="lg"
+                      style={{
+                        lineHeight: 1.7,
+                        opacity: 0.95,
+                      }}
+                      c={isDark ? "white" : "dark"}
+                    >
+                      To share blessings and help those in need.
+                    </Text>
+                  </List.Item>
+                </List>
               </Stack>
             </Paper>
 
@@ -273,14 +378,21 @@ const AboutPage = ({
                 <Title order={3} c={isDark ? "white" : "dark"}>
                   Our Vision
                 </Title>
-                <Text
-                  size="lg"
-                  style={{ lineHeight: 1.7, opacity: 0.95 }}
-                  c={isDark ? "white" : "dark"}
-                >
-                  To be Bulacan&apos;s premier destination for nail care, known for our innovation,
-                  excellence, and the warm, welcoming environment we create for every guest.
-                </Text>
+                <List>
+                  <List.Item>
+                    <Text
+                      size="lg"
+                      style={{
+                        lineHeight: 1.7,
+                        opacity: 0.95,
+                      }}
+                      c={isDark ? "white" : "dark"}
+                    >
+                      To be recognized as Bulacan & Valenzuela’s premier destination for nails and
+                      lashes, known for its attention to detail and excellent care.
+                    </Text>
+                  </List.Item>
+                </List>
               </Stack>
             </Paper>
           </SimpleGrid>
@@ -339,7 +451,7 @@ const AboutPage = ({
               </Text>
             </Stack>
 
-            <SimpleGrid cols={{ base: 1, sm: 1 }} spacing="xl">
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl">
               {team.map((member, index) => (
                 <Paper
                   key={index}
@@ -374,9 +486,6 @@ const AboutPage = ({
                       <Text size="sm" c="dimmed" fw={600} mb="md">
                         {member.role}
                       </Text>
-                      <Text size="sm" c="dimmed" style={{ lineHeight: 1.6 }}>
-                        {member.bio}
-                      </Text>
                     </Box>
                   </Stack>
                 </Paper>
@@ -409,7 +518,7 @@ const AboutPage = ({
                       <Text fw={600} size="sm" c="dimmed">
                         Location
                       </Text>
-                      <Text size="md">Exact location will be sent after successful booking.</Text>
+                      <Text size="md">{specificAddress}</Text>
                     </Box>
                   </Group>
 

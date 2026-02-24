@@ -274,7 +274,7 @@ const ServicesPage = ({ services }: Props) => {
               <Badge size="xl" radius="xl" variant="light" color={isDark ? "white" : "dark"}>
                 <Group gap="xs">
                   <IconHeart size={18} />
-                  <Text fw={700}>Why Choose FadCri</Text>
+                  <Text fw={700}>Why Choose Fad Cri</Text>
                 </Group>
               </Badge>
 
