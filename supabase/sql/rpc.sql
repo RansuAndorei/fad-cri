@@ -21,7 +21,7 @@ BEGIN
   SELECT *
   INTO var_email_resend_record
   FROM email_resend_table
-  WHERE email_resend_email = email
+  WHERE email_resend_email = input_email
   ORDER BY email_resend_date_created DESC
   LIMIT 1;
 
