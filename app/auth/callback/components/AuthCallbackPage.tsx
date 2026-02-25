@@ -97,7 +97,7 @@ const AuthCallbackPage = () => {
             {status === "loading" ? "Processing..." : status === "success" ? "Welcome!" : "Oops!"}
           </Title>
 
-          <Text size="lg" ta="center" maw={600} color={isDark ? "gray.4" : "gray.7"}>
+          <Text size="lg" ta="center" maw={600} c={isDark ? "gray.4" : "gray.7"}>
             {message}
           </Text>
 
