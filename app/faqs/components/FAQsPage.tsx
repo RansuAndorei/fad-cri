@@ -23,6 +23,7 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import {
   IconAlertCircle,
   IconCalendar,
@@ -51,6 +52,7 @@ const FAQsPage = ({
   faqList,
 }: Props) => {
   const { colors } = useMantineTheme();
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -86,7 +88,7 @@ const FAQsPage = ({
         overflow: "hidden",
       }}
     >
-      <Container size="lg" py={80}>
+      <Container size="lg" py={isMobile ? "xl" : 80}>
         <Stack gap={50}>
           {/* Hero Section */}
           <Stack align="center">

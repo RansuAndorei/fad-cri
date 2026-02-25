@@ -11,14 +11,16 @@ import {
   Title,
   useComputedColorScheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { IconArrowLeft, IconHome, IconSearch, IconSparkles } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const Error404Page = () => {
   const router = useRouter();
-
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
+
   const isDark = computedColorScheme === "dark";
 
   return (
@@ -42,7 +44,7 @@ const Error404Page = () => {
         alignItems: "center",
       })}
     >
-      <Container size="lg" py={80}>
+      <Container size="xl" py={isMobile ? "xl" : 80}>
         <Stack align="center" gap="xl">
           {/* 404 */}
           <Text
@@ -69,7 +71,7 @@ const Error404Page = () => {
                 order={1}
                 ta="center"
                 style={{
-                  fontSize: 48,
+                  fontSize: isMobile ? 36 : 48,
                   fontWeight: 800,
                 }}
               >

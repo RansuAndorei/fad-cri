@@ -106,10 +106,22 @@ export type AppointmentType = AppointmentTableRow & {
         appointment_completion_image: AttachmentTableRow;
       })
     | null;
+  payment: PaymentTableRow | null;
+};
+
+export type CalendarAppointmentType = AppointmentTableRow & {
+  appointment_detail: AppointmentDetailTableRow & {
+    appointment_nail_design: AttachmentTableRow | null;
+  };
+  appointment_completion:
+    | (AppointmentCompletionTableRow & {
+        appointment_completion_image: AttachmentTableRow;
+      })
+    | null;
   payment: PaymentTableRow;
 };
 
-export type PaymentMethod = "gcash" | "card";
+export type PaymentMethodType = "qrph" | "shopee_pay" | "paymaya" | "grab_pay" | "gcash";
 
 export type AppointmentTableType = AppointmentTableRow & {
   appointment_detail: AppointmentDetailTableRow;

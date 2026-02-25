@@ -18,6 +18,7 @@ import {
   Title,
   useComputedColorScheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconAlertCircle,
@@ -34,6 +35,7 @@ import { sendResetPasswordEmail } from "../actions";
 
 const ForgotPasswordPage = () => {
   const pathname = usePathname();
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -94,7 +96,7 @@ const ForgotPasswordPage = () => {
         overflow: "hidden",
       })}
     >
-      <Container size="xs" py={80}>
+      <Container size="xs" py={isMobile ? "xl" : 80}>
         <Stack align="center" gap="xl">
           {/* Logo/Icon */}
           <Box

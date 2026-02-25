@@ -1,10 +1,10 @@
 "use client";
 
-import { formatDecimal, statusToColor } from "@/utils/functions";
-import { PaymentTableRow } from "@/utils/types";
+import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD_LABEL } from "@/utils/constants";
+import { calculateBasePrice, formatDecimal, statusToColor } from "@/utils/functions";
+import { PaymentMethodType, PaymentTableRow } from "@/utils/types";
 import { Alert, Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconCheck, IconInfoCircle, IconX } from "@tabler/icons-react";
-import { toUpper } from "lodash";
 
 type Props = {
   payment: PaymentTableRow;
@@ -58,13 +58,46 @@ const Payment = ({ payment }: Props) => {
         <Stack>
           <Group justify="space-between" mt="lg">
             <Text fw={500}>Payment Method</Text>
-            <Text fw={700}>{toUpper(payment.payment_method)}</Text>
+            <Text fw={700}>
+              {PAYMONGO_PAYMENT_METHOD_LABEL[payment.payment_method as PaymentMethodType]}
+            </Text>
           </Group>
 
-          <Group justify="space-between">
-            <Text fw={500}>Amount to Pay (Booking Fee)</Text>
-            <Text fw={700}>₱{formatDecimal(payment.payment_amount / 100)}</Text>
-          </Group>
+          <Stack mt="xs" gap="xs">
+            {(() => {
+              const paymentAmount = payment.payment_amount / 100;
+              const basePrice = calculateBasePrice(
+                paymentAmount,
+                PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType],
+              );
+              const transferFee =
+                basePrice * PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+              return (
+                <>
+                  <Group justify="space-between">
+                    <Text size="sm" fw={500}>
+                      Booking Fee
+                    </Text>
+                    <Text size="sm">₱{formatDecimal(basePrice)}</Text>
+                  </Group>
+
+                  <Group justify="space-between">
+                    <Text size="sm" fw={500}>
+                      Payment Processing Fee
+                    </Text>
+                    <Text size="sm">₱{formatDecimal(transferFee)}</Text>
+                  </Group>
+
+                  <Group justify="space-between">
+                    <Text fw={700}>Total Amount</Text>
+                    <Text fw={700}>₱{formatDecimal(paymentAmount)}</Text>
+                  </Group>
+                </>
+              );
+            })()}
+          </Stack>
+
           <Group justify="space-between">
             <Text fw={500}>Status</Text>
             <Badge color={statusToColor(payment.payment_status)}>{payment.payment_status}</Badge>

@@ -20,6 +20,7 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import {
   IconAlertCircle,
   IconAlertOctagon,
@@ -60,7 +61,9 @@ const GuidelinesPage = ({
   email,
 }: Props) => {
   const { colors } = useMantineTheme();
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
+
   const isDark = computedColorScheme === "dark";
 
   const policies = [
@@ -132,7 +135,7 @@ const GuidelinesPage = ({
         overflow: "hidden",
       }}
     >
-      <Container size="lg" py={80}>
+      <Container size="lg" py={isMobile ? "xl" : 80}>
         <Stack gap={50}>
           {/* Hero Section */}
           <Stack align="center" gap="xl">

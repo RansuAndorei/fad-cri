@@ -1,5 +1,6 @@
-import { formatPeso, formatWordDate } from "@/utils/functions";
-import { AppointmentType } from "@/utils/types";
+import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD_LABEL } from "@/utils/constants";
+import { calculateBasePrice, formatPeso, formatWordDate } from "@/utils/functions";
+import { CalendarAppointmentType, PaymentMethodType } from "@/utils/types";
 import {
   Accordion,
   Alert,
@@ -21,11 +22,10 @@ import {
   IconInfoCircle,
   IconTool,
 } from "@tabler/icons-react";
-import { toUpper } from "lodash";
 import moment from "moment";
 
 type Props = {
-  appointmentData: AppointmentType;
+  appointmentData: CalendarAppointmentType;
   handleCancelAppointment: (appointmentId: string) => void;
   openRescheduleModal: () => void;
   closeSelectedAppointmentModal: () => void;
@@ -147,12 +147,34 @@ const SummaryModal = ({
           </Title>
           <Stack gap={4}>
             <Text>
-              <strong>Payment Method:</strong> {toUpper(appointmentData.payment.payment_method)}
+              <strong>Payment Method:</strong>{" "}
+              {
+                PAYMONGO_PAYMENT_METHOD_LABEL[
+                  appointmentData.payment.payment_method as PaymentMethodType
+                ]
+              }
             </Text>
-            <Text>
-              <strong>Paid Amount:</strong>{" "}
-              {formatPeso(appointmentData.payment.payment_amount / 100)}
-            </Text>
+            {(() => {
+              const payment = appointmentData.payment;
+              const paymentAmount = payment.payment_amount / 100;
+              const basePrice = calculateBasePrice(
+                paymentAmount,
+                PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType],
+              );
+              const transferFee =
+                basePrice * PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+              return (
+                <>
+                  <Text>
+                    <strong>Payment Processing Fee:</strong> {formatPeso(transferFee)}
+                  </Text>
+                  <Text>
+                    <strong>Booking Fee:</strong> {formatPeso(basePrice)}
+                  </Text>
+                </>
+              );
+            })()}
           </Stack>
         </Card>
         {/* Completion Card */}

@@ -31,6 +31,7 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconAlertCircle,
@@ -43,7 +44,7 @@ import {
 } from "@tabler/icons-react";
 import moment, { Moment } from "moment";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchAppointmentPerMonth, fetchScheduleSlot } from "../actions";
 
 type TimeSlot = {
@@ -67,8 +68,10 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
   const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
   const pathname = usePathname();
-  const isDark = computedColorScheme === "dark";
+  const isMobile = useMediaQuery("(max-width: 992px)");
+  const slotsRef = useRef<HTMLDivElement | null>(null);
 
+  const isDark = computedColorScheme === "dark";
   const maxMonth = moment(serverTime).add(maxScheduleDateMonth, "months");
 
   const [selectedDate, setSelectedDate] = useState<Moment | null>(null);
@@ -176,6 +179,13 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
   const handleDateSelect = (day: Moment) => {
     setSelectedDate(day);
     setSelectedTime(null);
+
+    setTimeout(() => {
+      if (slotsRef.current) {
+        slotsRef.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        slotsRef.current.focus();
+      }
+    }, 0);
   };
 
   const handleTimeSelect = (time: string, note?: string) => {
@@ -208,7 +218,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
         overflow: "hidden",
       }}
     >
-      <Container size="xl" py={80}>
+      <Container size="xl" py={isMobile ? "xl" : 80}>
         <Stack gap={50}>
           {/* Hero Section */}
           <Stack align="center">
@@ -222,7 +232,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
           </Stack>
 
           {/* Calendar Section */}
-          <Paper p={{ base: "xl", xs: 60 }} radius="xl" shadow="lg">
+          <Paper p={{ base: "xs", md: 60 }} radius={isMobile ? "md" : "xl"} shadow="lg">
             <Box>
               <Stack align="center" mb={40}>
                 <Title order={2}>Pick Date & Time</Title>
@@ -274,18 +284,18 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
               </Card>
 
               {/* Day Headers */}
-              <Grid columns={7} gutter="xs" mb="xs" visibleFrom="sm">
+              <Grid columns={7} gutter={isMobile ? 0 : "xs"} mb="xs">
                 {DAYS_OF_THE_WEEK.map((day) => (
                   <Grid.Col key={day} span={1}>
-                    <Text ta="center" fw={600} c="dimmed">
-                      {day}
+                    <Text ta="center" fw={600} c="dimmed" size={isMobile ? "sm" : "md"}>
+                      {isMobile ? day.slice(0, 3) : day}
                     </Text>
                   </Grid.Col>
                 ))}
               </Grid>
 
               {/* Calendar Grid */}
-              <Grid columns={7} gutter="xs" mb="xl">
+              <Grid columns={7} gutter={isMobile ? 0 : "xs"} mb="xl">
                 {isFetching &&
                   Array.from({ length: 35 }).map((_, i) => (
                     <Grid.Col key={i} span={{ base: 7, sm: 1 }}>
@@ -302,11 +312,11 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                     const availableSlots = slots.filter((s) => s.available).length;
 
                     return (
-                      <Grid.Col key={index} span={{ base: 7, sm: 1 }}>
+                      <Grid.Col key={index} span={1}>
                         <Card
                           withBorder
                           radius="md"
-                          p="sm"
+                          p={{ base: "xs", md: "sm" }}
                           style={{
                             opacity: isCurrentMonth && !isPast ? 1 : 0.3,
                             display: !isCurrentMonth && window.innerWidth < 768 ? "none" : "block",
@@ -323,7 +333,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                           onClick={() => hasSlots && !isPast && handleDateSelect(day)}
                         >
                           <Stack gap={4}>
-                            <Text fw={600} ta="center">
+                            <Text fw={600} ta="center" size={isMobile ? "xs" : "md"}>
                               {day.format("D")}
                             </Text>
                             {!isPast && (
@@ -334,7 +344,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                                 fullWidth
                                 style={{ cursor: hasSlots && !isPast ? "pointer" : "not-allowed" }}
                               >
-                                {availableSlots} slots
+                                {isMobile ? availableSlots : `${availableSlots} slots`}
                               </Badge>
                             )}
                           </Stack>
@@ -346,7 +356,7 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
 
               {/* Time Slots */}
               {selectedDate && (
-                <Box>
+                <Box ref={slotsRef}>
                   <Divider mb="lg" />
                   <Group align="center" mb="md" gap="xs">
                     <Text>Available slots for </Text>
@@ -358,7 +368,10 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                       No available time slots for this date. Please select another date.
                     </Alert>
                   ) : (
-                    <SimpleGrid cols={{ base: 2, sm: 3, md: 4, lg: 5 }} spacing="sm">
+                    <SimpleGrid
+                      cols={{ base: 2, sm: 3, md: 4, lg: 5 }}
+                      spacing={isMobile ? 4 : "sm"}
+                    >
                       {selectedDaySlots.map((slot) => (
                         <Button
                           key={slot.time}
@@ -367,16 +380,14 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                           onClick={() => slot.available && handleTimeSelect(slot.time, slot.note)}
                           leftSection={<IconClock size={16} />}
                           styles={{
-                            root: {
-                              height: 50,
-                            },
                             label: {
                               textDecoration: !slot.available ? "line-through" : "none",
                             },
                           }}
                           color={isDark ? "dark.1" : "dark"}
+                          size={isMobile ? "sm" : "md"}
                         >
-                          {moment(slot.time, TIME_FORMAT).format("h:mm A")}
+                          {moment(slot.time, TIME_FORMAT).format("hh:mm A")}
                         </Button>
                       ))}
                     </SimpleGrid>

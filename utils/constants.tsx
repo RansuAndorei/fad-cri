@@ -264,3 +264,40 @@ export const FAQS_DATA: Record<
 export const LOGO = "/images/logo.png";
 export const LOGO_LIGHT = "/images/logo-light.png";
 export const LOGO_DARK = "/images/logo-dark.png";
+
+export const PAYMONGO_PAYMENT_METHOD = [
+  {
+    label: "QRPh",
+    value: "qrph",
+  },
+  // {
+  //   label: "ShopeePay",
+  //   value: "shopee_pay",
+  // },
+  // {
+  //   label: "Maya",
+  //   value: "paymaya",
+  // },
+  // {
+  //   label: "GrabPay",
+  //   value: "grab_pay",
+  // },
+  // {
+  //   label: "GCash",
+  //   value: "gcash",
+  // },
+];
+export const PAYMONGO_PAYMENT_METHOD_LABEL = {
+  qrph: "QRPh",
+  shopee_pay: "ShopeePay",
+  paymaya: "Maya",
+  grab_pay: "GrabPay",
+  gcash: "GCash",
+};
+export const PAYMONGO_PAYMENT_FEE = {
+  qrph: 0.0134,
+  shopee_pay: 0.017,
+  paymaya: 0.0196,
+  grab_pay: 0.0196,
+  gcash: 0.023,
+};

@@ -25,7 +25,7 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
   IconArrowRight,
   IconCheck,
@@ -44,6 +44,7 @@ type Props = {
 
 const ServicesPage = ({ services }: Props) => {
   const { colors } = useMantineTheme();
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -67,7 +68,7 @@ const ServicesPage = ({ services }: Props) => {
         overflow: "hidden",
       }}
     >
-      <Container size="xl" py={80}>
+      <Container size="xl" py={isMobile ? "xl" : 80}>
         <Stack gap={50}>
           <Stack align="center">
             <HeroSection

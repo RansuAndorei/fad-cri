@@ -19,6 +19,7 @@ import {
   Title,
   useComputedColorScheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconShieldCheck } from "@tabler/icons-react";
 import Link from "next/link";
@@ -31,6 +32,7 @@ const ResetPasswordPage = () => {
   const pathname = usePathname();
   const router = useRouter();
   const userData = useUserData();
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -113,7 +115,7 @@ const ResetPasswordPage = () => {
         overflow: "hidden",
       })}
     >
-      <Container size="xs" py={80}>
+      <Container size="xs" py={isMobile ? "xl" : 80}>
         <Stack align="center" gap="xl">
           {/* Logo/Icon */}
           <Box
@@ -148,9 +150,6 @@ const ResetPasswordPage = () => {
                     style={{
                       fontSize: 32,
                       fontWeight: 800,
-
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
                     }}
                   >
                     Reset Password

@@ -113,3 +113,11 @@ export const formatTimeInOperatingHours = (time: string) => {
 
 export const isAppError = (e: unknown): e is { message: string } =>
   typeof e === "object" && e !== null && "message" in e;
+
+export const calculateFee = (price: number, rate: number) => {
+  return price * rate;
+};
+
+export const calculateBasePrice = (total: number, rate: number) => {
+  return total / (1 + rate);
+};

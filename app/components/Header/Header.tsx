@@ -292,8 +292,13 @@ const Header = () => {
           {!isOnboarding && pathname.includes("user") ? (
             <Stack px="md" gap="xs">
               <Divider label="Profile" />
-              <Button leftSection={<IconSettings size={14} />} variant="light">
-                Settings
+              <Button
+                leftSection={<IconSettings size={14} />}
+                variant="light"
+                component={Link}
+                href="/user/settings"
+              >
+                Profile
               </Button>
               <Button
                 leftSection={<IconCalendar size={14} />}

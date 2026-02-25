@@ -13,6 +13,7 @@ import {
   Title,
   useComputedColorScheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import {
   IconAlertTriangle,
   IconArrowLeft,
@@ -26,6 +27,7 @@ import { useRouter } from "next/navigation";
 
 const Error500Page = () => {
   const router = useRouter();
+  const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -50,7 +52,7 @@ const Error500Page = () => {
         alignItems: "center",
       })}
     >
-      <Container size="lg" py={80}>
+      <Container size="lg" py={isMobile ? "xl" : 80}>
         <Stack align="center" gap="xl">
           {/* 500 Display */}
           <Text
@@ -60,7 +62,6 @@ const Error500Page = () => {
               fontWeight: 900,
               lineHeight: 1,
               letterSpacing: "-0.05em",
-
               willChange: "background",
             }}
           >
@@ -78,7 +79,7 @@ const Error500Page = () => {
                 order={1}
                 ta="center"
                 style={{
-                  fontSize: 48,
+                  fontSize: isMobile ? 36 : 48,
                   fontWeight: 800,
                 }}
               >

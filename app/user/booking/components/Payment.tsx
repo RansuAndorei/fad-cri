@@ -2,9 +2,10 @@
 
 import { insertError, uploadImage } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
-import { combineDateTime, formatDecimal, isAppError } from "@/utils/functions";
+import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD } from "@/utils/constants";
+import { calculateFee, combineDateTime, formatDecimal, isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
-import { AttachmentTableInsert, BookingFormValues, PaymentMethod } from "@/utils/types";
+import { AttachmentTableInsert, BookingFormValues, PaymentMethodType } from "@/utils/types";
 import {
   Alert,
   Button,
@@ -40,7 +41,7 @@ const Payment = ({ handleStepChange }: Props) => {
     }
   }, []);
 
-  const [method, setMethod] = useState<PaymentMethod>("gcash");
+  const [method, setMethod] = useState<PaymentMethodType>("qrph");
   const [isFetchingFee, setIsFetchingFee] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [bookingFee, setBookingFee] = useState(0);
@@ -122,11 +123,14 @@ const Payment = ({ handleStepChange }: Props) => {
         };
       }
 
+      const transferFee = calculateFee(bookingFee, PAYMONGO_PAYMENT_FEE[method]);
+      const totalAmount = bookingFee + transferFee;
+
       const res = await fetch("/api/payments/create-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: bookingFee * 100,
+          amount: totalAmount * 100,
           method,
           bookingData,
           inspoData,
@@ -172,7 +176,6 @@ const Payment = ({ handleStepChange }: Props) => {
         <Title c="dimmed" order={3}>
           Payment
         </Title>
-
         <Alert
           icon={<IconAlertCircle size={16} />}
           title="Please Note"
@@ -185,16 +188,43 @@ const Payment = ({ handleStepChange }: Props) => {
         </Alert>
         <Stack>
           <Title order={5}>Choose Payment Method</Title>
-          <Radio.Group value={method} onChange={(val) => setMethod(val as PaymentMethod)}>
+          <Radio.Group value={method} onChange={(val) => setMethod(val as PaymentMethodType)}>
             <Stack>
-              <Radio value="gcash" label="GCash" />
+              {PAYMONGO_PAYMENT_METHOD.map(({ label, value }) => (
+                <Radio key={value} value={value} label={label} />
+              ))}
             </Stack>
           </Radio.Group>
 
-          <Group justify="space-between" mt="lg">
-            <Text fw={500}>Amount to Pay (Booking Fee)</Text>
-            <Text fw={700}>₱{formatDecimal(bookingFee)}</Text>
-          </Group>
+          <Stack mt="lg" gap="xs">
+            {(() => {
+              const transferFee = calculateFee(bookingFee, PAYMONGO_PAYMENT_FEE[method]);
+              const totalAmount = bookingFee + transferFee;
+
+              return (
+                <>
+                  <Group justify="space-between">
+                    <Text size="sm" fw={500}>
+                      Booking Fee
+                    </Text>
+                    <Text size="sm">₱{formatDecimal(bookingFee)}</Text>
+                  </Group>
+
+                  <Group justify="space-between">
+                    <Text size="sm" fw={500}>
+                      Payment Processing Fee
+                    </Text>
+                    <Text size="sm">₱{formatDecimal(transferFee)}</Text>
+                  </Group>
+
+                  <Group justify="space-between">
+                    <Text fw={700}>Total Amount</Text>
+                    <Text fw={700}>₱{formatDecimal(totalAmount)}</Text>
+                  </Group>
+                </>
+              );
+            })()}
+          </Stack>
 
           <Button
             mt="md"

@@ -37,9 +37,11 @@ const AppointmentPage = ({ appointmentData, serverTime, scheduleSlot }: Props) =
           <Tabs.Tab value="summary" leftSection={<IconListDetails size={12} />}>
             Summary
           </Tabs.Tab>
-          <Tabs.Tab value="payment" leftSection={<IconCreditCard size={12} />}>
-            Payment
-          </Tabs.Tab>
+          {appointmentData.payment ? (
+            <Tabs.Tab value="payment" leftSection={<IconCreditCard size={12} />}>
+              Payment
+            </Tabs.Tab>
+          ) : null}
           {appointmentData.appointment_completion ? (
             <Tabs.Tab value="completion" leftSection={<IconCircleCheck size={12} />}>
               Completion
@@ -55,9 +57,11 @@ const AppointmentPage = ({ appointmentData, serverTime, scheduleSlot }: Props) =
           />
         </Tabs.Panel>
 
-        <Tabs.Panel value="payment">
-          <Payment payment={appointmentData.payment} />
-        </Tabs.Panel>
+        {appointmentData.payment ? (
+          <Tabs.Panel value="payment">
+            <Payment payment={appointmentData.payment} />
+          </Tabs.Panel>
+        ) : null}
 
         {appointmentData.appointment_completion ? (
           <Tabs.Panel value="completion">

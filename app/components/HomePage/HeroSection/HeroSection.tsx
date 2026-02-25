@@ -77,8 +77,7 @@ const HeroSection = () => {
             }}
             ta="center"
           >
-            Where nail care is our top priority, luxury remains affordable, and quality is never
-            compromised.
+            Where Precision Meets Perfection.
           </Title>
         </Stack>
       </Box>

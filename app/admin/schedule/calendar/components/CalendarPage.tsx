@@ -15,8 +15,8 @@ import { combineDateTime, formatTime, isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import {
   AppointmentStatusEnum,
-  AppointmentType,
   BlockedScheduleTableRow,
+  CalendarAppointmentType,
   CompleteScheduleType,
   RescheduleScheduleType,
   ScheduleSlotTableRow,
@@ -91,7 +91,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
   const [isFetching, setIsFetching] = useState(true);
   const [blockedSchedules, setBlockedSchedules] = useState<BlockedScheduleTableRow[]>([]);
   const [selectedAppointment, setSelectedAppointment] = useState<
-    (AppointmentType & { appointment_user: UserTableRow }) | null
+    (CalendarAppointmentType & { appointment_user: UserTableRow }) | null
   >(null);
 
   const [
@@ -603,8 +603,10 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
             const dayKey = toUpper(day.format("dddd"));
             const dateKey = day.format(DATE_FORMAT);
             const slots = scheduleSlotByDay[dayKey] ?? [];
-            const apptMap: Map<string, AppointmentType & { appointment_user: UserTableRow }> =
-              appointmentMapsByDay.get(dateKey) ?? new Map();
+            const apptMap: Map<
+              string,
+              CalendarAppointmentType & { appointment_user: UserTableRow }
+            > = appointmentMapsByDay.get(dateKey) ?? new Map();
 
             const blockedTimesForDate = blockedSchedules
               .filter(

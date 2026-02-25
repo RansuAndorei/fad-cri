@@ -1,6 +1,6 @@
 import { getServerTime } from "@/app/user/booking/actions";
 import { Database } from "@/utils/database";
-import { AppointmentType, AttachmentTableInsert, ScheduleType } from "@/utils/types";
+import { AttachmentTableInsert, CalendarAppointmentType, ScheduleType } from "@/utils/types";
 import { SupabaseClient } from "@supabase/supabase-js";
 
 export const fetchSchedule = async (
@@ -28,7 +28,7 @@ export const fetchAppointmentDatabyAdmin = async (
     input_data: params,
   });
   if (error) throw error;
-  return data as AppointmentType;
+  return data as CalendarAppointmentType;
 };
 
 export const cancelAppointment = async (

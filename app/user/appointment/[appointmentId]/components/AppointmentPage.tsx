@@ -61,7 +61,6 @@ const AppointmentPage = ({
             </Tabs.Tab>
           ) : null}
         </Tabs.List>
-
         <Tabs.Panel value="summary">
           <Summary
             appointmentData={appointmentData}
@@ -71,7 +70,6 @@ const AppointmentPage = ({
             pinLocation={pinLocation}
           />
         </Tabs.Panel>
-
         <Tabs.Panel value="reminders">
           <Reminders reminderList={reminderList} isWithTopBorder={false} />
         </Tabs.Panel>
@@ -82,7 +80,6 @@ const AppointmentPage = ({
             payment={appointmentData.payment}
           />
         </Tabs.Panel>
-
         {appointmentData.appointment_completion ? (
           <Tabs.Panel value="completion">
             <Completion completionData={appointmentData.appointment_completion} />
