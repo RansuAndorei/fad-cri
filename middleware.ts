@@ -25,6 +25,12 @@ export async function middleware(request: NextRequest) {
   }
 
   try {
+    const onboardingCookie = request.cookies.get("onboarding_complete");
+    console.log("onboarding cookie:", onboardingCookie, pathname);
+    if (onboardingCookie && pathname === "/user/booking-info" && user) {
+      return NextResponse.next();
+    }
+
     let userData: { user_role: UserRoleEnum } | null = null;
     if (user) {
       const { data, error } = await supabaseClient
@@ -35,7 +41,7 @@ export async function middleware(request: NextRequest) {
       if (error) throw error;
       userData = data as { user_role: UserRoleEnum };
     }
-    console.log("User in middleware:", userData, pathname);
+
     if (pathname.startsWith("/user")) return handleUserRoute(request, user, userData);
     else if (pathname.startsWith("/admin")) return handleAdminRoute(request, user, userData);
     else return handleNoUserRoute(request, user, userData);
@@ -55,17 +61,12 @@ const handleUserRoute = (
 ) => {
   const pathname = request.nextUrl.pathname;
   const isFromBooking = pathname === "/user/booking-info";
-  const onboardingCookie = request.cookies.get("onboarding_complete");
   const isOnboarding = pathname === "/user/onboarding";
 
   if (!user) {
     return NextResponse.redirect(
       new URL(`/log-in${isFromBooking ? "?booking=true" : ""}`, request.url),
     );
-  }
-
-  if (!userData && isFromBooking && onboardingCookie) {
-    return NextResponse.next(); // trust the cookie, let them through
   }
 
   // New user or not in DB → onboarding
