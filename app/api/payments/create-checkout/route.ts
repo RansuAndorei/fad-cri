@@ -77,7 +77,6 @@ export async function POST(req: Request) {
       payment_intent_id: data.data.attributes.payment_intent.id,
     });
   } catch (e) {
-    console.log(e);
     if (isAppError(e)) {
       await insertError(supabaseClient, {
         errorTableInsert: {

@@ -86,8 +86,8 @@ const OnboardingPage = () => {
         color: "green",
       });
       router.push("/user/booking-info");
+      console.log("REDIRECTING");
     } catch (e) {
-      console.log(e);
       setIsLoading(false);
       notifications.show({
         message: "Something went wrong. Please try again later.",
