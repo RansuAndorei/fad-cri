@@ -64,12 +64,11 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
     setIsLoading(true);
     try {
       await deleteServiceType(supabaseClient, { serviceTypeId: serviceTypeData.service_type_id });
-      router.push("/admin/settings/service-type");
-
       notifications.show({
         message: "Service type deleted successfully.",
         color: "green",
       });
+      router.push("/admin/settings/service-type");
     } catch (e) {
       notifications.show({
         message: "Something went wrong. Please try again later.",

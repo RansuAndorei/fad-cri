@@ -81,13 +81,13 @@ const OnboardingPage = () => {
       });
       setUserProfile(newUserData);
 
-      router.push("/user/booking-info");
-
       notifications.show({
         message: "Profile completed.",
         color: "green",
       });
+      router.push("/user/booking-info");
     } catch (e) {
+      console.log(e);
       setIsLoading(false);
       notifications.show({
         message: "Something went wrong. Please try again later.",

@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
       if (error) throw error;
       userData = data as { user_role: UserRoleEnum };
     }
-
+    console.log("User in middleware:", user, pathname);
     if (pathname.startsWith("/user")) return handleUserRoute(request, user, userData);
     else if (pathname.startsWith("/admin")) return handleAdminRoute(request, user, userData);
     else return handleNoUserRoute(request, user, userData);
