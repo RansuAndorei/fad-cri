@@ -55,12 +55,17 @@ const handleUserRoute = (
 ) => {
   const pathname = request.nextUrl.pathname;
   const isFromBooking = pathname === "/user/booking-info";
+  const onboardingCookie = request.cookies.get("onboarding_complete");
   const isOnboarding = pathname === "/user/onboarding";
 
   if (!user) {
     return NextResponse.redirect(
       new URL(`/log-in${isFromBooking ? "?booking=true" : ""}`, request.url),
     );
+  }
+
+  if (!userData && isFromBooking && onboardingCookie) {
+    return NextResponse.next(); // trust the cookie, let them through
   }
 
   // New user or not in DB → onboarding

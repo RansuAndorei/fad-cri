@@ -85,6 +85,7 @@ const OnboardingPage = () => {
         message: "Profile completed.",
         color: "green",
       });
+      document.cookie = "onboarding_complete=true; path=/; max-age=60";
       router.push("/user/booking-info");
       console.log("REDIRECTING");
     } catch (e) {
