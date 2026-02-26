@@ -470,6 +470,7 @@ export type Database = {
           user_is_disabled: boolean;
           user_last_name: string;
           user_phone_number: string;
+          user_role: Database["public"]["Enums"]["user_role"];
         };
         Insert: {
           user_avatar?: string | null;
@@ -482,6 +483,7 @@ export type Database = {
           user_is_disabled?: boolean;
           user_last_name: string;
           user_phone_number: string;
+          user_role?: Database["public"]["Enums"]["user_role"];
         };
         Update: {
           user_avatar?: string | null;
@@ -494,6 +496,7 @@ export type Database = {
           user_is_disabled?: boolean;
           user_last_name?: string;
           user_phone_number?: string;
+          user_role?: Database["public"]["Enums"]["user_role"];
         };
         Relationships: [];
       };
@@ -568,6 +571,7 @@ export type Database = {
         | "PIN_LOCATION"
         | "CONTACT_NUMBER"
         | "EMAIL";
+      user_role: "ADMIN" | "MEMBER";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -717,6 +721,7 @@ export const Constants = {
         "CONTACT_NUMBER",
         "EMAIL",
       ],
+      user_role: ["ADMIN", "MEMBER"],
     },
   },
 } as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import { insertError } from "@/app/actions";
-import { useUserData } from "@/stores/useUserStore";
+import { useUserData, useUserProfile } from "@/stores/useUserStore";
 import { ROW_PER_PAGE } from "@/utils/constants";
 import {
   formatDate,
@@ -53,13 +53,14 @@ const AppointmentListPage = ({
   userList,
 }: Props) => {
   const userData = useUserData();
+  const userProfile = useUserProfile();
   const router = useRouter();
   const pathname = usePathname();
   const { colors } = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
-  const isDark = computedColorScheme === "dark";
 
-  const isAdmin = userData?.email === (process.env.NEXT_PUBLIC_ADMIN_EMAIL as string);
+  const isDark = computedColorScheme === "dark";
+  const isAdmin = userProfile?.user_role === "ADMIN";
 
   const [appointmentList, setAppointmentList] = useState(initialAppointmentList);
   const [appointmentListCount, setAppointmentListCount] = useState(initialAppointmentListCount);

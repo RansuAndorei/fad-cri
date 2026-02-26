@@ -15,6 +15,11 @@ INSERT INTO storage.buckets(id, name) VALUES ('NAIL_INSPO', 'NAIL_INSPO');
 INSERT INTO storage.buckets(id, name) VALUES ('COMPLETED_NAILS', 'COMPLETED_NAILS');
 UPDATE storage.buckets SET public = true;
 
+CREATE TYPE user_role AS ENUM(
+  'ADMIN',
+  'MEMBER'
+);
+
 CREATE TYPE gender AS ENUM(
   'MALE',
   'FEMALE',
@@ -91,7 +96,8 @@ CREATE TABLE user_table(
   user_phone_number TEXT NOT NULL,
   user_avatar TEXT,
   user_gender gender NOT NULL,
-  user_birth_date DATE NOT NULL
+  user_birth_date DATE NOT NULL,
+  user_role user_role DEFAULT 'MEMBER' NOT NULL
 );
 
 CREATE TABLE error_table(

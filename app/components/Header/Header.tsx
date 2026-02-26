@@ -3,7 +3,7 @@
 import { insertError } from "@/app/actions";
 
 import { useLoadingActions } from "@/stores/useLoadingStore";
-import { useUserData } from "@/stores/useUserStore";
+import { useUserData, useUserProfile } from "@/stores/useUserStore";
 import {
   ADMIN_NAVIGATION_ITEMS,
   HELP_TAB_LIST,
@@ -54,6 +54,7 @@ const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const userData = useUserData();
+  const userProfile = useUserProfile();
   const { setIsLoading } = useLoadingActions();
   const theme = useMantineTheme();
   const computedColorScheme = useComputedColorScheme();
@@ -65,7 +66,7 @@ const Header = () => {
   const [opened, setOpened] = useState(false);
 
   const isDark = computedColorScheme === "dark";
-  const isAdmin = userData?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+  const isAdmin = userProfile?.user_role === "ADMIN";
   const isOnboarding = pathname === "/user/onboarding";
   const isNotAdminRoute = !pathname.includes("/admin");
 

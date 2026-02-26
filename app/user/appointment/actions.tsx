@@ -18,10 +18,7 @@ export const fetchAppointmentList = async (
   },
 ) => {
   const { data, error } = await supabaseClient.rpc("fetch_appointment_list", {
-    input_data: {
-      ...params,
-      adminEmail: process.env.NEXT_PUBLIC_ADMIN_EMAIL,
-    },
+    input_data: params,
   });
   if (error) throw error;
   return data as { data: AppointmentTableType[]; count: number };

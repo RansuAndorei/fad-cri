@@ -127,7 +127,6 @@ DECLARE
   input_appointment_id UUID := (input_data->>'appointmentId')::UUID;
   input_user_id UUID := (input_data->>'userId')::UUID; 
   input_is_cancelled BOOLEAN := (input_data->>'isCancelled')::BOOLEAN;
-  input_admin_email TEXT := (input_data->>'adminEmail')::TEXT;
 
   var_latest_payment_id UUID;
   var_latest_payment_status TEXT;
@@ -140,7 +139,7 @@ BEGIN
     SELECT 1
     FROM user_table
     WHERE user_id = input_user_id
-      AND user_email = input_admin_email
+      AND user_role = 'ADMIN'
   )
   INTO var_is_admin;
 
@@ -708,7 +707,6 @@ DECLARE
   input_type TEXT := COALESCE((input_data->>'type')::TEXT, NULL);
   input_status appointment_status := COALESCE((input_data->>'status')::appointment_status, NULL);
   input_user UUID := COALESCE((input_data->>'user')::UUID, NULL);
-  input_admin_email TEXT := COALESCE((input_data->>'adminEmail')::TEXT, NULL);
 
   var_offset INT := (input_page - 1) * input_limit;
   var_is_admin BOOLEAN := false;
@@ -720,7 +718,7 @@ BEGIN
     SELECT 1
     FROM user_table
     WHERE user_id = input_user_id
-      AND user_email = input_admin_email
+      AND user_role = 'ADMIN'
   )
   INTO var_is_admin;
 

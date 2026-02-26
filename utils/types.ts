@@ -57,6 +57,7 @@ export type FAQTableRow = Database["public"]["Tables"]["faq_table"]["Row"];
 export type FAQTableInsert = Database["public"]["Tables"]["faq_table"]["Insert"];
 export type FAQTableUpdate = Database["public"]["Tables"]["faq_table"]["Update"];
 
+export type UserRoleEnum = Database["public"]["Enums"]["user_role"];
 export type GenderEnum = Database["public"]["Enums"]["gender"];
 export type AppointmentStatusEnum = Database["public"]["Enums"]["appointment_status"];
 
