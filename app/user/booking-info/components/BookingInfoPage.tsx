@@ -20,7 +20,7 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Props = {
   bookingFee: number;
@@ -28,12 +28,9 @@ type Props = {
 };
 
 const BookingInfoPage = ({ bookingFee, lateFee }: Props) => {
-  const [agreed, setAgreed] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    document.cookie = "onboarding_complete=; path=/; max-age=0";
-  }, []);
+  const [agreed, setAgreed] = useState(false);
 
   const handleProceed = () => {
     sessionStorage.setItem("bookingInfoAgreed", "true");
