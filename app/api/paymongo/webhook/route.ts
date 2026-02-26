@@ -1,11 +1,11 @@
 import { insertError } from "@/app/actions";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseServerClient } from "@/utils/supabase/server";
+import { createSupabaseServiceRoleClient } from "@/utils/supabase/service-role";
 import { NextResponse } from "next/server";
 import { updateAppointment, updatePayment } from "./actions";
 
 export async function POST(req: Request) {
-  const supabaseClient = await createSupabaseServerClient();
+  const supabaseClient = await createSupabaseServiceRoleClient();
   const pathname = new URL(req.url).pathname;
   const payload = await req.json();
 

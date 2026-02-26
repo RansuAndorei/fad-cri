@@ -132,7 +132,6 @@ const ServicesPage = ({ services }: Props) => {
                     background: isDark ? colors["gray"][9] : "white",
                     overflow: "hidden",
                     transition: "all 0.3s ease",
-                    cursor: "pointer",
                     position: "relative",
                   }}
                   onMouseEnter={(e) => {

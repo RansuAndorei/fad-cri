@@ -848,3 +848,15 @@ BEGIN
   END LOOP;
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION is_admin()
+RETURNS BOOLEAN
+SECURITY DEFINER
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM user_table
+    WHERE user_id = auth.uid()
+    AND user_role = 'ADMIN'
+  );
+$$ LANGUAGE sql;

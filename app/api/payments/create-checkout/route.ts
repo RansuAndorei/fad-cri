@@ -1,11 +1,11 @@
 import { insertError } from "@/app/actions";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseServerClient } from "@/utils/supabase/server";
+import { createSupabaseServiceRoleClient } from "@/utils/supabase/service-role";
 import { NextResponse } from "next/server";
 import { insertAppointment, insertPayment } from "./actions";
 
 export async function POST(req: Request) {
-  const supabaseClient = await createSupabaseServerClient();
+  const supabaseClient = await createSupabaseServiceRoleClient();
   const pathname = new URL(req.url).pathname;
   const { amount, method, bookingData, inspoData, userId, userEmail, combinedDateAndTime } =
     await req.json();
@@ -77,6 +77,7 @@ export async function POST(req: Request) {
       payment_intent_id: data.data.attributes.payment_intent.id,
     });
   } catch (e) {
+    console.log(e);
     if (isAppError(e)) {
       await insertError(supabaseClient, {
         errorTableInsert: {

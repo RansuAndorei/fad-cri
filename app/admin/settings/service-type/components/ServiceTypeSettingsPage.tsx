@@ -63,7 +63,7 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
       await handleRefresh();
 
       notifications.show({
-        message: "Service type delete successfully.",
+        message: "Service type deleted successfully.",
         color: "green",
       });
     } catch (e) {

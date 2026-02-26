@@ -67,7 +67,7 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
       router.push("/admin/settings/service-type");
 
       notifications.show({
-        message: "Service type delete successfully.",
+        message: "Service type deleted successfully.",
         color: "green",
       });
     } catch (e) {

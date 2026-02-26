@@ -270,10 +270,10 @@ export const PAYMONGO_PAYMENT_METHOD = [
     label: "QRPh",
     value: "qrph",
   },
-  // {
-  //   label: "ShopeePay",
-  //   value: "shopee_pay",
-  // },
+  {
+    label: "ShopeePay",
+    value: "shopee_pay",
+  },
   // {
   //   label: "Maya",
   //   value: "paymaya",
