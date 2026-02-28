@@ -253,6 +253,9 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
       const availableSlot = scheduleSlotForTheDay
         .filter((slot) => !appointmentList.includes(slot.schedule_slot_time))
         .filter((slot) => !isBlocked(slot.schedule_slot_time))
+        .sort((a, b) =>
+          moment(a.schedule_slot_time, TIME_FORMAT).diff(moment(b.schedule_slot_time, TIME_FORMAT)),
+        )
         .map((slot) => {
           const formattedTime = moment(slot.schedule_slot_time, TIME_FORMAT).format("h:mm A");
 
