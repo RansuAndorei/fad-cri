@@ -204,3 +204,9 @@ export type FAQSettingsType = FAQTableRow & {
   questionError?: string;
   answerError?: string;
 };
+
+export type AppointmentPaymentType = AppointmentTableRow & {
+  appointment_detail: AppointmentDetailTableRow;
+  appointment_payment: PaymentTableRow;
+  appointment_user: UserTableRow;
+};

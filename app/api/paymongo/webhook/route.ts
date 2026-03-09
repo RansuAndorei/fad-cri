@@ -1,8 +1,9 @@
 import { insertError } from "@/app/actions";
+import sendAdminBookingEmail from "@/utils/email/sendAdminBookingEmail";
 import { isAppError } from "@/utils/functions";
 import { createSupabaseServiceRoleClient } from "@/utils/supabase/service-role";
 import { NextResponse } from "next/server";
-import { updateAppointment, updatePayment } from "./actions";
+import { updateAppointmentPayment, updatePayment } from "./actions";
 
 export async function POST(req: Request) {
   const supabaseClient = await createSupabaseServiceRoleClient();
@@ -21,7 +22,10 @@ export async function POST(req: Request) {
         ? new Date(attributes.paid_at * 1000).toISOString()
         : null;
 
-      await Promise.all([
+      const [appointmentData] = await Promise.all([
+        updateAppointmentPayment(supabaseClient, {
+          appointmentId,
+        }),
         updatePayment(supabaseClient, {
           paymentData: {
             payment_status: "PAID",
@@ -31,14 +35,8 @@ export async function POST(req: Request) {
           },
           paymentIntentId,
         }),
-        updateAppointment(supabaseClient, {
-          appointmentData: {
-            appointment_date_updated: new Date().toISOString(),
-            appointment_status: "SCHEDULED",
-          },
-          appointmentId,
-        }),
       ]);
+      await sendAdminBookingEmail(appointmentData);
     }
 
     if (event === "payment.failed") {

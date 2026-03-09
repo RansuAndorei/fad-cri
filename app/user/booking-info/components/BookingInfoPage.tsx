@@ -65,8 +65,8 @@ const BookingInfoPage = ({ bookingFee, lateFee }: Props) => {
 
             <List.Item>
               A <b>10-minute grace period</b> is given.{" "}
-              <b>Failure to arrive within this window will be considered late</b>, and the
-              reservation fee <b>will no longer be deductible</b>.
+              <b>Failure to arrive within this window will be considered late</b>, and corresponding
+              fee shall apply.
             </List.Item>
 
             <List.Item>

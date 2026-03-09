@@ -193,8 +193,8 @@ INSERT INTO schedule_slot_table (schedule_slot_day, schedule_slot_time, schedule
 ('SATURDAY', '22:00:00', 'Please be advised that this schedule requires an additional payment of ₱1,000.');
 
 INSERT INTO faq_table (faq_order, faq_category, faq_question, faq_answer) VALUES
-(1, 'GENERAL_INFORMATION', 'What services does FadCri offer?', 'FadCri specializes in professional nail services. All services are performed by our skilled nail technicians in a clean, relaxing environment. Visit the Services page for more details'),
-(2, 'GENERAL_INFORMATION', 'Where is FadCri located?', 'We are located in ${SPECIFIC_ADDRESS}.'),
+(1, 'GENERAL_INFORMATION', 'What services does Fad Cri offer?', 'Fad Cri specializes in professional nail services. All services are performed by our skilled nail technicians in a clean, relaxing environment. Visit the Services page for more details'),
+(2, 'GENERAL_INFORMATION', 'Where is Fad Cri located?', 'We are located in ${SPECIFIC_ADDRESS}.'),
 (3, 'GENERAL_INFORMATION', 'What are your operating hours?', 'We are open ${SCHEDULE_LIST}. Appointments are available throughout the day. Walk-ins are welcome subject to availability, but we highly recommend booking in advance.'),
 (4, 'GENERAL_INFORMATION', 'Do I need to book an appointment?', 'Yes, we highly recommend booking an appointment through our website to secure your preferred time slot. This ensures we can provide you with our full attention and the best service possible.'),
 
@@ -221,7 +221,7 @@ INSERT INTO faq_table (faq_order, faq_category, faq_question, faq_answer) VALUES
 (3, 'HEALTH_AND_SAFETY', 'What if I have allergies or sensitive skin?', 'Please inform us about any allergies or skin sensitivities when booking or upon arrival. We can recommend suitable products or services and perform patch tests if needed.'),
 (4, 'HEALTH_AND_SAFETY', 'Do you sanitize your tools?', 'Yes! All metal tools are sterilized in a hospital-grade autoclave. Disposable items like files and buffers are used once and discarded. Our workstations are thoroughly cleaned and sanitized between each client.'), 
 
-(1, 'CONTACT_AND_SUPPORT', 'How can I contact FadCri?', 'You can reach us via phone at ${CONTACT_NUMBER}, email us through our website contact form, or visit us directly at our salon. We typically respond to inquiries within 24 hours.'),
+(1, 'CONTACT_AND_SUPPORT', 'How can I contact Fad Cri?', 'You can reach us via phone at ${CONTACT_NUMBER}, email us through our website contact form, or visit us directly at our salon. We typically respond to inquiries within 24 hours.'),
 (2, 'CONTACT_AND_SUPPORT', 'Can I leave feedback or reviews?', 'We love hearing from our clients! You can leave reviews on our Facebook page or Google Business listing. Your feedback helps us improve and helps others discover our services.'),
 (3, 'CONTACT_AND_SUPPORT', 'What if I have a complaint?', 'We’re committed to your satisfaction. If you have any concerns, please contact us immediately. We’ll work with you to resolve any issues and ensure you have a positive experience.'),
 (4, 'CONTACT_AND_SUPPORT', 'Do you have a loyalty program?', 'Stay tuned! We’re working on a rewards program for our regular clients. Follow us on social media for announcements about exclusive perks and benefits.');

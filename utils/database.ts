@@ -528,6 +528,8 @@ export type Database = {
       get_schedule: { Args: { input_data: Json }; Returns: Json };
       get_server_time: { Args: never; Returns: string };
       insert_appointment: { Args: { input_data: Json }; Returns: string };
+      is_admin: { Args: never; Returns: boolean };
+      update_appointment_payment: { Args: { input_data: Json }; Returns: Json };
       update_system_settings: {
         Args: { input_data: Json };
         Returns: {

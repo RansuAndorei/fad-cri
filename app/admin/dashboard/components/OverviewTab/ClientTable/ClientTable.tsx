@@ -1,7 +1,8 @@
+import { ROW_PER_PAGE } from "@/utils/constants";
 import { DashboardClientType } from "@/utils/types";
 import { Box, Center, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import { IconTrophyFilled } from "@tabler/icons-react";
-import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
+import { Dispatch, SetStateAction, useCallback, useRef } from "react";
 import ClientItem from "./ClientItem";
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
   isClientFetchable: boolean;
   clientOffset: number;
   setClientOffset: Dispatch<SetStateAction<number>>;
+  isFetchingClient: boolean;
 };
 
 const ClientTable = ({
@@ -18,54 +20,48 @@ const ClientTable = ({
   isClientFetchable,
   clientOffset,
   setClientOffset,
+  isFetchingClient,
 }: Props) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
-  const [isInView, setIsInView] = useState(false);
+  const handleScroll = useCallback(() => {
+    if (!isClientFetchable || isFetchingClient) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
 
-  const handleScroll = () => {
-    if (!isClientFetchable) return;
-    if (containerRef.current && typeof window !== "undefined") {
-      const container = containerRef.current;
-      const { bottom } = container.getBoundingClientRect();
-      const { innerHeight } = window;
-      setIsInView(bottom <= innerHeight);
-    }
-  };
+    const { scrollTop, scrollHeight, clientHeight } = viewport;
+    const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
 
-  useEffect(() => {
-    if (isInView) {
-      const newClientOffset = clientOffset + 1;
+    if (isAtBottom) {
+      const newClientOffset = clientOffset + ROW_PER_PAGE + 1;
       loadMoreClient(newClientOffset);
       setClientOffset(newClientOffset);
     }
-  }, [isInView]);
+  }, [isClientFetchable, clientOffset, loadMoreClient, setClientOffset, isFetchingClient]);
 
   return (
-    <ScrollArea w="100%" h="100%" onScrollCapture={handleScroll}>
-      <Paper w={{ base: "100%" }} h={470} withBorder>
-        <Group
-          p="md"
-          gap="xs"
-          style={{
-            borderBottom: "0.0625rem solid #dee2e6",
-          }}
-        >
-          <Center c="green">
-            <IconTrophyFilled />
-          </Center>
-          <Title order={4}>Top Client</Title>
-        </Group>
+    <Paper w={{ base: "100%" }} withBorder>
+      <Group
+        p="md"
+        gap="xs"
+        style={{
+          borderBottom: "0.0625rem solid #dee2e6",
+        }}
+      >
+        <Center c="green">
+          <IconTrophyFilled />
+        </Center>
+        <Title order={4}>Top Client</Title>
+      </Group>
 
-        <Stack p="lg" mb="sm" gap={32} ref={containerRef}>
+      <ScrollArea onScrollCapture={handleScroll} h={410} viewportRef={viewportRef}>
+        <Stack p="lg" mb="sm" gap={32}>
           {clientList.length > 0 ? (
-            clientList.map((client) => {
-              return (
-                <Box key={client.userData.userId}>
-                  <ClientItem client={client} />
-                </Box>
-              );
-            })
+            clientList.map((client) => (
+              <Box key={client.userData.userId}>
+                <ClientItem client={client} />
+              </Box>
+            ))
           ) : (
             <Center h={175}>
               <Text fs="xl" c="dimmed" fw={600}>
@@ -74,8 +70,8 @@ const ClientTable = ({
             </Center>
           )}
         </Stack>
-      </Paper>
-    </ScrollArea>
+      </ScrollArea>
+    </Paper>
   );
 };
 

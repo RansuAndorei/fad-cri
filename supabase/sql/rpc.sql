@@ -860,3 +860,64 @@ AS $$
     AND user_role = 'ADMIN'
   );
 $$ LANGUAGE sql;
+
+CREATE OR REPLACE FUNCTION update_appointment_payment(input_data JSON)
+RETURNS JSONB
+SECURITY DEFINER
+AS $$
+DECLARE
+  input_appointment_id UUID := (input_data->>'appointmentId')::UUID;
+
+  var_appointment_data JSONB;
+  var_admin_email_data TEXT;
+
+  return_data JSONB;
+BEGIN
+  UPDATE appointment_table
+  SET
+    appointment_date_updated = NOW(),
+    appointment_status = 'SCHEDULED'
+  WHERE appointment_id = input_appointment_id;
+
+  SELECT
+    TO_JSONB(appointment_table.*) ||
+    JSONB_BUILD_OBJECT(
+      'appointment_detail',
+      (
+        SELECT TO_JSONB(appointment_detail_table.*)
+        FROM appointment_detail_table
+        WHERE appointment_detail_appointment_id = appointment_id
+      ),
+      'appointment_payment',
+      (
+        SELECT TO_JSONB(payment_table.*)
+        FROM payment_table
+        WHERE payment_appointment_id = appointment_id
+        ORDER BY payment_date_created DESC
+        LIMIT 1
+      ),
+      'appointment_user',
+      (
+        SELECT TO_JSONB(user_table.*)
+        FROM user_table
+        WHERE appointment_user_id = user_id
+        LIMIT 1
+      )
+    )
+  INTO var_appointment_data
+  FROM appointment_table
+  WHERE appointment_id = input_appointment_id;
+
+  SELECT system_setting_value
+  FROM system_setting_table
+  INTO var_admin_email_data
+  WHERE system_setting_key = 'EMAIL';
+
+  return_data := JSONB_BUILD_OBJECT(
+    'appointment', var_appointment_data,
+    'email', var_admin_email_data
+  );
+
+  RETURN return_data;
+END;
+$$ LANGUAGE plpgsql;

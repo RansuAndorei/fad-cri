@@ -2,6 +2,7 @@ import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { ROW_PER_PAGE } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import { DashboardClientType, DashboardTypeType, StackedBarChartDataType } from "@/utils/types";
 import { Box, Flex, LoadingOverlay, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -19,7 +20,6 @@ import AppointmentStatusTracker from "./AppointmentStatusTracker";
 import ClientTable from "./ClientTable/ClientTable";
 import MonthlyStatistics from "./MonthlyStatistics";
 import TypeTable from "./TypeTable/TypeTable";
-import { supabaseClient } from "@/utils/supabase/client";
 
 type Props = {
   startDateFilter: Date | null;
@@ -131,18 +131,19 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
     fetchOverviewData();
   }, [selectedDays, startDateFilter, endDateFilter]);
 
-  const loadMoreClient = async () => {
+  const loadMoreClient = async (newOffset: number) => {
     if (!userData) return;
     try {
       setIsFetchingClient(true);
-      const clientList = await fetchDashboardClientList(supabaseClient, {
-        offset: clientOffset,
+      const newClientList = await fetchDashboardClientList(supabaseClient, {
+        offset: newOffset,
         limit: ROW_PER_PAGE,
         startDate: moment(startDateFilter).format(),
         endDate: moment(endDateFilter).format(),
       });
-      setClientList(clientList);
-      if (clientList.length < ROW_PER_PAGE) {
+      setClientList((prev) => [...prev, ...newClientList]);
+
+      if (newClientList.length < ROW_PER_PAGE) {
         setIsClientFetchable(false);
       }
     } catch (e) {
@@ -166,18 +167,18 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
     }
   };
 
-  const loadMoreType = async () => {
+  const loadMoreType = async (newOffset: number) => {
     if (!userData) return;
     try {
       setIsFetchingType(true);
-      const typeList = await fetchDashboardTypeList(supabaseClient, {
-        offset: typeOffset,
+      const newTypeList = await fetchDashboardTypeList(supabaseClient, {
+        offset: newOffset,
         limit: ROW_PER_PAGE,
         startDate: moment(startDateFilter).format(),
         endDate: moment(endDateFilter).format(),
       });
-      setTypeList(typeList);
-      if (typeList.length < ROW_PER_PAGE) {
+      setTypeList((prev) => [...prev, ...newTypeList]);
+      if (newTypeList.length < ROW_PER_PAGE) {
         setIsTypeFetchable(false);
       }
     } catch (e) {
@@ -228,6 +229,7 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
             isClientFetchable={isClientFetchable}
             clientOffset={clientOffset}
             setClientOffset={setClientOffset}
+            isFetchingClient={isFetchingClient}
           />
         </Box>
         <Box h={470} pos="relative" style={{ flex: 1 }} miw={300}>
@@ -242,6 +244,7 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
             isTypeFetchable={isTypeFetchable}
             typeOffset={typeOffset}
             setTypeOffset={setTypeOffset}
+            isFetchingType={isFetchingType}
           />
         </Box>
       </Flex>
