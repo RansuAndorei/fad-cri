@@ -295,7 +295,7 @@ export const PAYMONGO_PAYMENT_METHOD_LABEL = {
   gcash: "GCash",
 };
 export const PAYMONGO_PAYMENT_FEE = {
-  qrph: 0.0134,
+  qrph: 0.015,
   shopee_pay: 0.017,
   paymaya: 0.0196,
   grab_pay: 0.0196,
