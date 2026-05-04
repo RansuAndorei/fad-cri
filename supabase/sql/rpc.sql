@@ -921,3 +921,201 @@ BEGIN
   RETURN return_data;
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION cancel_appointment_schedule(input_data JSONB)
+RETURNS VOID
+AS $$
+DECLARE
+  input_appointment_id UUID := (input_data->>'appointmentId')::UUID;
+  input_is_banned BOOLEAN := (input_data->>'isBanned')::BOOLEAN;
+  input_banned_by_user_id UUID := (input_data->>'bannedByUserId')::UUID;
+
+  var_appointment_user_id UUID;
+  var_is_already_banned BOOLEAN;
+BEGIN
+  UPDATE appointment_table
+  SET
+    appointment_status = 'CANCELLED',
+    appointment_date_updated = NOW()
+  WHERE appointment_id = input_appointment_id
+  RETURNING appointment_user_id INTO var_appointment_user_id;
+
+  IF input_is_banned THEN
+    SELECT EXISTS (
+      SELECT 1
+      FROM banned_user_table
+      WHERE banned_user_user_id = var_appointment_user_id
+        AND banned_user_is_active = TRUE
+    ) INTO var_is_already_banned;
+
+    IF NOT var_is_already_banned THEN
+      INSERT INTO banned_user_table (
+        banned_user_user_id,
+        banned_user_banned_by_user_id,
+        banned_user_reason
+      )
+      VALUES (
+        var_appointment_user_id,
+        input_banned_by_user_id,
+        'Appointment cancellation'
+      );
+    END IF;
+  END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION get_banned_users(input_data JSONB)
+RETURNS JSONB
+AS $$
+DECLARE
+  input_page INT := COALESCE((input_data->>'page')::INT, 1);
+  input_page_size INT := COALESCE((input_data->>'pageSize')::INT, 10);
+  input_search_name TEXT := TRIM(COALESCE(input_data->>'searchName', ''));
+  input_search_reason TEXT := TRIM(COALESCE(input_data->>'searchReason', ''));
+  input_status TEXT := input_data->>'status';
+  input_sort_by TEXT := COALESCE(input_data->>'sortBy', 'banned_user_date_created');
+  input_sort_direction TEXT := COALESCE(input_data->>'sortDirection', 'desc');
+
+  var_result_data JSONB;
+  var_result_count INT;
+  var_active_count INT;
+  var_inactive_count INT;
+  var_offset_val INT := (input_page - 1) * input_page_size;
+BEGIN
+  IF input_sort_by NOT IN ('banned_user_date_created', 'banned_user_unbanned_at') THEN
+    input_sort_by := 'banned_user_date_created';
+  END IF;
+
+  IF input_sort_direction NOT IN ('asc', 'desc') THEN
+    input_sort_direction := 'desc';
+  END IF;
+
+  SELECT COUNT(*)
+  INTO var_result_count
+  FROM banned_user_table b
+  JOIN user_table u ON u.user_id = b.banned_user_user_id
+  WHERE
+    (
+      input_search_name = ''
+      OR LOWER(u.user_first_name || ' ' || u.user_last_name) LIKE '%' || LOWER(input_search_name) || '%'
+    )
+    AND (
+      input_search_reason = ''
+      OR LOWER(b.banned_user_reason) LIKE '%' || LOWER(input_search_reason) || '%'
+    )
+    AND (
+      input_status IS NULL
+      OR (input_status = 'banned' AND b.banned_user_is_active = TRUE)
+      OR (input_status = 'unbanned' AND b.banned_user_is_active = FALSE)
+    );
+
+  SELECT COUNT(*)
+  INTO var_active_count
+  FROM banned_user_table b
+  JOIN user_table u ON u.user_id = b.banned_user_user_id
+  WHERE
+    b.banned_user_is_active = TRUE
+    AND (
+      input_search_name = ''
+      OR LOWER(u.user_first_name || ' ' || u.user_last_name) LIKE '%' || LOWER(input_search_name) || '%'
+    )
+    AND (
+      input_search_reason = ''
+      OR LOWER(b.banned_user_reason) LIKE '%' || LOWER(input_search_reason) || '%'
+    );
+
+  SELECT COUNT(*)
+  INTO var_inactive_count
+  FROM banned_user_table b
+  JOIN user_table u ON u.user_id = b.banned_user_user_id
+  WHERE
+    b.banned_user_is_active = FALSE
+    AND (
+      input_search_name = ''
+      OR LOWER(u.user_first_name || ' ' || u.user_last_name) LIKE '%' || LOWER(input_search_name) || '%'
+    )
+    AND (
+      input_search_reason = ''
+      OR LOWER(b.banned_user_reason) LIKE '%' || LOWER(input_search_reason) || '%'
+    );
+
+  EXECUTE format(
+    $query$
+      SELECT COALESCE(JSON_AGG(rows), '[]'::JSON)
+      FROM (
+        SELECT
+          b.*,
+          JSON_BUILD_OBJECT(
+            'user_id', u.user_id,
+            'user_first_name', u.user_first_name,
+            'user_last_name', u.user_last_name,
+            'user_email', u.user_email,
+            'user_avatar', u.user_avatar,
+            'user_phone_number', u.user_phone_number
+          ) AS banned_user,
+          JSON_BUILD_OBJECT(
+            'user_id', ab.user_id,
+            'user_first_name', ab.user_first_name,
+            'user_last_name', ab.user_last_name
+          ) AS banned_by
+        FROM banned_user_table b
+        JOIN user_table u ON u.user_id = b.banned_user_user_id
+        LEFT JOIN user_table ab ON ab.user_id = b.banned_user_banned_by_user_id
+        WHERE
+          (
+            $1 = ''
+            OR LOWER(u.user_first_name || ' ' || u.user_last_name) LIKE '%%' || LOWER($1) || '%%'
+          )
+          AND (
+            $2 = ''
+            OR LOWER(b.banned_user_reason) LIKE '%%' || LOWER($2) || '%%'
+          )
+          AND (
+            $3 IS NULL
+            OR ($3 = 'banned' AND b.banned_user_is_active = TRUE)
+            OR ($3 = 'unbanned' AND b.banned_user_is_active = FALSE)
+          )
+        ORDER BY b.%I %s
+        LIMIT $4 OFFSET $5
+      ) rows
+    $query$,
+    input_sort_by,
+    input_sort_direction || ' NULLS LAST'
+  )
+  INTO var_result_data
+  USING input_search_name, input_search_reason, input_status, input_page_size, var_offset_val;
+
+  RETURN JSON_BUILD_OBJECT(
+    'data', var_result_data,
+    'count', var_result_count,
+    'activeCount', var_active_count,
+    'inactiveCount', var_inactive_count
+  );
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION get_unbanned_users()
+RETURNS JSONB
+AS $$
+BEGIN
+  RETURN (
+    SELECT COALESCE(JSON_AGG(rows ORDER BY rows.user_first_name), '[]'::JSON)
+    FROM (
+      SELECT
+        u.user_id,
+        u.user_first_name,
+        u.user_last_name,
+        u.user_email
+      FROM user_table u
+      WHERE
+        u.user_is_disabled = FALSE
+        AND NOT EXISTS (
+          SELECT 1
+          FROM banned_user_table b
+          WHERE b.banned_user_user_id = u.user_id
+            AND b.banned_user_is_active = TRUE
+        )
+    ) rows
+  );
+END;
+$$ LANGUAGE plpgsql;

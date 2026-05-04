@@ -169,6 +169,61 @@ export type Database = {
         };
         Relationships: [];
       };
+      banned_user_table: {
+        Row: {
+          banned_user_banned_by_user_id: string;
+          banned_user_date_created: string;
+          banned_user_id: string;
+          banned_user_is_active: boolean;
+          banned_user_reason: string;
+          banned_user_unbanned_at: string | null;
+          banned_user_unbanned_by_user_id: string | null;
+          banned_user_user_id: string;
+        };
+        Insert: {
+          banned_user_banned_by_user_id: string;
+          banned_user_date_created?: string;
+          banned_user_id?: string;
+          banned_user_is_active?: boolean;
+          banned_user_reason: string;
+          banned_user_unbanned_at?: string | null;
+          banned_user_unbanned_by_user_id?: string | null;
+          banned_user_user_id: string;
+        };
+        Update: {
+          banned_user_banned_by_user_id?: string;
+          banned_user_date_created?: string;
+          banned_user_id?: string;
+          banned_user_is_active?: boolean;
+          banned_user_reason?: string;
+          banned_user_unbanned_at?: string | null;
+          banned_user_unbanned_by_user_id?: string | null;
+          banned_user_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "banned_user_table_banned_user_banned_by_user_id_fkey";
+            columns: ["banned_user_banned_by_user_id"];
+            isOneToOne: false;
+            referencedRelation: "user_table";
+            referencedColumns: ["user_id"];
+          },
+          {
+            foreignKeyName: "banned_user_table_banned_user_unbanned_by_user_id_fkey";
+            columns: ["banned_user_unbanned_by_user_id"];
+            isOneToOne: false;
+            referencedRelation: "user_table";
+            referencedColumns: ["user_id"];
+          },
+          {
+            foreignKeyName: "banned_user_table_banned_user_user_id_fkey";
+            columns: ["banned_user_user_id"];
+            isOneToOne: false;
+            referencedRelation: "user_table";
+            referencedColumns: ["user_id"];
+          },
+        ];
+      };
       blocked_schedule_table: {
         Row: {
           blocked_schedule_date: string;
@@ -505,6 +560,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      cancel_appointment_schedule: {
+        Args: { input_data: Json };
+        Returns: undefined;
+      };
       complete_schedule: { Args: { input_data: Json }; Returns: undefined };
       fetch_appointment_list: { Args: { input_data: Json }; Returns: Json };
       fetch_schedule_slot_time_range_per_day: { Args: never; Returns: Json };
@@ -522,11 +581,13 @@ export type Database = {
         Args: { input_data: Json };
         Returns: number;
       };
+      get_banned_users: { Args: { input_data: Json }; Returns: Json };
       get_dashboard_client_list: { Args: { input_data: Json }; Returns: Json };
       get_dashboard_type_list: { Args: { input_data: Json }; Returns: Json };
       get_email_resend_timer: { Args: { input_data: Json }; Returns: number };
       get_schedule: { Args: { input_data: Json }; Returns: Json };
       get_server_time: { Args: never; Returns: string };
+      get_unbanned_users: { Args: never; Returns: Json };
       insert_appointment: { Args: { input_data: Json }; Returns: string };
       is_admin: { Args: never; Returns: boolean };
       update_appointment_payment: { Args: { input_data: Json }; Returns: Json };

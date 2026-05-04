@@ -1,4 +1,3 @@
-import { getServerTime } from "@/app/user/booking/actions";
 import { Database } from "@/utils/database";
 import { AttachmentTableInsert, CalendarAppointmentType, ScheduleType } from "@/utils/types";
 import { SupabaseClient } from "@supabase/supabase-js";
@@ -29,24 +28,6 @@ export const fetchAppointmentDatabyAdmin = async (
   });
   if (error) throw error;
   return data as CalendarAppointmentType;
-};
-
-export const cancelAppointment = async (
-  supabaseClient: SupabaseClient<Database>,
-  params: {
-    appointmentId: string;
-  },
-) => {
-  const { appointmentId } = params;
-  const serverTime = await getServerTime(supabaseClient);
-  const { error } = await supabaseClient
-    .from("appointment_table")
-    .update({
-      appointment_date_updated: serverTime,
-      appointment_status: "CANCELLED",
-    })
-    .eq("appointment_id", appointmentId);
-  if (error) throw error;
 };
 
 export const completeSchedule = async (

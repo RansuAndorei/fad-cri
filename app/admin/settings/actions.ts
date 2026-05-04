@@ -42,3 +42,21 @@ export const fetchSystemSettings = async (
     {} as Record<SettingsEnum, (typeof data)[number]>,
   );
 };
+
+export const checkIfCurrentUserIsBanned = async (
+  supabaseClient: SupabaseClient<Database>,
+  params: {
+    userId: string;
+  },
+) => {
+  const { userId } = params;
+  const { data, error } = await supabaseClient
+    .from("banned_user_table")
+    .select("banned_user_reason")
+    .eq("banned_user_is_active", true)
+    .eq("banned_user_user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+
+  return data;
+};

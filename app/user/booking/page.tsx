@@ -11,6 +11,7 @@ import {
 import moment from "moment-timezone";
 import { redirect } from "next/navigation";
 import {
+  checkIfUserIsBanned,
   fetchReminders,
   fetchScheduleSlot,
   fetchServiceTypeList,
@@ -26,6 +27,24 @@ const Page = async () => {
 
   if (!user) {
     redirect("/");
+  } else {
+    try {
+      const isBanned = await checkIfUserIsBanned(supabaseClient, { userId: user.id });
+      if (isBanned) redirect("/404");
+    } catch (e) {
+      if (isAppError(e)) {
+        await insertError(supabaseClient, {
+          errorTableInsert: {
+            error_message: e.message,
+            error_url: "/user/booking",
+            error_function: "checkIfUserIsBanned",
+            error_user_email: user.email,
+            error_user_id: user.id,
+          },
+        });
+      }
+      redirect("/404");
+    }
   }
 
   let serviceTypeOptions: (SelectDataType & { disabled: boolean })[] = [];

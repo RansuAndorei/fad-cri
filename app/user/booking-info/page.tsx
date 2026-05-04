@@ -1,5 +1,5 @@
 import { insertError } from "@/app/actions";
-import { fetchSystemSettings } from "@/app/admin/settings/actions";
+import { checkIfCurrentUserIsBanned, fetchSystemSettings } from "@/app/admin/settings/actions";
 import { isAppError } from "@/utils/functions";
 import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
@@ -16,11 +16,15 @@ const Page = async () => {
   }
 
   let bookingFee = 0;
+  let bannedReason: string | undefined = undefined;
   const lateFee: number[] = [];
   try {
-    const data = await fetchSystemSettings(supabaseClient, {
-      keyList: ["BOOKING_FEE", "LATE_FEE_1", "LATE_FEE_2", "LATE_FEE_3", "LATE_FEE_4"],
-    });
+    const [data, reason] = await Promise.all([
+      fetchSystemSettings(supabaseClient, {
+        keyList: ["BOOKING_FEE", "LATE_FEE_1", "LATE_FEE_2", "LATE_FEE_3", "LATE_FEE_4"],
+      }),
+      checkIfCurrentUserIsBanned(supabaseClient, { userId: user.id }),
+    ]);
     bookingFee = Number(data.BOOKING_FEE.system_setting_value);
     lateFee.push(
       Number(data.LATE_FEE_1.system_setting_value),
@@ -28,6 +32,7 @@ const Page = async () => {
       Number(data.LATE_FEE_3.system_setting_value),
       Number(data.LATE_FEE_4.system_setting_value),
     );
+    bannedReason = reason?.banned_user_reason;
   } catch (e) {
     if (isAppError(e)) {
       await insertError(supabaseClient, {
@@ -43,7 +48,7 @@ const Page = async () => {
     redirect("/error/500");
   }
 
-  return <BookingInfoPage bookingFee={bookingFee} lateFee={lateFee} />;
+  return <BookingInfoPage bookingFee={bookingFee} lateFee={lateFee} bannedReason={bannedReason} />;
 };
 
 export default Page;

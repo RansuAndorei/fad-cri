@@ -25,6 +25,7 @@ import {
   IconSettings,
   IconSparkles,
   IconStar,
+  IconUserX,
   TablerIcon,
 } from "@tabler/icons-react";
 import { DaysEnum, FAQCategoryEnum } from "./types";
@@ -187,6 +188,12 @@ export const ADMIN_NAVIGATION_ITEMS = [
         label: "FAQs",
         icon: IconQuestionMark,
         path: `/admin/settings/faqs`,
+      },
+      {
+        id: "banned-users",
+        label: "Banned Users",
+        icon: IconUserX,
+        path: `/admin/settings/banned-users`,
       },
     ],
   },

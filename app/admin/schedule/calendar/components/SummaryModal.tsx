@@ -1,5 +1,9 @@
+import { insertError } from "@/app/actions";
+import { useLoadingActions } from "@/stores/useLoadingStore";
+import { useUserData } from "@/stores/useUserStore";
 import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD_LABEL } from "@/utils/constants";
-import { formatPeso, formatWordDate } from "@/utils/functions";
+import { formatPeso, formatWordDate, isAppError } from "@/utils/functions";
+import { supabaseClient } from "@/utils/supabase/client";
 import { CalendarAppointmentType, PaymentMethodType } from "@/utils/types";
 import {
   Accordion,
@@ -7,15 +11,20 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
+  Flex,
   Image,
+  Modal,
   Paper,
   Stack,
   Text,
   Title,
   UnstyledButton,
 } from "@mantine/core";
-import { modals } from "@mantine/modals";
+import { useDisclosure } from "@mantine/hooks";
+import { notifications } from "@mantine/notifications";
 import {
+  IconAlertTriangle,
   IconCalendarClock,
   IconCircleCheck,
   IconCircleX,
@@ -23,39 +32,117 @@ import {
   IconTool,
 } from "@tabler/icons-react";
 import moment from "moment";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { cancelSchedule } from "../../list/actions";
 
 type Props = {
   appointmentData: CalendarAppointmentType;
-  handleCancelAppointment: (appointmentId: string) => void;
   openRescheduleModal: () => void;
   closeSelectedAppointmentModal: () => void;
   openCompleteModal: () => void;
+  fetchScheduleInitialData: () => Promise<void>;
 };
 
 const SummaryModal = ({
   appointmentData,
-  handleCancelAppointment,
   openRescheduleModal,
   closeSelectedAppointmentModal,
   openCompleteModal,
+  fetchScheduleInitialData,
 }: Props) => {
+  const userData = useUserData();
+  const { setIsLoading } = useLoadingActions();
+  const pathname = usePathname();
+
   const appointmentDetails = appointmentData.appointment_detail;
   const appointmentCompletion = appointmentData.appointment_completion;
 
-  const confirmCancelModal = () =>
-    modals.openConfirmModal({
-      title: "Please confirm your action",
-      children: <Text size="sm">Are you sure you want to cancel this appointment?</Text>,
-      labels: { confirm: "Confirm", cancel: "Cancel" },
-      onConfirm: () => handleCancelAppointment(appointmentData.appointment_id),
-      centered: true,
-      confirmProps: {
+  const [isBanChecked, setIsBanChecked] = useState(true);
+
+  const [cancelModalOpened, { open: openCancelModal, close: closeCancelModal }] =
+    useDisclosure(false);
+
+  const handleCancelSchedule = async (appointmentId: string) => {
+    if (!userData) return;
+    try {
+      setIsLoading(true);
+      await cancelSchedule(supabaseClient, {
+        appointmentId: appointmentId,
+        isBanned: isBanChecked,
+        bannedByUserId: userData.id,
+      });
+      await fetchScheduleInitialData();
+      closeCancelModal();
+      closeSelectedAppointmentModal();
+      notifications.show({
+        message: "Schedule successfully cancelled.",
+        color: "green",
+      });
+    } catch (e) {
+      notifications.show({
+        message: "Something went wrong. Please try again later.",
         color: "red",
-      },
-    });
+      });
+      if (isAppError(e)) {
+        await insertError(supabaseClient, {
+          errorTableInsert: {
+            error_message: e.message,
+            error_url: pathname,
+            error_function: "handleCancelSchedule",
+            error_user_email: userData.email,
+            error_user_id: userData.id,
+          },
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Paper p={{ base: "xs", xs: "sm" }}>
+      <Modal
+        opened={cancelModalOpened}
+        onClose={closeCancelModal}
+        title="Cancel Schedule"
+        centered
+        withCloseButton={false}
+        closeOnClickOutside={false}
+      >
+        <Stack gap="md" p="xs">
+          <Alert icon={<IconAlertTriangle size={16} />} color="red" radius="md">
+            <Text size="sm">
+              Are you sure you want to cancel this schedule? This action cannot be undone.
+            </Text>
+          </Alert>
+
+          <Checkbox
+            label="Automatically ban this user from future scheduling"
+            checked={isBanChecked}
+            onChange={(event) => setIsBanChecked(event.currentTarget.checked)}
+          />
+
+          <Flex gap="xs" align="center" justify="flex-end">
+            <Button
+              variant="light"
+              onClick={() => {
+                closeCancelModal();
+                setIsBanChecked(true);
+              }}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              color="red"
+              onClick={() => handleCancelSchedule(appointmentData.appointment_id)}
+            >
+              Submit
+            </Button>
+          </Flex>
+        </Stack>
+      </Modal>
       <Stack gap="xs">
         {/* Appointment Card */}
         <Card shadow="sm" radius="md" p="md" withBorder>
@@ -248,7 +335,7 @@ const SummaryModal = ({
                     leftSection={<IconCircleX size={16} />}
                     variant="gradient"
                     gradient={{ from: "red", to: "pink", deg: 45 }}
-                    onClick={confirmCancelModal}
+                    onClick={openCancelModal}
                   >
                     Cancel
                   </Button>

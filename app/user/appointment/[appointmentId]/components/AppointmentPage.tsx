@@ -11,6 +11,7 @@ import {
   IconCreditCard,
   IconListDetails,
 } from "@tabler/icons-react";
+import { useState } from "react";
 import Completion from "./Completion";
 import Payment from "./Payment";
 import Summary from "./Summary";
@@ -32,15 +33,15 @@ const AppointmentPage = ({
   specificAddress,
   pinLocation,
 }: Props) => {
+  const [status, setStatus] = useState(appointmentData.appointment_status);
+
   return (
     <Container size="md" py="xl">
       <Group mb="md" wrap="nowrap">
         <IconCalendarCheck color="gray" />
         <Flex align="center" gap="md">
           <Title order={2}>Appointment</Title>
-          <Badge color={statusToColor(appointmentData.appointment_status)}>
-            {appointmentData.appointment_status}
-          </Badge>
+          <Badge color={statusToColor(status)}>{status}</Badge>
         </Flex>
       </Group>
 
@@ -68,6 +69,8 @@ const AppointmentPage = ({
             scheduleSlot={scheduleSlot}
             specificAddress={specificAddress}
             pinLocation={pinLocation}
+            status={status}
+            setStatus={setStatus}
           />
         </Tabs.Panel>
         <Tabs.Panel value="reminders">

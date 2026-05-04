@@ -28,3 +28,15 @@ export const fetchUserList = async (supabaseClient: SupabaseClient<Database>) =>
   }
   return userList;
 };
+
+export const cancelSchedule = async (
+  supabaseClient: SupabaseClient<Database>,
+  params: {
+    appointmentId: string;
+    isBanned: boolean;
+    bannedByUserId: string;
+  },
+) => {
+  const { error } = await supabaseClient.rpc("cancel_appointment_schedule", { input_data: params });
+  if (error) throw error;
+};

@@ -35,8 +35,8 @@ const ProfileDropdown = () => {
     if (!userData) return;
     try {
       setIsLoading(true);
-      await supabaseClient.auth.signOut();
       router.push("/");
+      await supabaseClient.auth.signOut();
     } catch (e) {
       notifications.show({
         message: "Something went wrong. Please try again later.",

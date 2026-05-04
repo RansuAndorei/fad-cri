@@ -33,6 +33,7 @@ const AppointmentFilter = ({ handleRefresh, isLoading, serviceTypeOptions, userL
                   onChange(value);
                   handleRefresh();
                 }}
+                searchable
               />
             )}
           />

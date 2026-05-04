@@ -53,6 +53,10 @@ export type AppointmentCompletionTableInsert =
 export type AppointmentCompletionTableUpdate =
   Database["public"]["Tables"]["appointment_completion_table"]["Update"];
 
+export type BannedUserTableRow = Database["public"]["Tables"]["banned_user_table"]["Row"];
+export type BannedUserTableInsert = Database["public"]["Tables"]["banned_user_table"]["Insert"];
+export type BannedUserTableUpdate = Database["public"]["Tables"]["banned_user_table"]["Update"];
+
 export type FAQTableRow = Database["public"]["Tables"]["faq_table"]["Row"];
 export type FAQTableInsert = Database["public"]["Tables"]["faq_table"]["Insert"];
 export type FAQTableUpdate = Database["public"]["Tables"]["faq_table"]["Update"];
@@ -209,4 +213,8 @@ export type AppointmentPaymentType = AppointmentTableRow & {
   appointment_detail: AppointmentDetailTableRow;
   appointment_payment: PaymentTableRow;
   appointment_user: UserTableRow;
+};
+
+export type BannedUserWithUserType = BannedUserTableRow & {
+  banned_user: UserTableRow;
 };

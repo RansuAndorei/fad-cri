@@ -49,7 +49,6 @@ import moment, { Moment } from "moment";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  cancelAppointment,
   completeSchedule,
   deleteBlockedSchedule,
   fetchAppointmentDatabyAdmin,
@@ -252,34 +251,6 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
     }
   };
 
-  const handleCancelAppointment = async (appointmentId: string) => {
-    if (!userData) return;
-    try {
-      setIsLoading(true);
-      await cancelAppointment(supabaseClient, { appointmentId });
-      await fetchScheduleInitialData();
-      setSelectedAppointment(null);
-    } catch (e) {
-      if (isAppError(e)) {
-        await insertError(supabaseClient, {
-          errorTableInsert: {
-            error_message: e.message,
-            error_url: pathname,
-            error_function: "handleCancelAppointment",
-            error_user_email: userData.email,
-            error_user_id: userData.id,
-          },
-        });
-      }
-      notifications.show({
-        message: "Something went wrong. Please try again later.",
-        color: "red",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleReschedule = async (data: RescheduleScheduleType) => {
     if (!userData || !selectedAppointment) return;
     try {
@@ -477,10 +448,10 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
           <SummaryModal
             appointmentData={selectedAppointment}
-            handleCancelAppointment={handleCancelAppointment}
             openRescheduleModal={openRescheduleModal}
             closeSelectedAppointmentModal={closeSelectedAppointmentModal}
             openCompleteModal={openCompleteModal}
+            fetchScheduleInitialData={fetchScheduleInitialData}
           />
         </Modal>
       )}

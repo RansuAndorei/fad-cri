@@ -246,6 +246,18 @@ CREATE TABLE blocked_schedule_table (
   blocked_schedule_time TIME
 );
 
+CREATE TABLE banned_user_table (
+  banned_user_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  banned_user_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  banned_user_reason TEXT NOT NULL,
+  banned_user_is_active BOOLEAN DEFAULT TRUE NOT NULL,
+
+  banned_user_user_id UUID NOT NULL REFERENCES user_table(user_id) ON DELETE CASCADE,
+  banned_user_banned_by_user_id UUID NOT NULL REFERENCES user_table(user_id) ON DELETE CASCADE,
+  banned_user_unbanned_at TIMESTAMPTZ,
+  banned_user_unbanned_by_user_id UUID REFERENCES user_table(user_id) ON DELETE SET NULL
+);
+
 ALTER TABLE user_table DISABLE ROW LEVEL SECURITY;
 ALTER TABLE error_table DISABLE ROW LEVEL SECURITY;
 ALTER TABLE email_resend_table DISABLE ROW LEVEL SECURITY;

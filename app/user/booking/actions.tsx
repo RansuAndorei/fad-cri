@@ -106,3 +106,20 @@ export const recheckSchedule = async (
 
   return !count;
 };
+
+export const checkIfUserIsBanned = async (
+  supabaseClient: SupabaseClient<Database>,
+  params: { userId: string },
+) => {
+  const { userId } = params;
+
+  const { count, error } = await supabaseClient
+    .from("banned_user_table")
+    .select("*", { count: "exact", head: true })
+    .eq("banned_user_user_id", userId)
+    .eq("banned_user_is_active", true)
+    .limit(1);
+  if (error) throw error;
+
+  return Boolean(count);
+};

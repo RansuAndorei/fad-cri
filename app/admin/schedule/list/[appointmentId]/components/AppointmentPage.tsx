@@ -10,6 +10,7 @@ import {
   IconCreditCard,
   IconListDetails,
 } from "@tabler/icons-react";
+import { useState } from "react";
 import Payment from "./Payment";
 import Summary from "./Summary";
 
@@ -20,15 +21,15 @@ type Props = {
 };
 
 const AppointmentPage = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
+  const [status, setStatus] = useState(appointmentData.appointment_status);
+
   return (
     <Container size="md" py="xl">
       <Group mb="md" wrap="nowrap">
         <IconCalendarCheck color="gray" />
         <Flex align="center" gap="md">
           <Title order={2}>Appointment</Title>
-          <Badge color={statusToColor(appointmentData.appointment_status)}>
-            {appointmentData.appointment_status}
-          </Badge>
+          <Badge color={statusToColor(status)}>{status}</Badge>
         </Flex>
       </Group>
 
@@ -54,6 +55,8 @@ const AppointmentPage = ({ appointmentData, serverTime, scheduleSlot }: Props) =
             appointmentData={appointmentData}
             serverTime={serverTime}
             scheduleSlot={scheduleSlot}
+            status={status}
+            setStatus={setStatus}
           />
         </Tabs.Panel>
 

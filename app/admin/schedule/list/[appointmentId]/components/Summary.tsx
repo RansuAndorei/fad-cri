@@ -3,7 +3,12 @@ import { updateAppointment } from "@/app/api/paymongo/webhook/actions";
 import { getDateAppointments, recheckSchedule } from "@/app/user/booking/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { combineDateTime, formatWordDate, isAppError } from "@/utils/functions";
-import { AppointmentType, RescheduleScheduleType, ScheduleSlotTableRow } from "@/utils/types";
+import {
+  AppointmentStatusEnum,
+  AppointmentType,
+  RescheduleScheduleType,
+  ScheduleSlotTableRow,
+} from "@/utils/types";
 import {
   ActionIcon,
   Alert,
@@ -11,6 +16,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Flex,
   Group,
   Image,
@@ -26,24 +32,33 @@ import {
 import { DatePickerInput } from "@mantine/dates";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconHistory, IconInfoCircle } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCalendarTime,
+  IconHistory,
+  IconInfoCircle,
+  IconX,
+} from "@tabler/icons-react";
 import { toUpper } from "lodash";
 import moment from "moment";
 
 import { TIME_FORMAT } from "@/utils/constants";
 import { supabaseClient } from "@/utils/supabase/client";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Dispatch, SetStateAction, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { fetchBlockedSchedules } from "../../../calendar/actions";
+import { cancelSchedule } from "../../actions";
 
 type Props = {
   appointmentData: AppointmentType;
   serverTime: string;
   scheduleSlot: ScheduleSlotTableRow[];
+  status: AppointmentStatusEnum;
+  setStatus: Dispatch<SetStateAction<AppointmentStatusEnum>>;
 };
 
-const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
+const Summary = ({ appointmentData, serverTime, scheduleSlot, status, setStatus }: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
 
@@ -53,6 +68,8 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
     rescheduleInfoModalOpened,
     { open: openRescheduleInfoModal, close: closeRescheduleInfoModal },
   ] = useDisclosure(false);
+  const [cancelModalOpened, { open: openCancelModal, close: closeCancelModal }] =
+    useDisclosure(false);
   const [isLoading, setIsLoading] = useState(false);
   const [schedule, setSchedule] = useState(appointmentData.appointment_schedule);
   const [isRescheduled, setIsRescheduled] = useState(appointmentData.appointment_is_rescheduled);
@@ -64,6 +81,7 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
     }[]
   >([]);
   const [scheduleNote, setScheduleNote] = useState<string | null>(null);
+  const [isBanChecked, setIsBanChecked] = useState(true);
 
   const appointmentDetails = appointmentData.appointment_detail;
 
@@ -222,6 +240,48 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
     </Modal>
   );
 
+  const cancelModal = () => (
+    <Modal
+      opened={cancelModalOpened}
+      onClose={closeCancelModal}
+      title="Cancel Schedule"
+      centered
+      withCloseButton={false}
+      closeOnClickOutside={false}
+    >
+      <Stack gap="md" p="xs">
+        <Alert icon={<IconAlertTriangle size={16} />} color="red" radius="md">
+          <Text size="sm">
+            Are you sure you want to cancel this schedule? This action cannot be undone.
+          </Text>
+        </Alert>
+
+        <Checkbox
+          label="Automatically ban this user from future scheduling"
+          checked={isBanChecked}
+          onChange={(event) => setIsBanChecked(event.currentTarget.checked)}
+        />
+
+        <Flex gap="xs" align="center" justify="flex-end">
+          <Button
+            variant="light"
+            onClick={() => {
+              closeCancelModal();
+              setIsBanChecked(true);
+            }}
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
+
+          <Button color="red" loading={isLoading} onClick={handleCancelSchedule}>
+            Submit
+          </Button>
+        </Flex>
+      </Stack>
+    </Modal>
+  );
+
   const handleDateChange = async (value: string) => {
     if (!userData) return;
     try {
@@ -358,6 +418,42 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
     }
   };
 
+  const handleCancelSchedule = async () => {
+    if (!userData) return;
+    try {
+      setIsLoading(true);
+      await cancelSchedule(supabaseClient, {
+        appointmentId: appointmentData.appointment_id,
+        isBanned: isBanChecked,
+        bannedByUserId: userData.id,
+      });
+      setStatus("CANCELLED");
+      closeCancelModal();
+      notifications.show({
+        message: "Schedule successfully cancelled.",
+        color: "green",
+      });
+    } catch (e) {
+      notifications.show({
+        message: "Something went wrong. Please try again later.",
+        color: "red",
+      });
+      if (isAppError(e)) {
+        await insertError(supabaseClient, {
+          errorTableInsert: {
+            error_message: e.message,
+            error_url: pathname,
+            error_function: "handleCancelSchedule",
+            error_user_email: userData.email,
+            error_user_id: userData.id,
+          },
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" withBorder style={{ borderTop: 0 }}>
       <Stack gap="md">
@@ -448,15 +544,26 @@ const Summary = ({ appointmentData, serverTime, scheduleSlot }: Props) => {
             ) : null}
             {rescheduleModal()}
             {rescheduleInfoModal()}
-            {appointmentData.appointment_status === "SCHEDULED" ? (
-              <Flex align="center" gap="xs" mt="xs">
-                <Button fullWidth onClick={openRescheduleModal} disabled={isRescheduleDisabled}>
-                  Reschedule
+            {cancelModal()}
+            {status === "SCHEDULED" ? (
+              <Stack>
+                <Flex align="center" gap="xs" mt="xs">
+                  <Button
+                    fullWidth
+                    onClick={openRescheduleModal}
+                    disabled={isRescheduleDisabled}
+                    leftSection={<IconCalendarTime size={16} />}
+                  >
+                    Reschedule
+                  </Button>
+                  <ActionIcon onClick={openRescheduleInfoModal} variant="light">
+                    <IconInfoCircle size={16} />
+                  </ActionIcon>
+                </Flex>
+                <Button color="red" leftSection={<IconX size={16} />} onClick={openCancelModal}>
+                  Cancel
                 </Button>
-                <ActionIcon onClick={openRescheduleInfoModal} variant="light">
-                  <IconInfoCircle size={16} />
-                </ActionIcon>
-              </Flex>
+              </Stack>
             ) : null}
           </Stack>
         </Card>

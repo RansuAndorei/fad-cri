@@ -1,6 +1,9 @@
 "use client";
 import { formatPeso } from "@/utils/functions";
 import {
+  Alert,
+  Anchor,
+  Box,
   Button,
   Checkbox,
   Container,
@@ -13,8 +16,11 @@ import {
   Title,
 } from "@mantine/core";
 import {
+  IconAlertCircle,
   IconAlertTriangle,
+  IconBan,
   IconCancel,
+  IconHeadset,
   IconHistory,
   IconPin,
   IconSparkles,
@@ -25,12 +31,15 @@ import { useState } from "react";
 type Props = {
   bookingFee: number;
   lateFee: number[];
+  bannedReason?: string;
 };
 
-const BookingInfoPage = ({ bookingFee, lateFee }: Props) => {
+const BookingInfoPage = ({ bookingFee, lateFee, bannedReason }: Props) => {
   const router = useRouter();
 
   const [agreed, setAgreed] = useState(false);
+
+  const isBanned = Boolean(bannedReason);
 
   const handleProceed = () => {
     sessionStorage.setItem("bookingInfoAgreed", "true");
@@ -48,6 +57,59 @@ const BookingInfoPage = ({ bookingFee, lateFee }: Props) => {
           View My Appointments
         </Button>
       </Flex>
+
+      {isBanned && (
+        <Alert
+          icon={<IconBan size={20} />}
+          title="Your booking access has been restricted"
+          color="red"
+          variant="light"
+          mb="md"
+          radius="md"
+          styles={{
+            root: { borderLeft: "4px solid var(--mantine-color-red-6)" },
+            title: { fontSize: "var(--mantine-font-size-sm)", fontWeight: 700 },
+          }}
+        >
+          <Stack gap="xs">
+            <Text size="sm" c="red.9">
+              You are currently <b>banned from making bookings</b>. This is typically due to a
+              cancelled appointment with an unpaid balance.
+            </Text>
+
+            <Box p="xs" bg="red.1" style={{ borderRadius: "var(--mantine-radius-sm)" }}>
+              <Group gap="xs" align="flex-start">
+                <IconAlertCircle
+                  size={14}
+                  color="var(--mantine-color-red-7)"
+                  style={{ marginTop: 2, flexShrink: 0 }}
+                />
+                <Text size="sm" c="red.8">
+                  <b>Reason:</b> {bannedReason}
+                </Text>
+              </Group>
+            </Box>
+
+            <Group gap="xs">
+              <IconHeadset size={14} color="var(--mantine-color-red-7)" style={{ flexShrink: 0 }} />
+              <Text size="sm" c="red.9">
+                Please{" "}
+                <Anchor
+                  size="sm"
+                  c="red.7"
+                  fw={600}
+                  href="https://www.facebook.com/fad.cri"
+                  target="_blank"
+                >
+                  contact us
+                </Anchor>{" "}
+                to resolve this issue before you can book again.
+              </Text>
+            </Group>
+          </Stack>
+        </Alert>
+      )}
+
       <Paper withBorder p={{ base: "lg", xs: "xl" }} radius="md" shadow="lg">
         <Stack gap="md">
           <Group>
@@ -165,9 +227,10 @@ const BookingInfoPage = ({ bookingFee, lateFee }: Props) => {
             checked={agreed}
             onChange={(event) => setAgreed(event.currentTarget.checked)}
             mt="lg"
+            disabled={isBanned}
           />
 
-          <Button onClick={handleProceed} disabled={!agreed} fullWidth>
+          <Button onClick={handleProceed} disabled={!agreed || isBanned} fullWidth>
             Proceed to Booking
           </Button>
         </Stack>

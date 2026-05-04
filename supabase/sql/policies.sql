@@ -514,3 +514,42 @@ FOR DELETE
 USING (
   is_admin()
 );
+
+-- Enable RLS
+ALTER TABLE banned_user_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: own user or admin
+CREATE POLICY "banned_user_table_select_policy"
+ON banned_user_table
+FOR SELECT
+USING (
+  auth.uid() = banned_user_user_id
+  OR is_admin()
+);
+
+-- INSERT: admin only
+CREATE POLICY "banned_user_table_insert_policy"
+ON banned_user_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "banned_user_table_update_policy"
+ON banned_user_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: admin only
+CREATE POLICY "banned_user_table_delete_policy"
+ON banned_user_table
+FOR DELETE
+USING (
+  is_admin()
+);
