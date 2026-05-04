@@ -1,5 +1,5 @@
 import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD_LABEL } from "@/utils/constants";
-import { calculateBasePrice, formatPeso, formatWordDate } from "@/utils/functions";
+import { formatPeso, formatWordDate } from "@/utils/functions";
 import { CalendarAppointmentType, PaymentMethodType } from "@/utils/types";
 import {
   Accordion,
@@ -156,19 +156,20 @@ const SummaryModal = ({
             </Text>
             {(() => {
               const payment = appointmentData.payment;
-              const paymentAmount = payment.payment_amount / 100;
-              const basePrice = calculateBasePrice(
-                paymentAmount,
-                PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType],
-              );
-              const transferFee =
-                basePrice * PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+              const gross = payment.payment_amount / 100;
+
+              const rate = PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+              const transferFee = Math.round(gross * rate * 100) / 100;
+              const basePrice = Math.round((gross - transferFee) * 100) / 100;
 
               return (
                 <>
                   <Text>
                     <strong>Payment Processing Fee:</strong> {formatPeso(transferFee)}
                   </Text>
+
                   <Text>
                     <strong>Booking Fee:</strong> {formatPeso(basePrice)}
                   </Text>

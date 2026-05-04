@@ -1,7 +1,7 @@
 "use client";
 
 import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD_LABEL } from "@/utils/constants";
-import { calculateBasePrice, formatDecimal, statusToColor } from "@/utils/functions";
+import { formatDecimal, statusToColor } from "@/utils/functions";
 import { PaymentMethodType, PaymentTableRow } from "@/utils/types";
 import { Alert, Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconCheck, IconInfoCircle, IconX } from "@tabler/icons-react";
@@ -66,12 +66,11 @@ const Payment = ({ payment }: Props) => {
           <Stack mt="xs" gap="xs">
             {(() => {
               const paymentAmount = payment.payment_amount / 100;
-              const basePrice = calculateBasePrice(
-                paymentAmount,
-                PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType],
-              );
-              const transferFee =
-                basePrice * PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+              const rate = PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+              const transferFee = Math.round(paymentAmount * rate * 100) / 100;
+              const basePrice = Math.round((paymentAmount - transferFee) * 100) / 100;
 
               return (
                 <>

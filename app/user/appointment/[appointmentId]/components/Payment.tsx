@@ -8,13 +8,7 @@ import {
   PAYMONGO_PAYMENT_METHOD,
   PAYMONGO_PAYMENT_METHOD_LABEL,
 } from "@/utils/constants";
-import {
-  calculateBasePrice,
-  calculateFee,
-  formatDecimal,
-  isAppError,
-  statusToColor,
-} from "@/utils/functions";
+import { formatDecimal, isAppError, statusToColor } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { PaymentMethodType, PaymentTableRow } from "@/utils/types";
 import {
@@ -116,19 +110,37 @@ const Payment = ({ appointmentId, payment }: Props) => {
     }
   };
 
+  const round2 = (x: number) => Math.round(x * 100) / 100;
+
+  const getGrossAmount = (net: number, rate: number) => {
+    const base = net / (1 - rate);
+
+    for (let i = -2; i <= 2; i++) {
+      const gross = round2(base + i * 0.01);
+      const fee = round2(gross * rate);
+      const computedNet = round2(gross - fee);
+
+      if (computedNet === net) return gross;
+    }
+
+    return round2(base);
+  };
+
   const handlePay = async () => {
     if (isLoading || isFetchingFee || !userData) return;
 
     setIsLoading(true);
+
     try {
-      const transferFee = calculateFee(bookingFee, PAYMONGO_PAYMENT_FEE[method]);
-      const totalAmount = bookingFee + transferFee;
+      const rate = PAYMONGO_PAYMENT_FEE[method];
+
+      const gross = getGrossAmount(bookingFee, rate);
 
       const res = await fetch("/api/payments/retry-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: totalAmount * 100,
+          amount: Math.round(gross * 100), // cents
           method,
           appointmentId,
           userId: userData.id,
@@ -140,6 +152,7 @@ const Payment = ({ appointmentId, payment }: Props) => {
         const errorText = await res.text();
         throw new Error(`Request failed with status ${res.status}: ${errorText}`);
       }
+
       const data = await res.json();
 
       if (data.checkout_url) {
@@ -150,6 +163,7 @@ const Payment = ({ appointmentId, payment }: Props) => {
         message: "Something went wrong. Please try again later.",
         color: "red",
       });
+
       if (isAppError(e)) {
         await insertError(supabaseClient, {
           errorTableInsert: {
@@ -161,6 +175,7 @@ const Payment = ({ appointmentId, payment }: Props) => {
           },
         });
       }
+    } finally {
       setIsLoading(false);
     }
   };
@@ -187,8 +202,25 @@ const Payment = ({ appointmentId, payment }: Props) => {
 
           <Stack mt="lg" gap="xs">
             {(() => {
-              const transferFee = calculateFee(bookingFee, PAYMONGO_PAYMENT_FEE[method]);
-              const totalAmount = bookingFee + transferFee;
+              const rate = PAYMONGO_PAYMENT_FEE[method];
+
+              const net = bookingFee;
+
+              const baseGross = net / (1 - rate);
+
+              const round2 = (x: number) => Math.round(x * 100) / 100;
+
+              let gross = round2(baseGross);
+
+              const fee = round2(gross * rate);
+              const computedNet = round2(gross - fee);
+
+              if (computedNet !== net) {
+                gross = round2(gross + (net - computedNet));
+              }
+
+              const transferFee = round2(gross * rate);
+              const totalAmount = gross;
 
               return (
                 <>
@@ -196,7 +228,7 @@ const Payment = ({ appointmentId, payment }: Props) => {
                     <Text size="sm" fw={500}>
                       Booking Fee
                     </Text>
-                    <Text size="sm">₱{formatDecimal(bookingFee)}</Text>
+                    <Text size="sm">₱{formatDecimal(net)}</Text>
                   </Group>
 
                   <Group justify="space-between">
@@ -251,13 +283,12 @@ const Payment = ({ appointmentId, payment }: Props) => {
 
             <Stack mt="xs" gap="xs">
               {(() => {
-                const paymentAmount = payment.payment_amount / 100;
-                const basePrice = calculateBasePrice(
-                  paymentAmount,
-                  PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType],
-                );
-                const transferFee =
-                  basePrice * PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+                const gross = payment.payment_amount / 100;
+
+                const rate = PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
+
+                const transferFee = Math.round(gross * rate * 100) / 100;
+                const basePrice = Math.round((gross - transferFee) * 100) / 100;
 
                 return (
                   <>
@@ -277,7 +308,7 @@ const Payment = ({ appointmentId, payment }: Props) => {
 
                     <Group justify="space-between">
                       <Text fw={700}>Total Amount</Text>
-                      <Text fw={700}>₱{formatDecimal(paymentAmount)}</Text>
+                      <Text fw={700}>₱{formatDecimal(gross)}</Text>
                     </Group>
                   </>
                 );
@@ -308,8 +339,25 @@ const Payment = ({ appointmentId, payment }: Props) => {
 
             <Stack mt="lg" gap="xs">
               {(() => {
-                const transferFee = calculateFee(bookingFee, PAYMONGO_PAYMENT_FEE[method]);
-                const totalAmount = bookingFee + transferFee;
+                const rate = PAYMONGO_PAYMENT_FEE[method];
+
+                const net = bookingFee;
+
+                const baseGross = net / (1 - rate);
+
+                const round2 = (x: number) => Math.round(x * 100) / 100;
+
+                let gross = round2(baseGross);
+
+                const fee = round2(gross * rate);
+                const computedNet = round2(gross - fee);
+
+                if (computedNet !== net) {
+                  gross = round2(gross + (net - computedNet));
+                }
+
+                const transferFee = round2(gross * rate);
+                const totalAmount = gross;
 
                 return (
                   <>
@@ -317,7 +365,7 @@ const Payment = ({ appointmentId, payment }: Props) => {
                       <Text size="sm" fw={500}>
                         Booking Fee
                       </Text>
-                      <Text size="sm">₱{formatDecimal(bookingFee)}</Text>
+                      <Text size="sm">₱{formatDecimal(net)}</Text>
                     </Group>
 
                     <Group justify="space-between">
