@@ -1,10 +1,14 @@
 import { insertError } from "@/app/actions";
 import { isAppError } from "@/utils/functions";
+import { checkRateLimit } from "@/utils/rateLimit";
 import { createSupabaseServiceRoleClient } from "@/utils/supabase/service-role";
 import { NextResponse } from "next/server";
 import { insertPayment } from "../create-checkout/actions";
 
 export async function POST(req: Request) {
+  const rateLimitResponse = checkRateLimit(req);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const supabaseClient = await createSupabaseServiceRoleClient();
   const pathname = new URL(req.url).pathname;
   const { amount, method, appointmentId, userId, userEmail } = await req.json();
