@@ -6,6 +6,6 @@ export const sendResetPasswordEmail = async (
   email: string,
 ) => {
   await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/reset-password`,
+    redirectTo: `${window.location.origin}/reset-password`,
   });
 };

@@ -37,7 +37,7 @@ export const signUpUser = async (
   const { data, error } = await supabaseClient.auth.signUp({
     ...params,
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      emailRedirectTo: `${window.location.origin}/auth/callback`,
     },
   });
   if (error) throw error;

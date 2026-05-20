@@ -17,7 +17,7 @@ const OAuth = () => {
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: provider,
         options: {
-          redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback`,
         },
       });
 
