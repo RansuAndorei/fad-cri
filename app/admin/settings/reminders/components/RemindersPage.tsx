@@ -1,5 +1,8 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+import SettingsSaveBar from "@/app/admin/settings/SettingsSaveBar";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
@@ -12,16 +15,14 @@ import {
   Button,
   Container,
   Divider,
-  Flex,
   Group,
   Paper,
   Stack,
   Text,
-  Title,
   useMantineTheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconBell, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconBell, IconPlus, IconTrash } from "@tabler/icons-react";
 import { isEqualWith } from "lodash";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -145,12 +146,10 @@ const RemindersPage = ({ reminderList }: Props) => {
   return (
     <Container p={0} maw={1024} h="100%">
       <Stack>
-        <Group>
-          <Box>
-            <Title order={2}>Customer Reminders</Title>
-            <Text c="dimmed">Manage messages shown to clients before booking</Text>
-          </Box>
-        </Group>
+        <SettingsHeader
+          title="Customer Reminders"
+          description="Manage messages shown to clients before booking"
+        />
 
         <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" radius="sm">
           <Stack gap="lg">
@@ -269,19 +268,15 @@ const RemindersPage = ({ reminderList }: Props) => {
                 Add Reminder
               </Button>
             ) : null}
-            <Flex align="center" justify="flex-end">
-              <Button
-                size="md"
-                leftSection={<IconDeviceFloppy size={18} />}
-                onClick={handleSave}
-                loading={isLoading}
-                disabled={isEqualWith(reminders, initialReminders, (_objVal, _othVal, key) => {
-                  if (key === "error") return true;
-                })}
-              >
-                Save
-              </Button>
-            </Flex>
+            <SettingsSaveBar
+              dirty={
+                !isEqualWith(reminders, initialReminders, (_current, _initial, key) =>
+                  key === "error" ? true : undefined,
+                )
+              }
+              loading={isLoading}
+              onSave={handleSave}
+            />
           </Stack>
         </Paper>
       </Stack>

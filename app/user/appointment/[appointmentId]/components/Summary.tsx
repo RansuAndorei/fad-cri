@@ -1,7 +1,8 @@
 import { insertError } from "@/app/actions";
 import { fetchBlockedSchedules } from "@/app/admin/schedule/calendar/actions";
-import { updateAppointment } from "@/app/api/paymongo/webhook/actions";
+import { rescheduleAppointment } from "@/app/user/booking/actions";
 import { getDateAppointments, recheckSchedule } from "@/app/user/booking/actions";
+import { TimeSelectSkeleton } from "@/app/components/Skeletons/Skeletons";
 import { useUserData } from "@/stores/useUserStore";
 import { TIME_FORMAT } from "@/utils/constants";
 import { combineDateTime, formatWordDate, isAppError } from "@/utils/functions";
@@ -18,7 +19,6 @@ import {
   Group,
   Image,
   List,
-  Loader,
   Modal,
   Paper,
   Select,
@@ -36,7 +36,7 @@ import Link from "next/link";
 
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 type Props = {
   appointmentData: AppointmentType;
@@ -62,6 +62,7 @@ const Summary = ({
     rescheduleInfoModalOpened,
     { open: openRescheduleInfoModal, close: closeRescheduleInfoModal },
   ] = useDisclosure(false);
+  const [isCheckingTimes, setIsCheckingTimes] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [schedule, setSchedule] = useState(appointmentData.appointment_schedule);
   const [isRescheduled, setIsRescheduled] = useState(appointmentData.appointment_is_rescheduled);
@@ -93,7 +94,6 @@ const Summary = ({
     reset,
     handleSubmit,
     setValue,
-    watch,
   } = useForm<RescheduleScheduleType>({
     defaultValues: {
       scheduleDate: "",
@@ -101,7 +101,7 @@ const Summary = ({
     },
   });
 
-  const watchDate = watch("scheduleDate");
+  const watchDate = useWatch({ control, name: "scheduleDate" });
 
   const rescheduleModal = () => (
     <Modal
@@ -131,8 +131,7 @@ const Summary = ({
                     handleDateChange(value);
                   }
                 }}
-                disabled={isLoading}
-                rightSection={isLoading ? <Loader size={14} /> : null}
+                disabled={isCheckingTimes || isLoading}
                 minDate={moment
                   .min(
                     moment.max(
@@ -150,27 +149,30 @@ const Summary = ({
             name="scheduleTime"
             control={control}
             rules={{ required: "Time is required" }}
-            render={({ field }) => (
-              <Select
-                {...field}
-                label="Time"
-                placeholder="Pick a time"
-                data={availableSlot}
-                error={errors.scheduleTime?.message}
-                searchable
-                required
-                disabled={!Boolean(watchDate) || isLoading}
-                value={field.value || null}
-                rightSection={isLoading ? <Loader size={14} /> : null}
-                onChange={(value) => {
-                  field.onChange(value);
-                  const selectedSlot = availableSlot.find((slot) => slot.value === value);
-                  setScheduleNote(selectedSlot?.note || null);
-                }}
-              />
-            )}
+            render={({ field }) =>
+              isCheckingTimes ? (
+                <TimeSelectSkeleton />
+              ) : (
+                <Select
+                  {...field}
+                  label="Time"
+                  placeholder="Pick a time"
+                  data={availableSlot}
+                  error={errors.scheduleTime?.message}
+                  searchable
+                  required
+                  disabled={!Boolean(watchDate) || isLoading}
+                  value={field.value || null}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    const selectedSlot = availableSlot.find((slot) => slot.value === value);
+                    setScheduleNote(selectedSlot?.note || null);
+                  }}
+                />
+              )
+            }
           />
-          {scheduleNote ? (
+          {!isCheckingTimes && scheduleNote ? (
             <Alert
               icon={<IconInfoCircle size={16} />}
               title="Additional Information"
@@ -191,11 +193,11 @@ const Summary = ({
                 closeRescheduleModal();
                 setScheduleNote(null);
               }}
-              disabled={isLoading}
+              disabled={isCheckingTimes || isLoading}
             >
               Cancel
             </Button>
-            <Button type="submit" loading={isLoading}>
+            <Button type="submit" loading={isLoading} disabled={isCheckingTimes}>
               Submit
             </Button>
           </Flex>
@@ -242,9 +244,9 @@ const Summary = ({
   );
 
   const handleDateChange = async (value: string) => {
-    if (!userData) return;
+    if (!userData || isCheckingTimes || isLoading) return;
     try {
-      setIsLoading(true);
+      setIsCheckingTimes(true);
 
       const momentDate = moment(value);
       const endOfDay = momentDate.clone().endOf("day").toISOString();
@@ -315,8 +317,9 @@ const Summary = ({
         });
       }
     } finally {
-      setIsLoading(false);
+      setIsCheckingTimes(false);
       setValue("scheduleTime", "");
+      setScheduleNote(null);
     }
   };
 
@@ -342,13 +345,11 @@ const Summary = ({
         return;
       }
 
-      await updateAppointment(supabaseClient, {
-        appointmentData: {
-          appointment_schedule: combinedDateAndTime,
-          appointment_is_rescheduled: true,
-        },
-        appointmentId: appointmentData.appointment_id,
-      });
+      await rescheduleAppointment(
+        supabaseClient,
+        appointmentData.appointment_id,
+        combinedDateAndTime,
+      );
       setSchedule(combinedDateAndTime);
       setIsRescheduled(true);
       closeRescheduleModal();

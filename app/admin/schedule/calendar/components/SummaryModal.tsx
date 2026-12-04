@@ -1,6 +1,6 @@
-import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD_LABEL } from "@/utils/constants";
+import { getPaymentMethodLabel } from "@/utils/constants";
 import { formatPeso, formatWordDate } from "@/utils/functions";
-import { CalendarAppointmentType, PaymentMethodType } from "@/utils/types";
+import { CalendarAppointmentType } from "@/utils/types";
 import {
   Accordion,
   Alert,
@@ -41,6 +41,7 @@ const SummaryModal = ({
 }: Props) => {
   const appointmentDetails = appointmentData.appointment_detail;
   const appointmentCompletion = appointmentData.appointment_completion;
+  const completionImage = appointmentCompletion?.appointment_completion_image;
 
   const confirmCancelModal = () =>
     modals.openConfirmModal({
@@ -148,34 +149,17 @@ const SummaryModal = ({
           <Stack gap={4}>
             <Text>
               <strong>Payment Method:</strong>{" "}
-              {
-                PAYMONGO_PAYMENT_METHOD_LABEL[
-                  appointmentData.payment.payment_method as PaymentMethodType
-                ]
-              }
+              {getPaymentMethodLabel(appointmentData.payment.payment_method)}
             </Text>
-            {(() => {
-              const payment = appointmentData.payment;
-
-              const gross = payment.payment_amount / 100;
-
-              const rate = PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
-
-              const transferFee = Math.round(gross * rate * 100) / 100;
-              const basePrice = Math.round((gross - transferFee) * 100) / 100;
-
-              return (
-                <>
-                  <Text>
-                    <strong>Payment Processing Fee:</strong> {formatPeso(transferFee)}
-                  </Text>
-
-                  <Text>
-                    <strong>Booking Fee:</strong> {formatPeso(basePrice)}
-                  </Text>
-                </>
-              );
-            })()}
+            <Text>
+              <strong>
+                {appointmentData.payment.payment_status !== "PAID" &&
+                appointmentData.payment.payment_expected_net_amount != null
+                  ? "Expected Net Booking Fee"
+                  : "Total Amount"}
+              </strong>{" "}
+              {formatPeso(appointmentData.payment.payment_amount / 100)}
+            </Text>
           </Stack>
         </Card>
         {/* Completion Card */}
@@ -184,28 +168,25 @@ const SummaryModal = ({
             <Title order={5} mb={8} c="gray">
               Completion
             </Title>
-            <Stack align="center" gap={6}>
-              <UnstyledButton
-                onClick={() =>
-                  window.open(
-                    appointmentCompletion.appointment_completion_image.attachment_path,
-                    "_blank",
-                  )
-                }
-                style={{ display: "inline-block" }}
-              >
-                <Image
-                  src={appointmentCompletion.appointment_completion_image.attachment_path}
-                  alt="Completed Nails"
-                  radius="md"
-                  height={200}
-                  fit="contain"
-                  onLoad={(e) => URL.revokeObjectURL((e.target as HTMLImageElement).src)}
-                />
-              </UnstyledButton>
+            {completionImage && (
+              <Stack align="center" gap={6}>
+                <UnstyledButton
+                  onClick={() => window.open(completionImage.attachment_path, "_blank")}
+                  style={{ display: "inline-block" }}
+                >
+                  <Image
+                    src={completionImage.attachment_path}
+                    alt="Completed Nails"
+                    radius="md"
+                    height={200}
+                    fit="contain"
+                    onLoad={(e) => URL.revokeObjectURL((e.target as HTMLImageElement).src)}
+                  />
+                </UnstyledButton>
 
-              <Badge variant="light">Completed Nail Design</Badge>
-            </Stack>
+                <Badge variant="light">Completed Nail Design</Badge>
+              </Stack>
+            )}
             <Text>
               <strong>Price:</strong>{" "}
               {formatPeso(appointmentCompletion.appointment_completion_price)}

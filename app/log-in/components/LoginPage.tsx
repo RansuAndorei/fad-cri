@@ -2,6 +2,7 @@
 
 import { insertError } from "@/app/actions";
 import OAuth from "@/app/components/OAuth/OAuth";
+import { bookingServiceHref } from "@/utils/bookingService";
 import { SMALL_SCREEN } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
@@ -21,6 +22,7 @@ import {
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -39,6 +41,7 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const isFromBooking = searchParams.get("booking");
+  const service = searchParams.get("service");
   const isDark = colorScheme === "dark";
   const overlayColor = isDark ? 85 : 256;
 
@@ -74,23 +77,30 @@ const LoginPage = () => {
       });
 
       if (error) {
-        if (error.message.toLowerCase().includes("invalid login credentials")) {
+        const message = error.message.toLowerCase();
+        if (error.code === "invalid_credentials" || message === "invalid login credentials") {
           notifications.show({
             message: "Invalid login credentials.",
             color: "red",
           });
-          setIsLoading(false);
           return;
-        } else if (error.message.toLowerCase().includes("authapierror: email not confirmed")) {
+        }
+        if (error.code === "email_not_confirmed" || message === "email not confirmed") {
+          const params = new URLSearchParams({ email: data.email });
+          if (service) params.set("service", service);
           notifications.show({
-            message:
-              "You need to verify your email first before proceeding to formsly. If you don't received the verification email, you can try to sign up again",
+            message: (
+              <>
+                Verify your email before signing in.{" "}
+                <Link href={`/sign-up/success?${params}`}>Resend the verification email</Link>.
+              </>
+            ),
             color: "orange",
             autoClose: false,
           });
-          setIsLoading(false);
           return;
-        } else throw error;
+        }
+        throw error;
       }
 
       notifications.show({
@@ -98,15 +108,17 @@ const LoginPage = () => {
         color: "green",
       });
 
-      router.push("/user/onboarding");
+      router.push(bookingServiceHref("/user/onboarding", service));
     } catch (e) {
       notifications.show({
-        message: "Something went wrong. Please try again later.",
+        message:
+          isAuthRetryableFetchError(e) || e instanceof TypeError
+            ? "Could not connect to sign in. Please try again."
+            : "Something went wrong. Please try again later.",
         color: "red",
       });
-      setIsLoading(false);
       if (isAppError(e)) {
-        await insertError(supabaseClient, {
+        void insertError(supabaseClient, {
           errorTableInsert: {
             error_message: e.message,
             error_url: pathname,
@@ -114,6 +126,8 @@ const LoginPage = () => {
           },
         });
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -143,8 +157,8 @@ const LoginPage = () => {
         </Box>
       ) : null}
 
-      <Box style={{ flex: 1 }} miw={375}>
-        <Container style={{ height: "100%" }} p={{ base: 50, sm: 150, md: "xl", lg: 60, xl: 90 }}>
+      <Box style={{ flex: 1 }} miw={0}>
+        <Container style={{ height: "100%" }} p={{ base: "lg", sm: 150, md: "xl", lg: 60, xl: 90 }}>
           <Title>Log In to your Account</Title>
           <form onSubmit={handleSubmit(handleLogin)}>
             <Stack mt="xl" gap="md">
@@ -177,12 +191,16 @@ const LoginPage = () => {
                 Log In
               </Button>
 
-              <OAuth />
+              <OAuth service={service} />
 
               <Center>
                 <Text fz={14} c="dimmed">
                   Don&apos;t have an account?{" "}
-                  <Link href="/sign-up" style={{ textDecoration: "none" }} color="blue">
+                  <Link
+                    href={bookingServiceHref("/sign-up", service)}
+                    style={{ textDecoration: "none" }}
+                    color="blue"
+                  >
                     Sign Up
                   </Link>
                 </Text>

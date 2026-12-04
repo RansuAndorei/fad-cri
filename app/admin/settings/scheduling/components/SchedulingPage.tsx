@@ -1,5 +1,8 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+import SettingsSaveBar from "@/app/admin/settings/SettingsSaveBar";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { DAYS_OF_THE_WEEK } from "@/utils/constants";
@@ -9,21 +12,18 @@ import { DaysEnum, ScheduleSlotTableRow } from "@/utils/types";
 import {
   ActionIcon,
   Badge,
-  Box,
   Button,
   Container,
   Divider,
   Flex,
-  Group,
   Paper,
   Stack,
   Text,
   TextInput,
-  Title,
   useMantineTheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconClock, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconClock, IconPlus, IconTrash } from "@tabler/icons-react";
 import { isEqual } from "lodash";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -77,28 +77,24 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
     );
   };
 
-  const hasDuplicateSchedules = (slots: typeof scheduleSlots) => {
-    const seen = new Set<string>();
-
-    for (const slot of slots) {
-      const key = `${slot.schedule_slot_day}-${slot.schedule_slot_time}`;
-      if (seen.has(key)) {
-        return true;
-      }
-      seen.add(key);
-    }
-
-    return false;
+  const [showErrors, setShowErrors] = useState(false);
+  const slotKey = (slot: ScheduleSlotTableRow) =>
+    `${slot.schedule_slot_day}-${slot.schedule_slot_time.length === 5 ? `${slot.schedule_slot_time}:00` : slot.schedule_slot_time}`;
+  const times = scheduleSlots.reduce((counts, slot) => {
+    const key = slotKey(slot);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    return counts;
+  }, new Map<string, number>());
+  const slotError = (slot: ScheduleSlotTableRow) => {
+    if (!slot.schedule_slot_time) return "Choose a time.";
+    if ((times.get(slotKey(slot)) ?? 0) > 1) return "Another slot uses this time.";
   };
 
   const handleSave = async () => {
     if (!userData) return;
 
-    if (hasDuplicateSchedules(scheduleSlots)) {
-      notifications.show({
-        message: "Duplicate schedules are not allowed. Please check the day and time.",
-        color: "red",
-      });
+    if (scheduleSlots.some(slotError)) {
+      setShowErrors(true);
       return;
     }
 
@@ -107,6 +103,7 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
 
       await updateScheduleSlots(supabaseClient, { scheduleSlots });
       setInitialScheduleSlot(scheduleSlots);
+      setShowErrors(false);
 
       notifications.show({
         message: "Schedule slots updated successfully.",
@@ -142,12 +139,10 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
     <Container p={0} maw={1024}>
       <Stack>
         {/* Header */}
-        <Group>
-          <Box>
-            <Title order={2}>Scheduling</Title>
-            <Text c="dimmed">Configure available time slots for booking</Text>
-          </Box>
-        </Group>
+        <SettingsHeader
+          title="Scheduling"
+          description="Configure available time slots for booking"
+        />
 
         <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" radius="sm">
           <Stack gap="lg">
@@ -191,6 +186,8 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
                         </Badge>
                         <TimeInput
                           schedule_slot_id={slot.schedule_slot_id}
+                          label={`${day} slot ${index + 1} time`}
+                          error={showErrors ? slotError(slot) : undefined}
                           value={slot.schedule_slot_time}
                           updateSlot={updateSlot}
                         />
@@ -198,6 +195,7 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
                           style={{ flex: 1 }}
                           size="md"
                           placeholder="Additional note"
+                          aria-label={`${day} slot ${index + 1} note`}
                           miw={200}
                           value={slot.schedule_slot_note || ""}
                           onChange={(e) => {
@@ -230,17 +228,11 @@ const SchedulingPage = ({ scheduleSlotData }: Props) => {
 
             {/* Save Button */}
 
-            <Flex align="center" justify="flex-end">
-              <Button
-                size="md"
-                leftSection={<IconDeviceFloppy size={18} />}
-                onClick={handleSave}
-                loading={isLoading}
-                disabled={isEqual(initialScheduleSlot, scheduleSlots)}
-              >
-                Save
-              </Button>
-            </Flex>
+            <SettingsSaveBar
+              dirty={!isEqual(initialScheduleSlot, scheduleSlots)}
+              loading={isLoading}
+              onSave={handleSave}
+            />
           </Stack>
         </Paper>
       </Stack>

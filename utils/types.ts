@@ -104,7 +104,7 @@ export type AppointmentType = AppointmentTableRow & {
   };
   appointment_completion:
     | (AppointmentCompletionTableRow & {
-        appointment_completion_image: AttachmentTableRow;
+        appointment_completion_image: AttachmentTableRow | null;
       })
     | null;
   payment: PaymentTableRow | null;
@@ -116,7 +116,7 @@ export type CalendarAppointmentType = AppointmentTableRow & {
   };
   appointment_completion:
     | (AppointmentCompletionTableRow & {
-        appointment_completion_image: AttachmentTableRow;
+        appointment_completion_image: AttachmentTableRow | null;
       })
     | null;
   payment: PaymentTableRow;
@@ -126,7 +126,7 @@ export type PaymentMethodType = "qrph" | "shopee_pay" | "paymaya" | "grab_pay" |
 
 export type AppointmentTableType = AppointmentTableRow & {
   appointment_detail: AppointmentDetailTableRow;
-  appointment_user: UserTableRow;
+  appointment_user: UserTableRow | null;
 };
 
 export type DashboardClientType = {

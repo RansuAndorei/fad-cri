@@ -97,6 +97,7 @@ export type Database = {
           appointment_date_created: string;
           appointment_date_updated: string | null;
           appointment_id: string;
+          appointment_hold_until: string | null;
           appointment_is_disabled: boolean;
           appointment_is_rescheduled: boolean;
           appointment_schedule: string;
@@ -105,6 +106,7 @@ export type Database = {
           appointment_user_id: string;
         };
         Insert: {
+          appointment_hold_until?: string | null;
           appointment_date_created?: string;
           appointment_date_updated?: string | null;
           appointment_id?: string;
@@ -116,6 +118,7 @@ export type Database = {
           appointment_user_id: string;
         };
         Update: {
+          appointment_hold_until?: string | null;
           appointment_date_created?: string;
           appointment_date_updated?: string | null;
           appointment_id?: string;
@@ -273,11 +276,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      booking_notification: {
+        Row: {
+          payment_id: string;
+          payload: Json;
+          delivery_started_at: string | null;
+          sent_at: string | null;
+        };
+        Insert: {
+          payment_id: string;
+          payload: Json;
+          delivery_started_at?: string | null;
+          sent_at?: string | null;
+        };
+        Update: {
+          payment_id?: string;
+          payload?: Json;
+          delivery_started_at?: string | null;
+          sent_at?: string | null;
+        };
+        Relationships: [];
+      };
       payment_table: {
         Row: {
           payment_amount: number;
+          payment_expected_net_amount: number | null;
           payment_appointment_id: string;
           payment_checkout_id: string | null;
+          payment_checkout_expired_at: string | null;
           payment_checkout_url: string | null;
           payment_currency: string;
           payment_date_created: string;
@@ -285,17 +311,22 @@ export type Database = {
           payment_date_updated: string;
           payment_description: string | null;
           payment_external_id: string | null;
+          payment_receipt_path: string | null;
           payment_failure_code: string | null;
           payment_failure_message: string | null;
           payment_id: string;
           payment_intent_id: string | null;
+          payment_review_reason: string | null;
           payment_method: string;
           payment_status: Database["public"]["Enums"]["payment_status"];
         };
         Insert: {
+          payment_review_reason?: string | null;
           payment_amount: number;
+          payment_expected_net_amount?: number | null;
           payment_appointment_id: string;
           payment_checkout_id?: string | null;
+          payment_checkout_expired_at?: string | null;
           payment_checkout_url?: string | null;
           payment_currency?: string;
           payment_date_created?: string;
@@ -303,6 +334,7 @@ export type Database = {
           payment_date_updated?: string;
           payment_description?: string | null;
           payment_external_id?: string | null;
+          payment_receipt_path?: string | null;
           payment_failure_code?: string | null;
           payment_failure_message?: string | null;
           payment_id?: string;
@@ -311,9 +343,12 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"];
         };
         Update: {
+          payment_review_reason?: string | null;
           payment_amount?: number;
+          payment_expected_net_amount?: number | null;
           payment_appointment_id?: string;
           payment_checkout_id?: string | null;
+          payment_checkout_expired_at?: string | null;
           payment_checkout_url?: string | null;
           payment_currency?: string;
           payment_date_created?: string;
@@ -321,6 +356,7 @@ export type Database = {
           payment_date_updated?: string;
           payment_description?: string | null;
           payment_external_id?: string | null;
+          payment_receipt_path?: string | null;
           payment_failure_code?: string | null;
           payment_failure_message?: string | null;
           payment_id?: string;
@@ -508,7 +544,16 @@ export type Database = {
       complete_schedule: { Args: { input_data: Json }; Returns: undefined };
       fetch_appointment_list: { Args: { input_data: Json }; Returns: Json };
       fetch_schedule_slot_time_range_per_day: { Args: never; Returns: Json };
+      begin_booking_checkout: { Args: { input_data: Json }; Returns: Json };
+      process_manual_transfer: {
+        Args: { requested_payment: string; operation: string; bank_reference?: string };
+        Returns: string;
+      };
       get_appointment: { Args: { input_data: Json }; Returns: Json };
+      get_occupied_slots: {
+        Args: { start_date: string; end_date: string };
+        Returns: { appointment_schedule: string }[];
+      };
       get_appointment_by_admin: { Args: { input_data: Json }; Returns: Json };
       get_appointment_status_count: {
         Args: { input_data: Json };
@@ -529,7 +574,12 @@ export type Database = {
       get_server_time: { Args: never; Returns: string };
       insert_appointment: { Args: { input_data: Json }; Returns: string };
       is_admin: { Args: never; Returns: boolean };
-      update_appointment_payment: { Args: { input_data: Json }; Returns: Json };
+      record_booking_payment: { Args: { input_data: Json }; Returns: Json };
+      release_failed_checkout: { Args: { requested_payment: string }; Returns: undefined };
+      reschedule_appointment: {
+        Args: { requested_id: string; requested_schedule: string };
+        Returns: undefined;
+      };
       update_system_settings: {
         Args: { input_data: Json };
         Returns: {

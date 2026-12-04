@@ -1,3 +1,242 @@
+-- Baseline schema for a fresh Supabase project. The next migration restricts access.
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
+SET search_path = public, extensions;
+INSERT INTO storage.buckets (id, name, public) VALUES
+  ('USER_AVATARS', 'USER_AVATARS', true),
+  ('NAIL_INSPO', 'NAIL_INSPO', false),
+  ('COMPLETED_NAILS', 'COMPLETED_NAILS', false)
+ON CONFLICT (id) DO NOTHING;
+CREATE TYPE user_role AS ENUM(
+  'ADMIN',
+  'MEMBER'
+);
+
+CREATE TYPE gender AS ENUM(
+  'MALE',
+  'FEMALE',
+  'OTHER'
+);
+
+CREATE TYPE appointment_status AS ENUM(
+  'PENDING',
+  'SCHEDULED',
+  'COMPLETED',
+  'CANCELLED'
+);
+
+CREATE TYPE payment_status AS ENUM (
+  'PENDING',
+  'PAID',
+  'FAILED',
+  'CANCELLED'
+);
+
+CREATE TYPE day AS ENUM (
+  'SUNDAY',
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY'
+);
+
+CREATE TYPE settings AS ENUM (
+  'BOOKING_FEE',
+  'MAX_SCHEDULE_DATE_MONTH',
+  'LATE_FEE_1',
+  'LATE_FEE_2',
+  'LATE_FEE_3',
+  'LATE_FEE_4',
+  'SPECIFIC_ADDRESS',
+  'PIN_LOCATION',
+  'CONTACT_NUMBER',
+  'EMAIL'
+);
+
+CREATE TYPE faq_category AS ENUM (
+  'GENERAL_INFORMATION',
+  'BOOKING_AND_APPOINTMENTS',
+  'PRICING_AND_PAYMENT',
+  'SERVICES_AND_NAIL_CARE',
+  'HEALTH_AND_SAFETY',
+  'CONTACT_AND_SUPPORT'
+);
+
+CREATE TABLE attachment_table (
+    attachment_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+    attachment_date_created TIMESTAMPTZ DEFAULT now() NOT NULL,
+    attachment_is_disabled BOOLEAN DEFAULT false NOT NULL,
+
+    attachment_name TEXT NOT NULL,
+    attachment_path TEXT NOT NULL,
+    attachment_bucket TEXT NOT NULL,
+    attachment_mime_type TEXT,
+    attachment_size BIGINT,
+
+    UNIQUE (attachment_bucket, attachment_path)
+);
+
+CREATE TABLE user_table(
+  user_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  user_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  user_first_name TEXT NOT NULL,
+  user_last_name TEXT NOT NULL,
+  user_email TEXT UNIQUE NOT NULL,
+  user_is_disabled boolean DEFAULT FALSE NOT NULL,
+  user_phone_number TEXT NOT NULL,
+  user_avatar TEXT,
+  user_gender gender NOT NULL,
+  user_birth_date DATE NOT NULL,
+  user_role user_role DEFAULT 'MEMBER' NOT NULL
+);
+
+CREATE TABLE error_table(
+  error_id UUID DEFAULT uuid_generate_v4() UNIQUE PRIMARY KEY NOT NULL,
+  error_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  error_message TEXT NOT NULL,
+  error_url TEXT NOT NULL,
+  error_function TEXT NOT NULL,
+  error_user_email TEXT,
+
+  error_user_id uuid REFERENCES user_table(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE email_resend_table(
+  email_resend_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  email_resend_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  email_resend_email TEXT NOT NULL
+);
+
+CREATE TABLE service_type_table(
+  service_type_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  service_type_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  service_type_date_updated TIMESTAMPTZ,
+
+  service_type_is_active BOOLEAN DEFAULT TRUE NOT NULL,
+  service_type_is_disabled BOOLEAN DEFAULT FALSE NOT NULL,
+
+  service_type_label TEXT NOT NULL,
+  service_type_subtext TEXT NOT NULL,
+  service_type_description TEXT NOT NULL,
+
+  service_type_features TEXT[] NOT NULL,
+  service_type_benefits TEXT[] NOT NULL,
+
+  service_type_minimum_time_minutes INT NOT NULL,
+  service_type_maximum_time_minutes INT NOT NULL,
+  service_type_minimum_price INT NOT NULL,
+  service_type_maximum_price INT NOT NULL,
+  
+  service_type_ideal_for_description TEXT NOT NULL
+);
+
+CREATE TABLE appointment_table(
+  appointment_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  appointment_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  appointment_date_updated TIMESTAMPTZ,
+  appointment_is_disabled BOOLEAN DEFAULT FALSE NOT NULL,
+  appointment_schedule TIMESTAMP NOT NULL,
+  appointment_status appointment_status DEFAULT 'PENDING' NOT NULL,
+  appointment_is_rescheduled BOOLEAN DEFAULT FALSE NOT NULL,
+  appointment_schedule_note TEXT,
+  
+  appointment_user_id UUID REFERENCES user_table(user_id) NOT NULL
+);
+
+CREATE TABLE appointment_detail_table(
+  appointment_detail_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  appointment_detail_type TEXT NOT NULL,
+  appointment_detail_is_with_removal BOOLEAN NOT NULL,
+  appointment_detail_is_removal_done_by_fad_cri BOOLEAN DEFAULT FALSE NOT NULL,
+  appointment_detail_is_with_reconstruction BOOLEAN NOT NULL,
+
+  appointment_detail_appointment_id UUID UNIQUE REFERENCES appointment_table(appointment_id) ON DELETE CASCADE NOT NULL,
+  appointment_detail_inspo_attachment_id UUID REFERENCES attachment_table(attachment_id)
+);
+
+CREATE TABLE appointment_completion_table(
+  appointment_completion_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  appointment_completion_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  appointment_completion_price INT NOT NULL,
+
+  appointment_completion_appointment_id UUID UNIQUE REFERENCES appointment_table(appointment_id) ON DELETE CASCADE NOT NULL,
+  appointment_completion_image_attachment_id UUID REFERENCES attachment_table(attachment_id)
+);
+
+CREATE TABLE system_setting_table (
+  system_setting_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  system_setting_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  system_setting_date_updated TIMESTAMPTZ,
+  system_setting_key settings NOT NULL,
+  system_setting_value TEXT NOT NULL
+);
+
+CREATE TABLE reminder_table (
+  reminder_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  reminder_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  reminder_order INT NOT NULL,
+  reminder_value TEXT NOT NULL
+);
+
+CREATE TABLE faq_table (
+  faq_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  faq_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  faq_order INT NOT NULL,
+  faq_category faq_category NOT NULL,
+  faq_question TEXT NOT NULL,
+  faq_answer TEXT NOT NULL
+);
+
+CREATE TABLE payment_table (
+  payment_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  payment_date_created TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  payment_date_updated TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+  -- PayMongo refs
+  payment_intent_id TEXT,
+  payment_external_id TEXT,
+  payment_checkout_id TEXT,
+
+  -- Status
+  payment_status payment_status NOT NULL,
+
+  -- Details
+  payment_amount INTEGER NOT NULL,
+  payment_currency TEXT NOT NULL DEFAULT 'PHP',
+  payment_method TEXT NOT NULL,
+  payment_description TEXT,
+
+  -- URLs
+  payment_checkout_url TEXT,
+
+  -- Timestamps
+  payment_date_paid TIMESTAMPTZ,
+  
+  -- Error
+  payment_failure_message TEXT,
+  payment_failure_code TEXT,
+
+  -- Linking
+  payment_appointment_id UUID REFERENCES appointment_table(appointment_id) ON DELETE CASCADE NOT NULL 
+);
+
+CREATE TABLE schedule_slot_table (
+  schedule_slot_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  schedule_slot_day day NOT NULL,
+  schedule_slot_time TIME NOT NULL,
+  schedule_slot_note TEXT,
+
+  UNIQUE(schedule_slot_day, schedule_slot_time)
+);
+
+CREATE TABLE blocked_schedule_table (
+  blocked_schedule_id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+  blocked_schedule_date_created TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  blocked_schedule_date DATE NOT NULL,
+  blocked_schedule_time TIME
+);
+
 CREATE OR REPLACE FUNCTION get_server_time()
 RETURNS TIMESTAMPTZ
 AS $$
@@ -920,4 +1159,533 @@ BEGIN
 
   RETURN return_data;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql;-- Enable RLS
+ALTER TABLE user_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: own user or admin
+CREATE POLICY "user_table_select_policy"
+ON user_table
+FOR SELECT
+USING (
+  auth.uid() = user_id
+  OR is_admin()
+);
+
+-- INSERT: own user only
+CREATE POLICY "user_table_insert_policy"
+ON user_table
+FOR INSERT
+WITH CHECK (
+  auth.uid() = user_id
+);
+
+-- UPDATE: own user or admin
+CREATE POLICY "user_table_update_policy"
+ON user_table
+FOR UPDATE
+USING (
+  auth.uid() = user_id
+  OR is_admin()
+)
+WITH CHECK (
+  auth.uid() = user_id
+  OR is_admin()
+);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "user_table_delete_policy"
+ON user_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE attachment_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: authenticated user
+CREATE POLICY "attachment_table_select_policy"
+ON attachment_table
+FOR SELECT
+USING (
+  auth.role() = 'authenticated'
+);
+
+-- INSERT: authenticated user
+CREATE POLICY "attachment_table_insert_policy"
+ON attachment_table
+FOR INSERT
+WITH CHECK (
+  auth.role() = 'authenticated'
+);
+
+-- UPDATE: no update (deny all)
+CREATE POLICY "attachment_table_update_policy"
+ON attachment_table
+FOR UPDATE
+USING (false);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "attachment_table_delete_policy"
+ON attachment_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE error_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: no select (deny all)
+CREATE POLICY "error_table_select_policy"
+ON error_table
+FOR SELECT
+USING (false);
+
+-- INSERT: any user (including unauthenticated)
+CREATE POLICY "error_table_insert_policy"
+ON error_table
+FOR INSERT
+WITH CHECK (true);
+
+-- UPDATE: no update (deny all)
+CREATE POLICY "error_table_update_policy"
+ON error_table
+FOR UPDATE
+USING (false);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "error_table_delete_policy"
+ON error_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE email_resend_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: any user
+CREATE POLICY "email_resend_table_select_policy"
+ON email_resend_table
+FOR SELECT
+USING (true);
+
+-- INSERT: any user
+CREATE POLICY "email_resend_table_insert_policy"
+ON email_resend_table
+FOR INSERT
+WITH CHECK (true);
+
+-- UPDATE: no update (deny all)
+CREATE POLICY "email_resend_table_update_policy"
+ON email_resend_table
+FOR UPDATE
+USING (false);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "email_resend_table_delete_policy"
+ON email_resend_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE service_type_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: any user
+CREATE POLICY "service_type_table_select_policy"
+ON service_type_table
+FOR SELECT
+USING (true);
+
+-- INSERT: admin only
+CREATE POLICY "service_type_table_insert_policy"
+ON service_type_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "service_type_table_update_policy"
+ON service_type_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "service_type_table_delete_policy"
+ON service_type_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE appointment_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: own user or admin
+CREATE POLICY "appointment_table_select_policy"
+ON appointment_table
+FOR SELECT USING (true);
+
+-- INSERT: own user only
+CREATE POLICY "appointment_table_insert_policy"
+ON appointment_table
+FOR INSERT
+WITH CHECK (
+  auth.uid() = appointment_user_id
+);
+
+-- UPDATE: own user or admin
+CREATE POLICY "appointment_table_update_policy"
+ON appointment_table
+FOR UPDATE
+USING (
+  auth.uid() = appointment_user_id
+  OR is_admin()
+)
+WITH CHECK (
+  auth.uid() = appointment_user_id
+  OR is_admin()
+);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "appointment_table_delete_policy"
+ON appointment_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE appointment_detail_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: own user or admin
+CREATE POLICY "appointment_detail_table_select_policy"
+ON appointment_detail_table
+FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = appointment_detail_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+);
+
+-- INSERT: own user only
+CREATE POLICY "appointment_detail_table_insert_policy"
+ON appointment_detail_table
+FOR INSERT
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = appointment_detail_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+);
+
+-- UPDATE: own user or admin
+CREATE POLICY "appointment_detail_table_update_policy"
+ON appointment_detail_table
+FOR UPDATE
+USING (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = appointment_detail_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+)
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = appointment_detail_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "appointment_detail_table_delete_policy"
+ON appointment_detail_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE appointment_completion_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: own user or admin
+CREATE POLICY "appointment_completion_table_select_policy"
+ON appointment_completion_table
+FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = appointment_completion_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+);
+
+-- INSERT: admin only
+CREATE POLICY "appointment_completion_table_insert_policy"
+ON appointment_completion_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: no update (deny all)
+CREATE POLICY "appointment_completion_table_update_policy"
+ON appointment_completion_table
+FOR UPDATE
+USING (false);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "appointment_completion_table_delete_policy"
+ON appointment_completion_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE system_setting_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: all
+CREATE POLICY "system_setting_table_select_policy"
+ON system_setting_table
+FOR SELECT
+USING (true);
+
+-- INSERT: admin only
+CREATE POLICY "system_setting_table_insert_policy"
+ON system_setting_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "system_setting_table_update_policy"
+ON system_setting_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "system_setting_table_delete_policy"
+ON system_setting_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE reminder_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: all
+CREATE POLICY "reminder_table_select_policy"
+ON reminder_table
+FOR SELECT
+USING (true);
+
+-- INSERT: admin only
+CREATE POLICY "reminder_table_insert_policy"
+ON reminder_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "reminder_table_update_policy"
+ON reminder_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: admin only
+CREATE POLICY "reminder_table_delete_policy"
+ON reminder_table
+FOR DELETE
+USING (
+  is_admin()
+);
+
+-- Enable RLS
+ALTER TABLE faq_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: all
+CREATE POLICY "faq_table_select_policy"
+ON faq_table
+FOR SELECT
+USING (true);
+
+-- INSERT: admin only
+CREATE POLICY "faq_table_insert_policy"
+ON faq_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "faq_table_update_policy"
+ON faq_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: admin only
+CREATE POLICY "faq_table_delete_policy"
+ON faq_table
+FOR DELETE
+USING (
+  is_admin()
+);
+
+-- Enable RLS
+ALTER TABLE payment_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: own user or admin
+CREATE POLICY "payment_table_select_policy"
+ON payment_table
+FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = payment_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+);
+
+-- INSERT: own user only
+CREATE POLICY "payment_table_insert_policy"
+ON payment_table
+FOR INSERT
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = payment_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+);
+
+-- UPDATE: own user or admin
+CREATE POLICY "payment_table_update_policy"
+ON payment_table
+FOR UPDATE
+USING (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = payment_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+)
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM appointment_table
+    WHERE appointment_id = payment_appointment_id
+    AND appointment_user_id = auth.uid()
+  )
+  OR is_admin()
+);
+
+-- DELETE: no delete (deny all)
+CREATE POLICY "payment_table_delete_policy"
+ON payment_table
+FOR DELETE
+USING (false);
+
+-- Enable RLS
+ALTER TABLE schedule_slot_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: all
+CREATE POLICY "schedule_slot_table_select_policy"
+ON schedule_slot_table
+FOR SELECT
+USING (true);
+
+-- INSERT: admin only
+CREATE POLICY "schedule_slot_table_insert_policy"
+ON schedule_slot_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "schedule_slot_table_update_policy"
+ON schedule_slot_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: admin only
+CREATE POLICY "schedule_slot_table_delete_policy"
+ON schedule_slot_table
+FOR DELETE
+USING (
+  is_admin()
+);
+
+-- Enable RLS
+ALTER TABLE blocked_schedule_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT: all
+CREATE POLICY "blocked_schedule_table_select_policy"
+ON blocked_schedule_table
+FOR SELECT
+USING (true);
+
+-- INSERT: admin only
+CREATE POLICY "blocked_schedule_table_insert_policy"
+ON blocked_schedule_table
+FOR INSERT
+WITH CHECK (
+  is_admin()
+);
+
+-- UPDATE: admin only
+CREATE POLICY "blocked_schedule_table_update_policy"
+ON blocked_schedule_table
+FOR UPDATE
+USING (
+  is_admin()
+)
+WITH CHECK (
+  is_admin()
+);
+
+-- DELETE: admin only
+CREATE POLICY "blocked_schedule_table_delete_policy"
+ON blocked_schedule_table
+FOR DELETE
+USING (
+  is_admin()
+);CREATE INDEX idx_error_user_id ON error_table(error_user_id);
+CREATE INDEX idx_appointment_user_id ON appointment_table(appointment_user_id);
+CREATE INDEX idx_appointment_status ON appointment_table(appointment_status);
+CREATE INDEX idx_appointment_schedule ON appointment_table(appointment_schedule);
+CREATE INDEX idx_appointment_user_status ON appointment_table(appointment_user_id, appointment_status);
+CREATE INDEX idx_appointment_detail_inspo ON appointment_detail_table(appointment_detail_inspo_attachment_id);
+CREATE INDEX idx_completion_image ON appointment_completion_table(appointment_completion_image_attachment_id);
+CREATE INDEX idx_payment_appointment_id ON payment_table(payment_appointment_id);
+CREATE INDEX idx_payment_status ON payment_table(payment_status);
+CREATE INDEX idx_payment_intent_id ON payment_table(payment_intent_id);
+CREATE INDEX idx_payment_checkout_id ON payment_table(payment_checkout_id);
+CREATE INDEX idx_blocked_schedule_date ON blocked_schedule_table(blocked_schedule_date);
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+RESET search_path;

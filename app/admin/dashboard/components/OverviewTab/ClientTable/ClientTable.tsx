@@ -1,6 +1,7 @@
+import { SkeletonStatus } from "@/app/components/Skeletons/Skeletons";
 import { ROW_PER_PAGE } from "@/utils/constants";
 import { DashboardClientType } from "@/utils/types";
-import { Box, Center, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Box, Center, Group, Paper, ScrollArea, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { IconTrophyFilled } from "@tabler/icons-react";
 import { Dispatch, SetStateAction, useCallback, useRef } from "react";
 import ClientItem from "./ClientItem";
@@ -12,6 +13,7 @@ type Props = {
   clientOffset: number;
   setClientOffset: Dispatch<SetStateAction<number>>;
   isFetchingClient: boolean;
+  isRefreshing: boolean;
 };
 
 const ClientTable = ({
@@ -21,6 +23,7 @@ const ClientTable = ({
   clientOffset,
   setClientOffset,
   isFetchingClient,
+  isRefreshing,
 }: Props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +59,15 @@ const ClientTable = ({
 
       <ScrollArea onScrollCapture={handleScroll} h={410} viewportRef={viewportRef}>
         <Stack p="lg" mb="sm" gap={32}>
-          {clientList.length > 0 ? (
+          {isRefreshing ? (
+            <SkeletonStatus label="Loading top clients">
+              <Stack gap={32}>
+                {[0, 1, 2, 3].map((row) => (
+                  <Skeleton key={row} height={44} />
+                ))}
+              </Stack>
+            </SkeletonStatus>
+          ) : clientList.length > 0 ? (
             clientList.map((client) => (
               <Box key={client.userData.userId}>
                 <ClientItem client={client} />
@@ -68,6 +79,11 @@ const ClientTable = ({
                 No data to display
               </Text>
             </Center>
+          )}
+          {isFetchingClient && !isRefreshing && (
+            <SkeletonStatus label="Loading more clients">
+              <Skeleton height={44} />
+            </SkeletonStatus>
           )}
         </Stack>
       </ScrollArea>

@@ -1,14 +1,15 @@
 import { insertError } from "@/app/actions";
+import { SkeletonStatus } from "@/app/components/Skeletons/Skeletons";
 import { useUserData } from "@/stores/useUserStore";
-import { ROW_PER_PAGE } from "@/utils/constants";
+import { ROW_PER_PAGE, TIME_ZONE } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { DashboardClientType, DashboardTypeType, StackedBarChartDataType } from "@/utils/types";
-import { Box, Flex, LoadingOverlay, Stack } from "@mantine/core";
+import { Box, Flex, Paper, Skeleton, Stack } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import moment from "moment";
+import moment from "moment-timezone";
 import { usePathname } from "next/navigation";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   fetchAppointmentStatusCount,
   fetchAppointmentStatusMonthlyCount,
@@ -22,20 +23,17 @@ import MonthlyStatistics from "./MonthlyStatistics";
 import TypeTable from "./TypeTable/TypeTable";
 
 type Props = {
-  startDateFilter: Date | null;
-  endDateFilter: Date | null;
-  selectedDays: string | null;
-  setIsFetching: Dispatch<SetStateAction<boolean>>;
+  startDateFilter: string;
+  endDateFilter: string;
 };
 
-const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching }: Props) => {
+const Overview = ({ startDateFilter, endDateFilter }: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
 
   const [isFetchingTotalAppointments, setIsFetchingTotalAppointments] = useState(true);
   const [isFetchingClient, setIsFetchingClient] = useState(true);
   const [isFetchingType, setIsFetchingType] = useState(true);
-  const [isFetchingMonthlyStatistics, setIsFetchingMonthlyStatistics] = useState(false);
 
   const [appointmentStatusCount, setAppointmentStatusCount] = useState<RadialChartData[] | null>(
     null,
@@ -45,7 +43,6 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
   const [clientOffset, setClientOffset] = useState(0);
   const [isClientFetchable, setIsClientFetchable] = useState(true);
 
-  const [totalTypeCount, setTotalTypeCount] = useState(0);
   const [typeList, setTypeList] = useState<DashboardTypeType[]>([]);
   const [typeOffset, setTypeOffset] = useState(0);
   const [isTypeFetchable, setIsTypeFetchable] = useState(true);
@@ -54,14 +51,16 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
 
   useEffect(() => {
     if (!startDateFilter || !endDateFilter || !userData) return;
+    let active = true;
+    const bounds = {
+      startDate: moment.tz(startDateFilter, TIME_ZONE).format(),
+      endDate: moment.tz(endDateFilter, TIME_ZONE).endOf("day").format(),
+    };
     const fetchOverviewData = async () => {
-      endDateFilter?.setHours(23, 59, 59, 999);
-
       try {
-        setIsFetching(true);
         setIsFetchingTotalAppointments(true);
         setIsFetchingClient(true);
-        setIsFetchingMonthlyStatistics(true);
+        setIsFetchingType(true);
 
         const [
           { appointmentStatusCountData, totalCount },
@@ -69,42 +68,25 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
           typeList,
           monthlyRequestData,
         ] = await Promise.all([
-          fetchAppointmentStatusCount(supabaseClient, {
-            startDate: moment(startDateFilter).format(),
-            endDate: moment(endDateFilter).format(),
-          }),
-          fetchDashboardClientList(supabaseClient, {
-            offset: clientOffset,
-            limit: ROW_PER_PAGE,
-            startDate: moment(startDateFilter).format(),
-            endDate: moment(endDateFilter).format(),
-          }),
-          fetchDashboardTypeList(supabaseClient, {
-            offset: typeOffset,
-            limit: ROW_PER_PAGE,
-            startDate: moment(startDateFilter).format(),
-            endDate: moment(endDateFilter).format(),
-          }),
-          fetchAppointmentStatusMonthlyCount(supabaseClient, {
-            startDate: moment(startDateFilter).format(),
-            endDate: moment(endDateFilter).format(),
-          }),
+          fetchAppointmentStatusCount(supabaseClient, bounds),
+          fetchDashboardClientList(supabaseClient, { ...bounds, offset: 0, limit: ROW_PER_PAGE }),
+          fetchDashboardTypeList(supabaseClient, { ...bounds, offset: 0, limit: ROW_PER_PAGE }),
+          fetchAppointmentStatusMonthlyCount(supabaseClient, bounds),
         ]);
 
+        if (!active) return;
         setAppointmentStatusCount(appointmentStatusCountData);
         setTotalAppointmentCount(totalCount);
-        setTotalTypeCount(totalTypeCount);
         setClientList(clientList);
         setTypeList(typeList);
         setMonthlyChartData(monthlyRequestData.data);
 
-        if (clientList.length < ROW_PER_PAGE) {
-          setIsClientFetchable(false);
-        }
-        if (typeList.length < ROW_PER_PAGE) {
-          setIsTypeFetchable(false);
-        }
+        setClientOffset(0);
+        setTypeOffset(0);
+        setIsClientFetchable(clientList.length === ROW_PER_PAGE);
+        setIsTypeFetchable(typeList.length === ROW_PER_PAGE);
       } catch (e) {
+        if (!active) return;
         notifications.show({
           message: "Something went wrong. Please try again later.",
           color: "red",
@@ -121,15 +103,19 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
           });
         }
       } finally {
-        setIsFetching(false);
-        setIsFetchingTotalAppointments(false);
-        setIsFetchingClient(false);
-        setIsFetchingType(false);
-        setIsFetchingMonthlyStatistics(false);
+        if (active) {
+          setIsFetchingTotalAppointments(false);
+          setIsFetchingClient(false);
+          setIsFetchingType(false);
+        }
       }
     };
-    fetchOverviewData();
-  }, [selectedDays, startDateFilter, endDateFilter]);
+    const timer = window.setTimeout(fetchOverviewData, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [startDateFilter, endDateFilter, pathname, userData]);
 
   const loadMoreClient = async (newOffset: number) => {
     if (!userData) return;
@@ -138,8 +124,8 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
       const newClientList = await fetchDashboardClientList(supabaseClient, {
         offset: newOffset,
         limit: ROW_PER_PAGE,
-        startDate: moment(startDateFilter).format(),
-        endDate: moment(endDateFilter).format(),
+        startDate: moment.tz(startDateFilter, TIME_ZONE).format(),
+        endDate: moment.tz(endDateFilter, TIME_ZONE).endOf("day").format(),
       });
       setClientList((prev) => [...prev, ...newClientList]);
 
@@ -174,8 +160,8 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
       const newTypeList = await fetchDashboardTypeList(supabaseClient, {
         offset: newOffset,
         limit: ROW_PER_PAGE,
-        startDate: moment(startDateFilter).format(),
-        endDate: moment(endDateFilter).format(),
+        startDate: moment.tz(startDateFilter, TIME_ZONE).format(),
+        endDate: moment.tz(endDateFilter, TIME_ZONE).endOf("day").format(),
       });
       setTypeList((prev) => [...prev, ...newTypeList]);
       if (newTypeList.length < ROW_PER_PAGE) {
@@ -206,23 +192,26 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
     <Stack w="100%" align="center" pos="relative">
       <Flex w="100%" align="flex-start" justify="center" gap="md" wrap="wrap">
         <Box h={470} pos="relative" style={{ flex: 1 }} miw={300}>
-          <LoadingOverlay
-            visible={isFetchingTotalAppointments}
-            loaderProps={{ type: "bars" }}
-            overlayProps={{ blur: 0, opacity: 0.5 }}
-          />
-
-          <AppointmentStatusTracker
-            data={appointmentStatusCount || []}
-            totalAppointmentCount={totalAppointmentCount}
-          />
+          {isFetchingTotalAppointments ? (
+            <Paper h="100%" withBorder p="lg">
+              <SkeletonStatus label="Loading appointment totals">
+                <Stack gap="xl">
+                  <Skeleton height={24} width="70%" />
+                  <Skeleton circle height={175} mx="auto" />
+                  <Skeleton height={18} width="85%" />
+                  <Skeleton height={18} width="68%" />
+                  <Skeleton height={18} width="75%" />
+                </Stack>
+              </SkeletonStatus>
+            </Paper>
+          ) : (
+            <AppointmentStatusTracker
+              data={appointmentStatusCount || []}
+              totalAppointmentCount={totalAppointmentCount}
+            />
+          )}
         </Box>
         <Box h={470} pos="relative" style={{ flex: 1 }} miw={300}>
-          <LoadingOverlay
-            visible={isFetchingClient}
-            loaderProps={{ type: "bars" }}
-            overlayProps={{ blur: 0, opacity: 0.5 }}
-          />
           <ClientTable
             clientList={clientList.length > 0 ? clientList : []}
             loadMoreClient={loadMoreClient}
@@ -230,14 +219,10 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
             clientOffset={clientOffset}
             setClientOffset={setClientOffset}
             isFetchingClient={isFetchingClient}
+            isRefreshing={isFetchingTotalAppointments}
           />
         </Box>
         <Box h={470} pos="relative" style={{ flex: 1 }} miw={300}>
-          <LoadingOverlay
-            visible={isFetchingType}
-            loaderProps={{ type: "bars" }}
-            overlayProps={{ blur: 0, opacity: 0.5 }}
-          />
           <TypeTable
             typeList={typeList.length > 0 ? typeList : []}
             loadMoreType={loadMoreType}
@@ -245,21 +230,32 @@ const Overview = ({ startDateFilter, endDateFilter, selectedDays, setIsFetching 
             typeOffset={typeOffset}
             setTypeOffset={setTypeOffset}
             isFetchingType={isFetchingType}
+            isRefreshing={isFetchingTotalAppointments}
           />
         </Box>
       </Flex>
 
       <Box style={{ flex: 1 }} w="100%" pos="relative">
-        <LoadingOverlay
-          visible={isFetchingMonthlyStatistics}
-          loaderProps={{ type: "bars" }}
-          overlayProps={{ blur: 0, opacity: 0.5 }}
-        />
-        <MonthlyStatistics
-          monthlyChartData={monthlyChartData}
-          startDateFilter={startDateFilter}
-          endDateFilter={endDateFilter}
-        />
+        {isFetchingTotalAppointments ? (
+          <Paper withBorder p="lg">
+            <SkeletonStatus label="Loading monthly statistics">
+              <Stack>
+                <Skeleton height={28} width="40%" />
+                <Flex gap="sm" h={{ base: 220, sm: 400 }} align="flex-end">
+                  {[32, 55, 43, 78, 66, 89, 56, 70, 49, 62, 70, 55].map((height, index) => (
+                    <Skeleton key={index} height={`${height}%`} style={{ flex: 1 }} />
+                  ))}
+                </Flex>
+              </Stack>
+            </SkeletonStatus>
+          </Paper>
+        ) : (
+          <MonthlyStatistics
+            monthlyChartData={monthlyChartData}
+            startDateFilter={startDateFilter}
+            endDateFilter={endDateFilter}
+          />
+        )}
       </Box>
     </Stack>
   );

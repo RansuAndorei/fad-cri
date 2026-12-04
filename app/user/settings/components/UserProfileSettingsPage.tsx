@@ -2,7 +2,12 @@
 
 import { insertError, uploadImage } from "@/app/actions";
 import PasswordInputWithStrengthMeter from "@/app/sign-up/components/PasswordInputWithStrengthMeter";
-import { useUserActions, useUserData, useUserProfile } from "@/stores/useUserStore";
+import {
+  useUserActions,
+  useUserData,
+  useUserIsLoading,
+  useUserProfile,
+} from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { UserProfilePasswordType } from "@/utils/types";
@@ -54,9 +59,12 @@ const UserProfileSettingsPage = () => {
   const computedColorScheme = useComputedColorScheme();
   const userProfile = useUserProfile();
   const userData = useUserData();
+  const isProfileLoading = useUserIsLoading();
   const { setUserProfile } = useUserActions();
 
-  const [userProfileData, setUserProfileData] = useState(userProfile || null);
+  const [profileDraft, setProfileDraft] = useState<typeof userProfile>(null);
+  const userProfileData =
+    profileDraft && profileDraft.user_id === userProfile?.user_id ? profileDraft : userProfile;
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -230,19 +238,23 @@ const UserProfileSettingsPage = () => {
   };
 
   const handleUpdateUserData = (key: string, value: string | null) => {
-    setUserProfileData((prev) => {
-      if (prev) {
-        return {
-          ...prev,
-          [key]: value,
-        };
-      } else {
-        return null;
-      }
+    setProfileDraft((previousDraft) => {
+      const profile =
+        previousDraft && previousDraft.user_id === userProfile?.user_id
+          ? previousDraft
+          : userProfile;
+      return profile ? { ...profile, [key]: value } : null;
     });
   };
 
-  if (!userProfileData || !userData || !userProfile) return <ProfileSkeleton />;
+  if (!userProfileData || !userData || !userProfile) {
+    if (isProfileLoading) return <ProfileSkeleton isDark={isDark} />;
+    return (
+      <Container size="md" py="xl">
+        <Text role="alert">Your profile could not be loaded. Refresh the page to try again.</Text>
+      </Container>
+    );
+  }
 
   return (
     <Box

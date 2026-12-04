@@ -4,38 +4,39 @@ import { insertError } from "@/app/actions";
 import { useUserActions } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
+import { readWithRetry } from "@/utils/supabase/read";
 import { User } from "@supabase/supabase-js";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 export function useAuthListener() {
   const { setUserData, setUserProfile, setIsLoading, reset, setHasInitialized } = useUserActions();
-  const mounted = useRef(true);
-  const pathname = usePathname();
-  const currentUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    mounted.current = true;
+    let currentUserId: string | null | undefined;
+    let profileLoaded = false;
+    let profileRequest: AbortController | undefined;
+    let profileTimer: number | undefined;
 
-    const fetchUserProfile = async (user: User) => {
+    const fetchUserProfile = async (user: User, pathname: string, signal: AbortSignal) => {
       try {
-        const { data: profile, error } = await supabaseClient
-          .from("user_table")
-          .select("*")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        if (error) throw error;
-
-        if (mounted.current) {
-          setUserProfile(profile);
-        }
-
-        return profile;
-      } catch (e) {
-        if (isAppError(e)) {
-          await insertError(supabaseClient, {
+        const profile = await readWithRetry(
+          (requestSignal) =>
+            supabaseClient
+              .from("user_table")
+              .select("*")
+              .eq("user_id", user.id)
+              .abortSignal(requestSignal)
+              .maybeSingle(),
+          signal,
+        );
+        if (signal.aborted) return;
+        setUserProfile(profile);
+        profileLoaded = true;
+      } catch (error) {
+        if (!signal.aborted && isAppError(error)) {
+          void insertError(supabaseClient, {
             errorTableInsert: {
-              error_message: e.message,
+              error_message: error.message,
               error_url: pathname,
               error_function: "fetchUserProfile",
               error_user_email: user.email,
@@ -43,103 +44,58 @@ export function useAuthListener() {
             },
           });
         }
-        return null;
-      }
-    };
-
-    const init = async () => {
-      const currentPath = window.location.pathname;
-      const isAuthPage = currentPath.includes("log-in") || currentPath.includes("sign-up");
-
-      if (!isAuthPage) setIsLoading(true);
-
-      try {
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error) throw error;
-
-        const user = data.session?.user ?? null;
-
-        if (!mounted.current) return;
-
-        if (user) {
-          setUserData(user);
-          currentUserIdRef.current = user.id;
-          await fetchUserProfile(user);
-        } else {
-          reset();
-          currentUserIdRef.current = null;
-        }
-      } catch (e) {
-        if (isAppError(e)) {
-          await insertError(supabaseClient, {
-            errorTableInsert: {
-              error_message: e.message,
-              error_url: pathname,
-              error_function: "init",
-            },
-          });
-        }
-        if (mounted.current) reset();
       } finally {
-        if (mounted.current && !isAuthPage) {
+        if (!signal.aborted) {
+          profileRequest = undefined;
           setIsLoading(false);
           setHasInitialized(true);
         }
       }
     };
 
-    init();
-
-    const shouldShowLoading = (event: string) => event === "SIGNED_IN" || event === "SIGNED_OUT";
-
-    const { data: subscription } = supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    const { data } = supabaseClient.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
-      const currentPath = window.location.pathname;
-      const isAuthPage = currentPath.includes("log-in") || currentPath.includes("sign-up");
-
-      const shouldIgnore =
-        (event === "SIGNED_IN" && user?.id === currentUserIdRef.current) ||
-        event === "TOKEN_REFRESHED";
-
-      if (mounted.current && !isAuthPage && shouldShowLoading(event)) {
-        setIsLoading(true);
+      if (
+        (event === "INITIAL_SESSION" && currentUserId !== undefined) ||
+        ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") &&
+          user &&
+          user.id === currentUserId &&
+          (profileRequest || profileLoaded))
+      ) {
+        return;
       }
 
-      try {
-        if (!shouldIgnore) {
-          if (user) {
-            setUserData(user);
-            currentUserIdRef.current = user.id;
+      window.clearTimeout(profileTimer);
+      profileRequest?.abort();
 
-            fetchUserProfile(user);
-          } else {
-            reset();
-            currentUserIdRef.current = null;
-          }
-        }
-      } catch (e) {
-        if (isAppError(e)) {
-          await insertError(supabaseClient, {
-            errorTableInsert: {
-              error_message: e.message,
-              error_url: pathname,
-              error_function: "onAuthStateChange",
-              error_user_email: user?.email,
-              error_user_id: user?.id,
-            },
-          });
-        }
-        if (mounted.current) reset();
-      } finally {
-        if (mounted.current && !isAuthPage && shouldShowLoading(event)) {
-          setIsLoading(false);
-        }
+      const previousUserId = currentUserId;
+      currentUserId = user?.id ?? null;
+      if (!user) {
+        reset();
+        setHasInitialized(true);
+        return;
       }
+
+      if (previousUserId !== currentUserId) {
+        profileLoaded = false;
+        setUserProfile(null);
+      }
+      setUserData(user);
+      if (event === "SIGNED_IN") setIsLoading(true);
+
+      const request = new AbortController();
+      profileRequest = request;
+      const pathname = window.location.pathname;
+      // Supabase can hold the auth lock while notifying subscribers.
+      profileTimer = window.setTimeout(() => {
+        void fetchUserProfile(user, pathname, request.signal);
+      }, 0);
     });
 
     return () => {
-      mounted.current = false;
-      subscription.subscription.unsubscribe();
+      data.subscription.unsubscribe();
+      window.clearTimeout(profileTimer);
+      profileRequest?.abort();
     };
-  }, [setUserData, setUserProfile, reset, setIsLoading, pathname]);
+  }, [reset, setHasInitialized, setIsLoading, setUserData, setUserProfile]);
 }

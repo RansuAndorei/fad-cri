@@ -1,147 +1,156 @@
 import { insertError } from "@/app/actions";
 import { fetchBlockedSchedules } from "@/app/admin/schedule/calendar/actions";
+import { SkeletonStatus } from "@/app/components/Skeletons/Skeletons";
 import { useUserData } from "@/stores/useUserStore";
-import { TIME_FORMAT } from "@/utils/constants";
-import { formatWordDate, isAppError } from "@/utils/functions";
+import { DATE_FORMAT, TIME_FORMAT } from "@/utils/constants";
+import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { BookingFormValues, ScheduleSlotTableRow } from "@/utils/types";
-import { Alert, Loader, Paper, Select, Stack, Title } from "@mantine/core";
+import { Alert, Button, Group, Paper, Radio, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
-import { notifications } from "@mantine/notifications";
-import { IconInfoCircle } from "@tabler/icons-react";
-import { toUpper } from "lodash";
 import moment from "moment";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
-import { getDateAppointments } from "../actions";
+import { getOccupiedSlots } from "../actions";
 
 type Props = {
   scheduleSlot: ScheduleSlotTableRow[];
   maxScheduleDate: string;
   serverTime: string;
+  slotChanged: boolean;
+  onAvailabilityCheck: () => void;
 };
 
-const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
-  const ref = useRef<HTMLHeadingElement>(null);
+const LOOKAHEAD_DAYS = 14;
+
+const Schedule = ({
+  scheduleSlot,
+  maxScheduleDate,
+  serverTime,
+  slotChanged,
+  onAvailabilityCheck,
+}: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
-
-  useEffect(() => {
-    if (ref.current) {
-      ref.current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-      ref.current.focus();
-    }
-  }, []);
-
+  const requestId = useRef(0);
   const [isLoading, setIsLoading] = useState(false);
-
+  const [loadError, setLoadError] = useState(false);
+  const [nextDate, setNextDate] = useState<string | null>(null);
+  const [searchedThrough, setSearchedThrough] = useState<string | null>(null);
   const {
     control,
     formState: { errors },
     watch,
     setValue,
+    clearErrors,
   } = useFormContext<BookingFormValues>();
+  const date = watch("scheduleDate");
+  const availableSlots = watch("availableSlot");
+  const note = watch("scheduleNote");
+  const maxDate = moment(maxScheduleDate).format(DATE_FORMAT);
+  const minDate = moment(serverTime).add(1, "day").format(DATE_FORMAT);
 
-  const watchDate = watch("scheduleDate");
-  const availableSlot = watch("availableSlot") || [];
-  const watchNote = watch("scheduleNote");
+  useEffect(
+    () => () => {
+      requestId.current += 1;
+    },
+    [],
+  );
 
-  const handleDateChange = async (value: string) => {
-    if (!userData) return;
+  const readSlots = async (startDate: string, endDate: string) => {
+    const [appointments, blocked] = await Promise.all([
+      getOccupiedSlots(supabaseClient, startDate, endDate),
+      fetchBlockedSchedules(supabaseClient, { startDate, endDate }),
+    ]);
+    const occupied = new Set(
+      appointments.map(({ appointment_schedule }) =>
+        moment(appointment_schedule).format(`${DATE_FORMAT} ${TIME_FORMAT}`),
+      ),
+    );
+    return (selectedDate: string): BookingFormValues["availableSlot"] => {
+      const day = moment(selectedDate).locale("en").format("dddd").toUpperCase();
+      const blockedTimes = blocked
+        .filter(({ blocked_schedule_date }) => blocked_schedule_date === selectedDate)
+        .map(({ blocked_schedule_time }) => blocked_schedule_time);
+      if (blockedTimes.includes(null)) return [];
 
-    try {
-      setIsLoading(true);
-
-      const momentDate = moment(value);
-      const endOfDay = momentDate.clone().endOf("day").toISOString();
-
-      const [appointmentList, blockedSchedule] = await Promise.all([
-        getDateAppointments(supabaseClient, { date: value }),
-        fetchBlockedSchedules(supabaseClient, {
-          startDate: endOfDay,
-          endDate: endOfDay,
-        }),
-      ]);
-
-      const dayName = momentDate.format("dddd");
-
-      const scheduleSlotForTheDay = scheduleSlot.filter(
-        (slot) => slot.schedule_slot_day === toUpper(dayName),
-      );
-
-      const isBlocked = (slotTime: string) => {
-        return blockedSchedule.some((blocked) => {
-          if (blocked.blocked_schedule_date !== value) return false;
-          if (!blocked.blocked_schedule_time) return true;
-          return blocked.blocked_schedule_time === slotTime;
-        });
-      };
-
-      const availableSlot = scheduleSlotForTheDay
-        .filter((slot) => !appointmentList.includes(slot.schedule_slot_time))
-        .filter((slot) => !isBlocked(slot.schedule_slot_time))
-        .sort((a, b) =>
-          moment(a.schedule_slot_time, TIME_FORMAT).diff(moment(b.schedule_slot_time, TIME_FORMAT)),
+      return scheduleSlot
+        .filter(
+          ({ schedule_slot_day, schedule_slot_time }) =>
+            schedule_slot_day === day &&
+            !blockedTimes.includes(schedule_slot_time) &&
+            !occupied.has(`${selectedDate} ${schedule_slot_time}`),
         )
-        .map((slot) => {
-          const formattedTime = moment(slot.schedule_slot_time, TIME_FORMAT).format("h:mm A");
-
-          return {
-            value: formattedTime,
-            label: formattedTime,
-            note: slot.schedule_slot_note,
-          };
+        .sort((a, b) => a.schedule_slot_time.localeCompare(b.schedule_slot_time))
+        .map(({ schedule_slot_time, schedule_slot_note }) => {
+          const time = moment(schedule_slot_time, TIME_FORMAT).format("h:mm A");
+          return { value: time, label: time, note: schedule_slot_note };
         });
+    };
+  };
 
-      setValue("availableSlot", availableSlot);
+  const checkDate = async (selectedDate: string, searchAfter = selectedDate) => {
+    const id = ++requestId.current;
+    setIsLoading(true);
+    setLoadError(false);
+    setNextDate(null);
+    setSearchedThrough(null);
+    onAvailabilityCheck();
+    setValue("scheduleDate", selectedDate, { shouldDirty: true });
+    setValue("scheduleTime", "", { shouldDirty: true });
+    setValue("scheduleNote", null);
+    setValue("availableSlot", []);
+    clearErrors(["scheduleDate", "scheduleTime"]);
+    try {
+      const getSlots = await readSlots(selectedDate, selectedDate);
+      if (requestId.current !== id) return;
+      const slots = getSlots(selectedDate);
+      setValue("availableSlot", slots);
+      if (slots.length) return;
 
-      if (availableSlot.length > 0) {
-        setValue("scheduleDate", value);
-      } else {
-        setValue("scheduleDate", "");
-        setValue("availableSlot", []);
-        notifications.show({
-          message: `${formatWordDate(new Date(value))} is fully booked. Please select another date.`,
-          color: "orange",
-        });
+      const lastDate = moment.min(moment(searchAfter).add(LOOKAHEAD_DAYS, "days"), moment(maxDate));
+      const firstDate = moment(searchAfter).add(1, "day");
+      if (firstDate.isAfter(lastDate)) return;
+
+      const end = lastDate.format(DATE_FORMAT);
+      const getLaterSlots = await readSlots(firstDate.format(DATE_FORMAT), end);
+      if (requestId.current !== id) return;
+      setSearchedThrough(end);
+      for (const day = firstDate; !day.isAfter(lastDate); day.add(1, "day")) {
+        const candidate = day.format(DATE_FORMAT);
+        if (getLaterSlots(candidate).length > 0) {
+          setNextDate(candidate);
+          break;
+        }
       }
-    } catch (e) {
-      setValue("scheduleDate", "");
-      setValue("availableSlot", []);
-      notifications.show({
-        message: "Something went wrong. Please try again later.",
-        color: "red",
-      });
-
-      if (isAppError(e)) {
-        await insertError(supabaseClient, {
+    } catch (error) {
+      if (requestId.current === id) setLoadError(true);
+      if (userData && isAppError(error)) {
+        void insertError(supabaseClient, {
           errorTableInsert: {
-            error_message: e.message,
+            error_message: error.message,
             error_url: pathname,
-            error_function: "handleDateChange",
+            error_function: "checkDate",
             error_user_email: userData.email,
             error_user_id: userData.id,
           },
-        });
+        }).catch(console.error);
       }
     } finally {
-      setIsLoading(false);
-      setValue("scheduleTime", "");
+      if (requestId.current === id) setIsLoading(false);
     }
   };
 
   return (
-    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder ref={ref}>
+    <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder>
       <Stack gap="md">
-        <Title c="dimmed" order={3} mb="xs">
-          Schedule
-        </Title>
-
+        <Title order={3}>Choose a date and time</Title>
+        <Text c="dimmed">All times are in Manila time.</Text>
         <Controller
           name="scheduleDate"
           control={control}
-          rules={{ required: "Date is required" }}
+          rules={{ required: "Choose a date." }}
           render={({ field }) => (
             <DatePickerInput
               {...field}
@@ -150,15 +159,11 @@ const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
               error={errors.scheduleDate?.message}
               required
               value={field.value || null}
-              minDate={moment(serverTime).add(1, "day").format()}
+              minDate={minDate}
+              maxDate={maxDate}
               onChange={(value) => {
-                if (value) {
-                  handleDateChange(value);
-                }
+                if (value) void checkDate(value);
               }}
-              disabled={isLoading}
-              rightSection={isLoading ? <Loader size={14} /> : null}
-              maxDate={maxScheduleDate}
             />
           )}
         />
@@ -166,39 +171,119 @@ const Schedule = ({ scheduleSlot, maxScheduleDate, serverTime }: Props) => {
         <Controller
           name="scheduleTime"
           control={control}
-          rules={{ required: "Time is required" }}
+          rules={{ required: "Choose an available time." }}
           render={({ field }) => (
-            <Select
-              {...field}
-              label="Time"
-              placeholder="Pick a time"
-              data={availableSlot}
-              error={errors.scheduleTime?.message}
-              searchable
-              required
-              disabled={!Boolean(watchDate) || isLoading}
-              value={field.value || null}
-              rightSection={isLoading ? <Loader size={14} /> : null}
-              onChange={(value) => {
-                field.onChange(value);
-                const selectedSlot = availableSlot.find((slot) => slot.value === value);
-                setValue("scheduleNote", selectedSlot?.note ?? null, { shouldDirty: true });
-              }}
-            />
+            <Stack gap="xs">
+              <div aria-live="polite" aria-atomic="true">
+                {!isLoading && date && (loadError || slotChanged) && (
+                  <Alert
+                    color={slotChanged ? "orange" : "red"}
+                    title={
+                      slotChanged
+                        ? "That time is no longer available"
+                        : "Couldn’t check availability"
+                    }
+                  >
+                    <Button
+                      type="button"
+                      variant="light"
+                      mt="xs"
+                      onClick={() => void checkDate(date)}
+                    >
+                      Check available times
+                    </Button>
+                  </Alert>
+                )}
+                {!isLoading &&
+                  date &&
+                  !loadError &&
+                  !slotChanged &&
+                  availableSlots.length === 0 && (
+                    <Alert title="No times available on this date">
+                      {nextDate ? (
+                        <Button
+                          type="button"
+                          variant="light"
+                          mt="xs"
+                          onClick={() => void checkDate(nextDate)}
+                        >
+                          Show times for {moment(nextDate).format("ddd, MMM D")}
+                        </Button>
+                      ) : (
+                        <Stack gap="xs">
+                          <Text size="sm">
+                            {searchedThrough
+                              ? `No openings through ${moment(searchedThrough).format("MMM D")}.`
+                              : "Choose another date from the calendar."}
+                          </Text>
+                          {searchedThrough && searchedThrough < maxDate && (
+                            <Button
+                              type="button"
+                              variant="light"
+                              style={{ alignSelf: "start" }}
+                              onClick={() => void checkDate(date, searchedThrough)}
+                            >
+                              Look for later dates
+                            </Button>
+                          )}
+                        </Stack>
+                      )}
+                    </Alert>
+                  )}
+              </div>
+              {isLoading ? (
+                <SkeletonStatus label="Checking availability">
+                  <Stack gap="xs">
+                    <Skeleton height={16} width={105} />
+                    <Group gap="xs">
+                      {[0, 1, 2].map((slot) => (
+                        <Skeleton key={slot} height={46} width={100} radius="md" />
+                      ))}
+                    </Group>
+                  </Stack>
+                </SkeletonStatus>
+              ) : availableSlots.length > 0 ? (
+                <Radio.Group
+                  label="Available times"
+                  name={field.name}
+                  value={field.value}
+                  error={errors.scheduleTime?.message}
+                  required
+                  onChange={(value) => {
+                    field.onChange(value);
+                    const slot = availableSlots.find((item) => item.value === value);
+                    setValue("scheduleNote", slot?.note ?? null, { shouldDirty: true });
+                  }}
+                >
+                  <Group gap="xs" mt="xs">
+                    {availableSlots.map((slot, index) => (
+                      <Radio.Card
+                        key={slot.value}
+                        value={slot.value}
+                        radius="md"
+                        p="sm"
+                        ref={index === 0 ? field.ref : undefined}
+                      >
+                        <Group gap="xs" wrap="nowrap">
+                          <Radio.Indicator />
+                          <Text size="sm" fw={600}>
+                            {slot.label}
+                          </Text>
+                        </Group>
+                      </Radio.Card>
+                    ))}
+                  </Group>
+                </Radio.Group>
+              ) : errors.scheduleTime ? (
+                <Text size="sm" c="red" role="alert">
+                  {errors.scheduleTime.message}
+                </Text>
+              ) : null}
+            </Stack>
           )}
         />
 
-        {watchNote && (
-          <Alert
-            icon={<IconInfoCircle size={16} />}
-            title="Additional Information"
-            color="blue"
-            radius="md"
-            variant="light"
-          >
-            {watchNote}
-          </Alert>
-        )}
+        {note && <Alert title="About this time">{note}</Alert>}
       </Stack>
     </Paper>
   );

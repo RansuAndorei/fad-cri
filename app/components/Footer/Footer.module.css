@@ -9,13 +9,13 @@
   padding-top: var(--mantine-spacing-xs);
   padding-bottom: var(--mantine-spacing-xs);
 
-  @media (max-width: $mantine-breakpoint-xs) {
+  @media (max-width: 36em) {
     flex-direction: column;
   }
 }
 
 .links {
-  @media (max-width: $mantine-breakpoint-xs) {
+  @media (max-width: 36em) {
     margin-top: var(--mantine-spacing-md);
   }
 }

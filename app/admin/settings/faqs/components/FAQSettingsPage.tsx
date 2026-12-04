@@ -1,5 +1,8 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+import SettingsSaveBar from "@/app/admin/settings/SettingsSaveBar";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { FAQS_DATA } from "@/utils/constants";
@@ -19,24 +22,17 @@ import {
   Text,
   Textarea,
   TextInput,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import {
-  IconChevronDown,
-  IconChevronUp,
-  IconDeviceFloppy,
-  IconPlus,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconPlus, IconTrash } from "@tabler/icons-react";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { v4 } from "uuid";
 import { insertFAQs } from "../actions";
 
 import { supabaseClient } from "@/utils/supabase/client";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 type Props = {
   faqList: FAQSettingsType[];
@@ -50,7 +46,7 @@ const FAQSettingsPage = ({ faqList }: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
 
-  const initialFaqsRef = useRef<FAQSettingsType[]>(faqList);
+  const [savedFaqs, setSavedFaqs] = useState(faqList);
   const [loadingCategory, setLoadingCategory] = useState<FAQCategoryEnum | null>(null);
 
   const categories = Object.keys(FAQS_DATA) as FAQCategoryEnum[];
@@ -65,19 +61,17 @@ const FAQSettingsPage = ({ faqList }: Props) => {
     name: "faqs",
     keyName: "keyId",
   });
+  const currentFaqs = useWatch({ control, name: "faqs" });
 
-  const getCategoryFAQs = (category: FAQCategoryEnum) => {
-    const fields = getValues("faqs");
+  const getCategoryFAQs = (category: FAQCategoryEnum, fields = getValues("faqs")) => {
     return fields
       .filter((f) => f.faq_category === category)
       .sort((a, b) => a.faq_order - b.faq_order);
   };
 
   const hasCategoryChanges = (category: FAQCategoryEnum) => {
-    const current = getCategoryFAQs(category);
-    const initial = initialFaqsRef.current
-      .filter((f) => f.faq_category === category)
-      .sort((a, b) => a.faq_order - b.faq_order);
+    const current = getCategoryFAQs(category, currentFaqs);
+    const initial = getCategoryFAQs(category, savedFaqs);
 
     if (current.length !== initial.length) return true;
 
@@ -171,10 +165,10 @@ const FAQSettingsPage = ({ faqList }: Props) => {
 
       await insertFAQs(supabaseClient, { category, faqs: payload });
 
-      initialFaqsRef.current = [
-        ...initialFaqsRef.current.filter((f) => f.faq_category !== category),
+      setSavedFaqs((previous) => [
+        ...previous.filter((f) => f.faq_category !== category),
         ...payload,
-      ];
+      ]);
 
       notifications.show({
         message: `${FAQS_DATA[category].label} saved successfully.`,
@@ -204,18 +198,16 @@ const FAQSettingsPage = ({ faqList }: Props) => {
   return (
     <Container maw={1024}>
       <Stack>
-        <Group>
-          <Box>
-            <Title order={2}>FAQs</Title>
-            <Text c="dimmed">Manage frequently asked questions displayed to clients.</Text>
-          </Box>
-        </Group>
+        <SettingsHeader
+          title="FAQs"
+          description="Manage frequently asked questions displayed to clients."
+        />
 
         <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" radius="sm">
           <Stack gap="lg">
             <Accordion variant="separated">
               {categories.map((category) => {
-                const list = getCategoryFAQs(category);
+                const list = getCategoryFAQs(category, currentFaqs);
 
                 return (
                   <Accordion.Item key={category} value={category}>
@@ -306,26 +298,22 @@ const FAQSettingsPage = ({ faqList }: Props) => {
                           );
                         })}
 
-                        <Group justify="space-between">
-                          <Button
-                            size="xs"
-                            variant="light"
-                            leftSection={<IconPlus size={14} />}
-                            onClick={() => addFAQ(category)}
-                          >
-                            Add FAQ
-                          </Button>
-
-                          <Button
-                            size="xs"
-                            leftSection={<IconDeviceFloppy size={14} />}
-                            loading={loadingCategory === category}
-                            disabled={!hasCategoryChanges(category)}
-                            onClick={() => saveCategory(category)}
-                          >
-                            Save changes
-                          </Button>
-                        </Group>
+                        <SettingsSaveBar
+                          dirty={hasCategoryChanges(category)}
+                          loading={loadingCategory === category}
+                          disabled={loadingCategory !== null}
+                          onSave={() => void saveCategory(category)}
+                          actions={
+                            <Button
+                              size="xs"
+                              variant="light"
+                              leftSection={<IconPlus size={14} />}
+                              onClick={() => addFAQ(category)}
+                            >
+                              Add FAQ
+                            </Button>
+                          }
+                        />
                       </Stack>
                     </Accordion.Panel>
                   </Accordion.Item>

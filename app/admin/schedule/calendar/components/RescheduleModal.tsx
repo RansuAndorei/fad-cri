@@ -1,11 +1,12 @@
 import { insertError } from "@/app/actions";
 import { getDateAppointments } from "@/app/user/booking/actions";
+import { TimeSelectSkeleton } from "@/app/components/Skeletons/Skeletons";
 import { useUserData } from "@/stores/useUserStore";
 import { TIME_FORMAT } from "@/utils/constants";
 import { formatWordDate, isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { RescheduleScheduleType, ScheduleSlotTableRow } from "@/utils/types";
-import { Alert, Button, Flex, Loader, Modal, Select, Stack } from "@mantine/core";
+import { Alert, Button, Flex, Modal, Select, Stack } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { notifications } from "@mantine/notifications";
 import { IconInfoCircle } from "@tabler/icons-react";
@@ -13,7 +14,7 @@ import { toUpper } from "lodash";
 import moment from "moment";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { fetchBlockedSchedules } from "../actions";
 
 type Props = {
@@ -36,7 +37,7 @@ const RescheduleModal = ({
   const pathname = usePathname();
   const userData = useUserData();
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isCheckingTimes, setIsCheckingTimes] = useState(false);
   const [availableSlot, setAvailableSlot] = useState<
     {
       value: string;
@@ -46,19 +47,12 @@ const RescheduleModal = ({
   >([]);
   const [scheduleNote, setScheduleNote] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (rescheduleModalOpened) {
-      reset();
-    }
-  }, [rescheduleModalOpened]);
-
   const {
     control,
-    formState: { errors },
+    formState: { errors, isSubmitting: isLoading },
     reset,
     handleSubmit,
     setValue,
-    watch,
   } = useForm<RescheduleScheduleType>({
     defaultValues: {
       scheduleDate: "",
@@ -66,12 +60,16 @@ const RescheduleModal = ({
     },
   });
 
-  const watchDate = watch("scheduleDate");
+  const watchDate = useWatch({ control, name: "scheduleDate" });
+
+  useEffect(() => {
+    if (rescheduleModalOpened) reset();
+  }, [rescheduleModalOpened, reset]);
 
   const handleDateChange = async (value: string) => {
-    if (!userData) return;
+    if (!userData || isCheckingTimes || isLoading) return;
     try {
-      setIsLoading(true);
+      setIsCheckingTimes(true);
 
       const momentDate = moment(value);
       const endOfDay = momentDate.clone().endOf("day").toISOString();
@@ -142,8 +140,9 @@ const RescheduleModal = ({
         });
       }
     } finally {
-      setIsLoading(false);
+      setIsCheckingTimes(false);
       setValue("scheduleTime", "");
+      setScheduleNote(null);
     }
   };
 
@@ -176,8 +175,7 @@ const RescheduleModal = ({
                     handleDateChange(value);
                   }
                 }}
-                disabled={isLoading}
-                rightSection={isLoading ? <Loader size={14} /> : null}
+                disabled={isCheckingTimes || isLoading}
               />
             )}
           />
@@ -185,27 +183,30 @@ const RescheduleModal = ({
             name="scheduleTime"
             control={control}
             rules={{ required: "Time is required" }}
-            render={({ field }) => (
-              <Select
-                {...field}
-                label="Time"
-                placeholder="Pick a time"
-                data={availableSlot}
-                error={errors.scheduleTime?.message}
-                searchable
-                required
-                disabled={!Boolean(watchDate) || isLoading}
-                value={field.value || null}
-                rightSection={isLoading ? <Loader size={14} /> : null}
-                onChange={(value) => {
-                  field.onChange(value);
-                  const selectedSlot = availableSlot.find((slot) => slot.value === value);
-                  setScheduleNote(selectedSlot?.note || null);
-                }}
-              />
-            )}
+            render={({ field }) =>
+              isCheckingTimes ? (
+                <TimeSelectSkeleton />
+              ) : (
+                <Select
+                  {...field}
+                  label="Time"
+                  placeholder="Pick a time"
+                  data={availableSlot}
+                  error={errors.scheduleTime?.message}
+                  searchable
+                  required
+                  disabled={!Boolean(watchDate) || isLoading}
+                  value={field.value || null}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    const selectedSlot = availableSlot.find((slot) => slot.value === value);
+                    setScheduleNote(selectedSlot?.note || null);
+                  }}
+                />
+              )
+            }
           />
-          {scheduleNote ? (
+          {!isCheckingTimes && scheduleNote ? (
             <Alert
               icon={<IconInfoCircle size={16} />}
               title="Additional Information"
@@ -227,11 +228,11 @@ const RescheduleModal = ({
                 openSelectedAppointmentModal();
                 setScheduleNote(null);
               }}
-              disabled={isLoading}
+              disabled={isCheckingTimes || isLoading}
             >
               Cancel
             </Button>
-            <Button type="submit" loading={isLoading}>
+            <Button type="submit" loading={isLoading} disabled={isCheckingTimes}>
               Submit
             </Button>
           </Flex>

@@ -28,6 +28,7 @@ const AppointmentFilter = ({ handleRefresh, isLoading, serviceTypeOptions, userL
                 data={userList}
                 className="flexGrow"
                 clearable
+                disabled={isLoading}
                 value={value}
                 onChange={(value) => {
                   onChange(value);
@@ -46,6 +47,7 @@ const AppointmentFilter = ({ handleRefresh, isLoading, serviceTypeOptions, userL
               data={serviceTypeOptions}
               className="flexGrow"
               clearable
+              disabled={isLoading}
               value={value}
               onChange={(value) => {
                 onChange(value);
@@ -63,6 +65,7 @@ const AppointmentFilter = ({ handleRefresh, isLoading, serviceTypeOptions, userL
               data={APPOINTMENT_STATUS_OPTIONS}
               className="flexGrow"
               clearable
+              disabled={isLoading}
               value={value}
               onChange={(value) => {
                 onChange(value);

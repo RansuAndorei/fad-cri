@@ -294,10 +294,10 @@ export const PAYMONGO_PAYMENT_METHOD_LABEL = {
   grab_pay: "GrabPay",
   gcash: "GCash",
 };
-export const PAYMONGO_PAYMENT_FEE = {
-  qrph: 0.015,
-  shopee_pay: 0.019,
-  paymaya: 0.02,
-  grab_pay: 0.022,
-  gcash: 0.025,
-};
+
+export function getPaymentMethodLabel(method: string) {
+  if (method === "manual_transfer") return "Manual bank transfer";
+  return (
+    PAYMONGO_PAYMENT_METHOD_LABEL[method as keyof typeof PAYMONGO_PAYMENT_METHOD_LABEL] ?? method
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { insertError } from "@/app/actions";
+import { bookingServiceHref } from "@/utils/bookingService";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import {
@@ -22,7 +23,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const AuthCallbackPage = () => {
+const AuthCallbackPage = ({ service }: { service?: string }) => {
   const pathname = usePathname();
   const router = useRouter();
   const isMobile = useMediaQuery("(max-width: 992px)");
@@ -49,7 +50,7 @@ const AuthCallbackPage = () => {
         setStatus("success");
         setMessage("You have successfully logged in! Redirecting...");
 
-        router.push("/user/onboarding");
+        router.replace(bookingServiceHref("/user/onboarding", service));
       } catch (e) {
         setStatus("error");
         notifications.show({
@@ -69,7 +70,7 @@ const AuthCallbackPage = () => {
     };
 
     handleAuthCallback();
-  }, [router, pathname]);
+  }, [router, pathname, service]);
 
   return (
     <Box
@@ -105,7 +106,7 @@ const AuthCallbackPage = () => {
             <Group gap="md" mt="xl">
               <Button
                 component={Link}
-                href="/log-in"
+                href={bookingServiceHref("/log-in", service)}
                 size="md"
                 radius="xl"
                 leftSection={<IconHome size={18} />}

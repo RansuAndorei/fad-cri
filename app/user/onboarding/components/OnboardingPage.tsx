@@ -2,6 +2,7 @@
 
 import { insertError, insertUser, uploadImage } from "@/app/actions";
 import { useUserActions, useUserData } from "@/stores/useUserStore";
+import { bookingServiceHref } from "@/utils/bookingService";
 import { formatDate, isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { GenderEnum, OnboardingFormValues } from "@/utils/types";
@@ -16,7 +17,7 @@ import PersonalInfo from "./PersonalInfo";
 import ProfileSetup from "./ProfileSetup";
 import Summary from "./Summary";
 
-const OnboardingPage = () => {
+const OnboardingPage = ({ service }: { service?: string }) => {
   const userData = useUserData();
 
   const router = useRouter();
@@ -86,7 +87,7 @@ const OnboardingPage = () => {
         color: "green",
       });
 
-      router.push("/user/booking-info?from=onboarding");
+      router.push(bookingServiceHref("/user/booking-info?from=onboarding", service));
     } catch (e) {
       setIsLoading(false);
       notifications.show({

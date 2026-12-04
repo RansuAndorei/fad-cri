@@ -1,4 +1,6 @@
+import { bookingServiceHref } from "@/utils/bookingService";
 import { Database } from "@/utils/database";
+import { readWithRetry } from "@/utils/supabase/read";
 import { SupabaseClient } from "@supabase/supabase-js";
 
 export const checkIfEmailExists = async (
@@ -22,22 +24,20 @@ export const getEmailResendTimer = async (
     email: string;
   },
 ) => {
-  const { data, error } = await supabaseClient.rpc("get_email_resend_timer", {
-    input_data: params,
-  });
-  if (error) throw error;
-
-  return data;
+  return readWithRetry((signal) =>
+    supabaseClient.rpc("get_email_resend_timer", { input_data: params }).abortSignal(signal),
+  );
 };
 
 export const signUpUser = async (
   supabaseClient: SupabaseClient<Database>,
-  params: { email: string; password: string },
+  { email, password, service }: { email: string; password: string; service?: string },
 ) => {
   const { data, error } = await supabaseClient.auth.signUp({
-    ...params,
+    email,
+    password,
     options: {
-      emailRedirectTo: `${window.location.origin}/auth/callback`,
+      emailRedirectTo: `${window.location.origin}${bookingServiceHref("/auth/callback", service)}`,
     },
   });
   if (error) throw error;

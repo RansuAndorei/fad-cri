@@ -11,10 +11,11 @@ import {
   ThemeIcon,
   useComputedColorScheme,
 } from "@mantine/core";
-import { Dropzone, IMAGE_MIME_TYPE } from "@mantine/dropzone";
+import { MAX_IMAGE_BYTES, UPLOAD_IMAGE_TYPES } from "@/utils/imageTypes";
+import { Dropzone } from "@mantine/dropzone";
 import { IconPhoto, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 type Props = {
   completeModalOpened: boolean;
@@ -31,19 +32,12 @@ const CompleteModal = ({
 }: Props) => {
   const computedColorScheme = useComputedColorScheme();
 
-  useEffect(() => {
-    if (completeModalOpened) {
-      reset();
-    }
-  }, [completeModalOpened]);
-
   const {
     control,
     formState: { errors },
     reset,
     handleSubmit,
     setValue,
-    watch,
   } = useForm<CompleteScheduleType>({
     defaultValues: {
       image: null,
@@ -51,7 +45,11 @@ const CompleteModal = ({
     },
   });
 
-  const file = watch("image");
+  const file = useWatch({ control, name: "image" });
+
+  useEffect(() => {
+    if (completeModalOpened) reset();
+  }, [completeModalOpened, reset]);
 
   return (
     <Modal
@@ -83,9 +81,9 @@ const CompleteModal = ({
                         shouldDirty: true,
                       })
                     }
-                    accept={IMAGE_MIME_TYPE}
+                    accept={UPLOAD_IMAGE_TYPES}
                     multiple={false}
-                    maxSize={5 * 1024 ** 2}
+                    maxSize={MAX_IMAGE_BYTES}
                   >
                     <Stack align="center" gap="sm">
                       {!file ? (

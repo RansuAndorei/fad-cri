@@ -1,5 +1,6 @@
 import { getServerTime } from "@/app/user/booking/actions";
 import { Database } from "@/utils/database";
+import { signAppointmentImages } from "@/utils/supabase/appointmentImages";
 import { AttachmentTableInsert, CalendarAppointmentType, ScheduleType } from "@/utils/types";
 import { SupabaseClient } from "@supabase/supabase-js";
 
@@ -28,7 +29,8 @@ export const fetchAppointmentDatabyAdmin = async (
     input_data: params,
   });
   if (error) throw error;
-  return data as CalendarAppointmentType;
+  if (!data) throw new Error("Appointment not found.");
+  return signAppointmentImages(supabaseClient, data as CalendarAppointmentType);
 };
 
 export const cancelAppointment = async (

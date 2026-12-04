@@ -1,0 +1,23 @@
+.main {
+  min-width: 0;
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-9));
+}
+
+.pageHeader {
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+.shortcut:focus-within {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.shortcut:hover {
+  border-color: var(--mantine-color-dimmed);
+}
+
+.saveBar {
+  position: sticky;
+  bottom: var(--mantine-spacing-xs);
+  z-index: 2;
+}

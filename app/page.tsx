@@ -1,29 +1,54 @@
 import { isAppError } from "@/utils/functions";
-import { createSupabaseServerClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
+import { createSupabasePublicClient } from "@/utils/supabase/server";
+import { Skeleton } from "@mantine/core";
+import { after, connection } from "next/server";
+import { Suspense } from "react";
 import { fetchServiceLabelList, insertError } from "./actions";
 import HomePage from "./components/HomePage/HomePage";
+import { SkeletonStatus } from "./components/Skeletons/Skeletons";
 
-const Page = async () => {
-  const supabaseClient = await createSupabaseServerClient();
+async function ServiceLabels() {
+  await connection();
+  const supabaseClient = createSupabasePublicClient();
 
-  let serviceList: string[];
   try {
-    serviceList = await fetchServiceLabelList(supabaseClient);
+    const serviceList = await fetchServiceLabelList(supabaseClient);
+    return serviceList.map((service, index) => (
+      <span key={service} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+        {service}
+        {index < serviceList.length - 1 && " |"}
+      </span>
+    ));
   } catch (e) {
     if (isAppError(e)) {
-      await insertError(supabaseClient, {
-        errorTableInsert: {
-          error_message: e.message,
-          error_url: "/",
-          error_function: "fetchHomeInitialData",
-        },
-      });
+      after(() =>
+        insertError(supabaseClient, {
+          errorTableInsert: {
+            error_message: e.message,
+            error_url: "/",
+            error_function: "fetchHomeInitialData",
+          },
+        }),
+      );
     }
-    redirect("/error/500");
+    return null;
   }
+}
 
-  return <HomePage serviceList={serviceList} />;
-};
-
-export default Page;
+export default function Page() {
+  return (
+    <HomePage
+      serviceLabels={
+        <Suspense
+          fallback={
+            <SkeletonStatus label="Loading services">
+              <Skeleton height={20} width="min(70vw, 340px)" />
+            </SkeletonStatus>
+          }
+        >
+          <ServiceLabels />
+        </Suspense>
+      }
+    />
+  );
+}

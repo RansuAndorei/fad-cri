@@ -1,0 +1,19 @@
+.actions {
+  margin-top: var(--mantine-spacing-lg);
+}
+
+@media (max-width: 61.99em) {
+  .steps {
+    display: none;
+  }
+
+  .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-block: var(--mantine-spacing-sm)
+      max(var(--mantine-spacing-sm), env(safe-area-inset-bottom));
+    background: var(--mantine-color-body);
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+}

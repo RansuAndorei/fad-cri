@@ -1,12 +1,10 @@
 "use client";
 
 import { useAuthListener } from "@/hooks/useAuthListener";
-import { useUserHasInitialized, useUserIsLoading } from "@/stores/useUserStore";
 import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { ReactNode } from "react";
-import CustomLoader from "./components/CustomLoader/CustomLoader";
 import ProgressBar from "./components/ProgressBar";
 
 type Props = {
@@ -15,11 +13,6 @@ type Props = {
 
 export function Providers({ children }: Props) {
   useAuthListener();
-  const isLoading = useUserIsLoading();
-  const hasInitialized = useUserHasInitialized();
-
-  const showInitialLoader = isLoading && !hasInitialized;
-
   return (
     <MantineProvider
       theme={{
@@ -42,7 +35,7 @@ export function Providers({ children }: Props) {
       <ModalsProvider>
         <ProgressBar />
         <Notifications />
-        {showInitialLoader ? <CustomLoader /> : children}
+        {children}
       </ModalsProvider>
     </MantineProvider>
   );

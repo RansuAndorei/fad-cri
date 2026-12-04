@@ -1,8 +1,8 @@
 "use client";
 
+import AdminPageHeader from "@/app/admin/components/AdminPageHeader";
 import { insertError, uploadImage } from "@/app/actions";
-import { updateAppointment } from "@/app/api/paymongo/webhook/actions";
-import { recheckSchedule } from "@/app/user/booking/actions";
+import { recheckSchedule, rescheduleAppointment } from "@/app/user/booking/actions";
 import { useLoadingActions } from "@/stores/useLoadingStore";
 import { useUserData } from "@/stores/useUserStore";
 import {
@@ -40,14 +40,16 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
+import { DatePickerInput } from "@mantine/dates";
 import { useDisclosure } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { IconArrowLeft, IconArrowRight, IconBan, IconX } from "@tabler/icons-react";
 import { toUpper } from "lodash";
 import moment, { Moment } from "moment";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   cancelAppointment,
   completeSchedule,
@@ -87,6 +89,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
   const { setIsLoading } = useLoadingActions();
 
   const [currentMonth, setCurrentMonth] = useState(moment(serverTime));
+  const [agendaDate, setAgendaDate] = useState(serverTime.slice(0, 10));
   const [days, setDays] = useState<DayWithScheduleType[]>([]);
   const [isFetching, setIsFetching] = useState(true);
   const [blockedSchedules, setBlockedSchedules] = useState<BlockedScheduleTableRow[]>([]);
@@ -106,89 +109,96 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
   const shadowColor = isDark ? "0 4px 12px rgba(255,255,255,0.1)" : "0 4px 12px rgba(0,0,0,0.15)";
   const cardBgIndex = isDark ? 9 : 0;
 
+  const fetchScheduleInitialData = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!userData) return;
+      try {
+        const days: DayWithScheduleType[] = [];
+        const startOfMonth = currentMonth.clone().startOf("month").startOf("week");
+
+        const startDate = currentMonth
+          .clone()
+          .startOf("month")
+          .startOf("day")
+          .format(DATE_AND_TIME_FORMAT);
+
+        const endDate = currentMonth
+          .clone()
+          .endOf("month")
+          .hour(23)
+          .minute(59)
+          .second(59)
+          .format(DATE_AND_TIME_FORMAT);
+
+        const [schedule, blockedData] = await Promise.all([
+          fetchSchedule(supabaseClient, { startDate, endDate }),
+          fetchBlockedSchedules(supabaseClient, {
+            startDate: currentMonth.clone().startOf("month").format(DATE_FORMAT),
+            endDate: currentMonth.clone().endOf("month").format(DATE_FORMAT),
+          }),
+        ]);
+
+        if (signal?.aborted) return;
+        setBlockedSchedules(blockedData);
+
+        const day = startOfMonth.clone();
+        while (days.length < 42) {
+          const dateKey = day.format(DATE_FORMAT);
+          const matchedSchedule = schedule.filter((s) =>
+            moment(s.appointment_schedule).isSame(day, "day"),
+          );
+
+          const isDayBlocked = blockedData.some(
+            (blocked) =>
+              blocked.blocked_schedule_date === dateKey && blocked.blocked_schedule_time === null,
+          );
+
+          days.push({
+            day: day.clone(),
+            schedule: matchedSchedule,
+            isDayBlocked,
+          });
+          day.add(1, "day");
+        }
+
+        let removeCount = 0;
+        if (days.slice(-7).every(({ day }) => !day.isSame(currentMonth, "month"))) removeCount = 7;
+        if (days.slice(-14, -7).every(({ day }) => !day.isSame(currentMonth, "month")))
+          removeCount = 14;
+
+        setDays(removeCount ? days.slice(0, -removeCount) : days);
+      } catch (e) {
+        if (signal?.aborted) return;
+        notifications.show({
+          message: "Something went wrong. Please try again later.",
+          color: "red",
+        });
+
+        if (isAppError(e)) {
+          await insertError(supabaseClient, {
+            errorTableInsert: {
+              error_message: e.message,
+              error_url: pathname,
+              error_function: "fetchScheduleInitialData",
+              error_user_email: userData.email,
+              error_user_id: userData.id,
+            },
+          });
+        }
+      } finally {
+        if (!signal?.aborted) setIsFetching(false);
+      }
+    },
+    [currentMonth, pathname, userData],
+  );
+
   useEffect(() => {
-    fetchScheduleInitialData();
-  }, [currentMonth]);
-
-  const fetchScheduleInitialData = async () => {
-    if (!userData) return;
-    try {
-      setIsFetching(true);
-
-      const days: DayWithScheduleType[] = [];
-      const startOfMonth = currentMonth.clone().startOf("month").startOf("week");
-
-      const startDate = currentMonth
-        .clone()
-        .startOf("month")
-        .startOf("day")
-        .format(DATE_AND_TIME_FORMAT);
-
-      const endDate = currentMonth
-        .clone()
-        .endOf("month")
-        .hour(23)
-        .minute(59)
-        .second(59)
-        .format(DATE_AND_TIME_FORMAT);
-
-      const [schedule, blockedData] = await Promise.all([
-        fetchSchedule(supabaseClient, { startDate, endDate }),
-        fetchBlockedSchedules(supabaseClient, {
-          startDate: currentMonth.clone().startOf("month").format(DATE_FORMAT),
-          endDate: currentMonth.clone().endOf("month").format(DATE_FORMAT),
-        }),
-      ]);
-
-      setBlockedSchedules(blockedData);
-
-      const day = startOfMonth.clone();
-      while (days.length < 42) {
-        const dateKey = day.format(DATE_FORMAT);
-        const matchedSchedule = schedule.filter((s) =>
-          moment(s.appointment_schedule).isSame(day, "day"),
-        );
-
-        const isDayBlocked = blockedData.some(
-          (blocked) =>
-            blocked.blocked_schedule_date === dateKey && blocked.blocked_schedule_time === null,
-        );
-
-        days.push({
-          day: day.clone(),
-          schedule: matchedSchedule,
-          isDayBlocked,
-        });
-        day.add(1, "day");
-      }
-
-      let removeCount = 0;
-      if (days.slice(-7).every(({ day }) => !day.isSame(currentMonth, "month"))) removeCount = 7;
-      if (days.slice(-14, -7).every(({ day }) => !day.isSame(currentMonth, "month")))
-        removeCount = 14;
-
-      setDays(removeCount ? days.slice(0, -removeCount) : days);
-    } catch (e) {
-      notifications.show({
-        message: "Something went wrong. Please try again later.",
-        color: "red",
-      });
-
-      if (isAppError(e)) {
-        await insertError(supabaseClient, {
-          errorTableInsert: {
-            error_message: e.message,
-            error_url: pathname,
-            error_function: "fetchScheduleInitialData",
-            error_user_email: userData.email,
-            error_user_id: userData.id,
-          },
-        });
-      }
-    } finally {
-      setIsFetching(false);
-    }
-  };
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void fetchScheduleInitialData(controller.signal);
+    });
+    return () => controller.abort();
+  }, [fetchScheduleInitialData]);
 
   const scheduleSlotByDay = useMemo(() => {
     const grouped: Record<string, string[]> = {};
@@ -216,9 +226,22 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
   }, [days]);
 
   const handleMonthChange = (dir: "prev" | "next") => {
-    setCurrentMonth((prev) =>
-      dir === "prev" ? prev.clone().subtract(1, "month") : prev.clone().add(1, "month"),
-    );
+    setIsFetching(true);
+    const nextMonth = currentMonth
+      .clone()
+      .add(dir === "prev" ? -1 : 1, "month")
+      .startOf("month");
+    setCurrentMonth(nextMonth);
+    setAgendaDate(nextMonth.format(DATE_FORMAT));
+  };
+
+  const goToToday = () => {
+    const today = moment(serverTime);
+    if (!currentMonth.isSame(today, "month")) {
+      setIsFetching(true);
+      setCurrentMonth(today);
+    }
+    setAgendaDate(today.format(DATE_FORMAT));
   };
 
   const handleAppointmentClick = async (appointmentId: string, user: UserTableRow) => {
@@ -302,13 +325,11 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
         return;
       }
 
-      await updateAppointment(supabaseClient, {
-        appointmentData: {
-          appointment_schedule: combinedDateAndTime,
-          appointment_is_rescheduled: false,
-        },
-        appointmentId: selectedAppointment.appointment_id,
-      });
+      await rescheduleAppointment(
+        supabaseClient,
+        selectedAppointment.appointment_id,
+        combinedDateAndTime,
+      );
       await fetchScheduleInitialData();
 
       closeRescheduleModal();
@@ -343,7 +364,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
     try {
       setIsLoading(true);
 
-      const { publicUrl } = await uploadImage(supabaseClient, {
+      const { storagePath } = await uploadImage(supabaseClient, {
         image,
         bucket: "COMPLETED_NAILS",
         fileName: image.name,
@@ -351,7 +372,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
       const imageData = {
         attachment_name: image.name,
-        attachment_path: publicUrl,
+        attachment_path: storagePath,
         attachment_bucket: "COMPLETED_NAILS",
         attachment_mime_type: image.type,
         attachment_size: image.size,
@@ -458,6 +479,14 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
   return (
     <Box>
+      <AdminPageHeader
+        title="Calendar"
+        actions={
+          <Button component={Link} href="/admin/schedule/list" variant="light">
+            Open appointments
+          </Button>
+        }
+      />
       {selectedAppointment && (
         <Modal
           opened={selectedAppointmentOpened}
@@ -475,6 +504,16 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
             </Badge>
           </Flex>
 
+          <Button
+            component={Link}
+            href={`/admin/schedule/list/${selectedAppointment.appointment_id}?returnTo=/admin/schedule/calendar`}
+            variant="light"
+            size="xs"
+            mb="sm"
+            onClick={closeSelectedAppointmentModal}
+          >
+            Open appointment details
+          </Button>
           <SummaryModal
             appointmentData={selectedAppointment}
             handleCancelAppointment={handleCancelAppointment}
@@ -503,9 +542,14 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
             Previous
           </Button>
 
-          <Flex align="center" justify="center" miw={250}>
-            <Title order={3}>{currentMonth.format("MMMM YYYY")}</Title>
-          </Flex>
+          <Group justify="center" gap="xs">
+            <Title order={2} size="h3">
+              {currentMonth.format("MMMM YYYY")}
+            </Title>
+            <Button variant="default" size="xs" onClick={goToToday} disabled={isFetching}>
+              Today
+            </Button>
+          </Group>
 
           <Button
             variant={isDark ? "filled" : "light"}
@@ -518,6 +562,17 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
           </Button>
         </Flex>
       </Card>
+
+      <DatePickerInput
+        hiddenFrom="lg"
+        label="Agenda date"
+        mb="md"
+        value={agendaDate}
+        onChange={(value) => value && setAgendaDate(value)}
+        minDate={currentMonth.clone().startOf("month").format(DATE_FORMAT)}
+        maxDate={currentMonth.clone().endOf("month").format(DATE_FORMAT)}
+        valueFormat="dddd, MMM D, YYYY"
+      />
 
       {/* Legend */}
       <Card withBorder radius="md" p="md" mb="md">
@@ -573,7 +628,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       </Card>
 
       {/* Day Headers */}
-      <Grid columns={7} gutter="xs" mt="xl" visibleFrom="sm" mb="xs">
+      <Grid columns={7} gutter="xs" mt="xl" visibleFrom="lg" mb="xs">
         {DAYS_OF_THE_WEEK.map((day) => (
           <Grid.Col key={day} span={1}>
             <Text ta="center" fw={600} c="dimmed">
@@ -587,13 +642,13 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       <Grid columns={7} gutter="xs">
         {isFetching &&
           Array.from({ length: 14 }).map((_, i) => (
-            <Grid.Col key={i} span={{ base: 7, sm: 1 }}>
+            <Grid.Col key={i} span={{ base: 7, lg: 1 }} visibleFrom={i === 0 ? undefined : "lg"}>
               <Skeleton height={160} />
             </Grid.Col>
           ))}
 
         {!isFetching &&
-          days.map(({ day, isDayBlocked }, index) => {
+          days.map(({ day, isDayBlocked }) => {
             const isCurrentMonth = day.isSame(currentMonth, "month");
             let isSameDay = false;
             if (isCurrentMonth) {
@@ -614,22 +669,31 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
               )
               .map((b) => b.blocked_schedule_time);
 
-            const mergedTimes = Array.from(new Set([...slots, ...apptMap.keys()])).sort((a, b) =>
-              moment(a, TIME_FORMAT).diff(moment(b, TIME_FORMAT)),
-            );
+            const mergedTimes = Array.from(
+              new Set([
+                ...slots,
+                ...apptMap.keys(),
+                ...blockedTimesForDate.filter((time) => time !== null),
+              ]),
+            ).sort((a, b) => moment(a, TIME_FORMAT).diff(moment(b, TIME_FORMAT)));
 
             const isWithSchedule = mergedTimes.some((time) => apptMap.get(time));
             const isFutureDate = dateKey >= serverTime;
 
             return (
-              <Grid.Col key={index} span={{ base: 7, sm: 1 }}>
+              <Grid.Col
+                key={dateKey}
+                span={{ base: 7, lg: 1 }}
+                visibleFrom={dateKey === agendaDate ? undefined : "lg"}
+              >
                 <Card
                   withBorder
                   radius="md"
                   p="xs"
                   style={(theme) => ({
                     opacity: isCurrentMonth ? (isDayBlocked ? 0.5 : 1) : 0,
-                    display: !isCurrentMonth && window.innerWidth < 768 ? "none" : "flex",
+                    visibility: isCurrentMonth ? "visible" : "hidden",
+                    display: "flex",
                     flexDirection: "column",
                     height: "100%",
                     border: `1px solid ${
@@ -675,17 +739,25 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
                   <Group justify="space-between" mb={4} style={{ position: "relative", zIndex: 1 }}>
                     <Text fw={600} c={isDayBlocked ? "red" : "dimmed"}>
-                      {day.format("D")}
+                      <Box component="span" visibleFrom="lg">
+                        {day.format("D")}
+                      </Box>
+                      <Box component="span" hiddenFrom="lg">
+                        {day.format("dddd, MMMM D")}
+                      </Box>
                     </Text>
                     {isDayBlocked && (
                       <Badge
+                        component="button"
+                        type="button"
+                        aria-label="Unblock day"
                         size="xs"
                         color="red"
                         variant="filled"
                         style={{ cursor: "pointer" }}
                         onClick={() => confirmUpdateDateModal(dateKey, null, "enable")}
                       >
-                        Disabled
+                        Blocked
                       </Badge>
                     )}
                     {!isDayBlocked && isFutureDate && !isWithSchedule && (
@@ -693,6 +765,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
                         variant="subtle"
                         size="sm"
                         color="red"
+                        aria-label="Block day"
                         onClick={() => confirmUpdateDateModal(dateKey, null, "disable")}
                       >
                         <IconBan size={14} />
@@ -701,6 +774,11 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
                   </Group>
 
                   <Stack gap={6} mt={6} style={{ position: "relative", zIndex: 1 }}>
+                    {mergedTimes.length === 0 && (
+                      <Text size="sm" c="dimmed">
+                        {isDayBlocked ? "This day is blocked." : "No slots scheduled."}
+                      </Text>
+                    )}
                     {mergedTimes.map((time) => {
                       const appointment = apptMap.get(time);
                       const isTimeBlocked = blockedTimesForDate.includes(time);
@@ -709,11 +787,14 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
                         const client = appointment.appointment_user;
                         return (
                           <Card
+                            component="button"
+                            type="button"
                             key={appointment.appointment_id}
                             withBorder
                             p="xs"
                             radius="sm"
                             style={{
+                              textAlign: "left",
                               borderLeft: `4px solid ${theme.colors[scheduleStatusToColor[appointment.appointment_status]][6]}`,
                               cursor: isCurrentMonth ? "pointer" : "default",
                               transition: "all 0.2s ease",
@@ -750,10 +831,14 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
                             radius="sm"
                             style={(theme) => ({
                               borderColor: theme.colors.red[4],
-                              backgroundColor: theme.colors.red[0],
+                              backgroundColor:
+                                "light-dark(var(--mantine-color-red-0), var(--mantine-color-dark-6))",
                               opacity: 0.6,
                               cursor: "pointer",
                             })}
+                            component="button"
+                            type="button"
+                            aria-label={`Unblock ${moment(time, TIME_FORMAT).format("h:mm A")}`}
                             onClick={() => confirmUpdateDateModal(dateKey, time, "enable")}
                           >
                             <Group gap={4} align="center">
@@ -791,6 +876,10 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
                             e.currentTarget.style.transform = "scale(1)";
                             e.currentTarget.style.boxShadow = "0 0 0 rgba(0,0,0,0)";
                           }}
+                          component="button"
+                          type="button"
+                          disabled={isDayBlocked || !isFutureDate}
+                          aria-label={`Block ${moment(time, TIME_FORMAT).format("h:mm A")}`}
                           onClick={() => {
                             if (!isDayBlocked && isFutureDate) {
                               confirmUpdateDateModal(dateKey, time, "disable");

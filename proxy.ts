@@ -1,16 +1,37 @@
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { SupabaseClient, User } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { insertError } from "./app/actions";
+import { bookingServiceHref } from "./utils/bookingService";
 import { Database } from "./utils/database";
-import { createSupabaseServerClient } from "./utils/supabase/server";
 import { UserRoleEnum } from "./utils/types";
 
 export const config = {
   matcher: ["/user/:path*", "/admin/:path*", "/log-in", "/sign-up"],
 };
 
-export async function middleware(request: NextRequest) {
-  const supabaseClient = await createSupabaseServerClient();
+export async function proxy(request: NextRequest) {
+  const refreshedCookies: { name: string; value: string; options: CookieOptions }[] = [];
+  const supabaseClient = createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookies) => {
+          for (const cookie of cookies) {
+            request.cookies.set(cookie.name, cookie.value);
+            refreshedCookies.push(cookie);
+          }
+        },
+      },
+    },
+  );
+  const respond = (response: NextResponse) => {
+    for (const { name, value, options } of refreshedCookies)
+      response.cookies.set(name, value, options);
+    return response;
+  };
   const pathname = request.nextUrl.pathname;
 
   let user: User | null = null;
@@ -21,7 +42,7 @@ export async function middleware(request: NextRequest) {
     user = supabaseUser;
   } catch (e) {
     await logMiddlewareError(supabaseClient, e, pathname, "middleware-fetch-user");
-    return NextResponse.json({ error: "Failed to fetch user" }, { status: 500 });
+    return respond(NextResponse.json({ error: "Failed to fetch user" }, { status: 500 }));
   }
 
   try {
@@ -29,22 +50,22 @@ export async function middleware(request: NextRequest) {
     if (user) {
       const { data, error } = await supabaseClient
         .from("user_table")
-        .select("user_role")
+        .select("user_role,user_is_disabled")
         .eq("user_id", user.id)
         .maybeSingle();
       if (error) throw error;
-      userData = data as { user_role: UserRoleEnum };
+      if (data?.user_is_disabled) {
+        return respond(NextResponse.json({ error: "This account is disabled." }, { status: 403 }));
+      }
+      userData = data;
     }
 
-    if (pathname.startsWith("/user")) return handleUserRoute(request, user, userData);
-    else if (pathname.startsWith("/admin")) return handleAdminRoute(request, user, userData);
-    else return handleNoUserRoute(request, user, userData);
+    if (pathname.startsWith("/user")) return respond(handleUserRoute(request, user, userData));
+    if (pathname.startsWith("/admin")) return respond(handleAdminRoute(request, user, userData));
+    return respond(handleNoUserRoute(request, user, userData));
   } catch (e) {
     await logMiddlewareError(supabaseClient, e, pathname, "middleware-main", user);
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Unknown error" },
-      { status: 500 },
-    );
+    return respond(NextResponse.json({ error: "Unable to load your account." }, { status: 500 }));
   }
 }
 
@@ -54,35 +75,47 @@ const handleUserRoute = (
   userData: { user_role: UserRoleEnum } | null,
 ) => {
   const pathname = request.nextUrl.pathname;
-  const isFromBooking = pathname === "/user/booking-info";
+  const isFromBooking = pathname === "/user/booking-info" || pathname === "/user/booking";
+  const service =
+    isFromBooking || pathname === "/user/onboarding"
+      ? request.nextUrl.searchParams.get("service")
+      : null;
   const isOnboarding = pathname === "/user/onboarding";
   const fromOnboarding = request.nextUrl.searchParams.get("from") === "onboarding";
 
   if (!user) {
     return NextResponse.redirect(
-      new URL(`/log-in${isFromBooking ? "?booking=true" : ""}`, request.url),
+      new URL(
+        bookingServiceHref(isFromBooking ? "/log-in?booking=true" : "/log-in", service),
+        request.url,
+      ),
     );
   }
 
   if (fromOnboarding && pathname === "/user/booking-info" && user) {
-    return NextResponse.next();
+    return NextResponse.next({ request });
   }
 
   // New user or not in DB → onboarding
   if (!userData)
     return isOnboarding
-      ? NextResponse.next()
-      : NextResponse.redirect(new URL("/user/onboarding", request.url));
+      ? NextResponse.next({ request })
+      : NextResponse.redirect(
+          new URL(bookingServiceHref("/user/onboarding", service), request.url),
+        );
   else {
     // Admin user
     if (userData.user_role === "ADMIN") {
       return NextResponse.redirect(new URL("/admin/dashboard", request.url));
     }
     // Prevent access to onboarding if user already exists
-    if (isOnboarding) return NextResponse.redirect(new URL("/user/booking-info", request.url));
+    if (isOnboarding)
+      return NextResponse.redirect(
+        new URL(bookingServiceHref("/user/booking-info", service), request.url),
+      );
   }
 
-  return NextResponse.next();
+  return NextResponse.next({ request });
 };
 
 const handleNoUserRoute = (
@@ -90,18 +123,23 @@ const handleNoUserRoute = (
   user: User | null,
   userData: { user_role: UserRoleEnum } | null,
 ) => {
+  const service = request.nextUrl.searchParams.get("service");
   if (user) {
     if (userData) {
       if (userData.user_role === "ADMIN") {
         return NextResponse.redirect(new URL("/admin/dashboard", request.url));
       } else {
-        return NextResponse.redirect(new URL("/user/booking-info", request.url));
+        return NextResponse.redirect(
+          new URL(bookingServiceHref("/user/booking-info", service), request.url),
+        );
       }
     } else {
-      return NextResponse.redirect(new URL("/user/onboarding", request.url));
+      return NextResponse.redirect(
+        new URL(bookingServiceHref("/user/onboarding", service), request.url),
+      );
     }
   }
-  return NextResponse.next();
+  return NextResponse.next({ request });
 };
 
 const handleAdminRoute = (
@@ -116,7 +154,7 @@ const handleAdminRoute = (
   if (userData.user_role !== "ADMIN")
     return NextResponse.redirect(new URL("/user/booking-info", request.url));
 
-  return NextResponse.next();
+  return NextResponse.next({ request });
 };
 
 const logMiddlewareError = async (

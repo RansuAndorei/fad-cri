@@ -1,5 +1,8 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+import SettingsSaveBar from "@/app/admin/settings/SettingsSaveBar";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
@@ -20,10 +23,9 @@ import {
   Text,
   Textarea,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconDeviceFloppy, IconGripVertical, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconGripVertical, IconPlus, IconTrash } from "@tabler/icons-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -135,7 +137,7 @@ const CreateServiceTypePage = ({ serviceTypeData }: Props) => {
     control,
     handleSubmit,
     getValues,
-    formState: { errors },
+    formState: { errors, isDirty, isSubmitting },
     reset,
   } = useForm<ServiceTypeTableInsert>({
     defaultValues: serviceTypeData || {
@@ -268,7 +270,7 @@ const CreateServiceTypePage = ({ serviceTypeData }: Props) => {
     <Box maw={900} mx="auto">
       <form onSubmit={handleSubmit(serviceTypeData ? handleUpdate : handleCreate)}>
         <Stack>
-          <Title order={2}>{serviceTypeData ? "Edit" : "Create"} Service Type</Title>
+          <SettingsHeader title={serviceTypeData ? "Edit service type" : "Create service type"} />
 
           {/* Basic Info */}
           <Card withBorder>
@@ -478,14 +480,20 @@ const CreateServiceTypePage = ({ serviceTypeData }: Props) => {
             </Stack>
           </Card>
 
-          <Group justify="flex-end">
-            <Button variant="default" onClick={() => reset()} disabled={isLoading}>
-              Reset
-            </Button>
-            <Button type="submit" leftSection={<IconDeviceFloppy size={14} />} loading={isLoading}>
-              Save
-            </Button>
-          </Group>
+          <SettingsSaveBar
+            dirty={isDirty}
+            loading={isLoading || isSubmitting}
+            actions={
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => reset()}
+                disabled={!isDirty || isLoading || isSubmitting}
+              >
+                Reset
+              </Button>
+            }
+          />
         </Stack>
       </form>
     </Box>

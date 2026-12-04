@@ -15,7 +15,7 @@ const Completion = ({ completionData }: Props) => {
         </Title>
 
         {/* Nail Inspiration Card */}
-        {completionData?.appointment_completion_image.attachment_path ? (
+        {completionData?.appointment_completion_image?.attachment_path ? (
           <Card shadow="sm" radius="md" p={{ base: "md", xs: "xl" }} withBorder>
             <Title order={5} mb={8} c="gray">
               Nail Design

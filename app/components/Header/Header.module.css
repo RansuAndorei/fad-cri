@@ -2,7 +2,14 @@
   height: 60px;
   padding-left: var(--mantine-spacing-md);
   padding-right: var(--mantine-spacing-md);
-  border-bottom: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.header[data-with-divider] {
+  border-bottom: 1px solid var(--mantine-color-gray-6);
+}
+
+:global([data-mantine-color-scheme="dark"]) .header[data-with-divider] {
+  border-bottom-color: var(--mantine-color-dark-2);
 }
 
 .link {
@@ -16,13 +23,19 @@
   font-weight: 500;
   font-size: var(--mantine-font-size-sm);
 
-  @media (max-width: $mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     height: 42px;
     width: 100%;
   }
 
-  @mixin hover {
+  &:focus-visible {
     background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+    }
   }
 }
 

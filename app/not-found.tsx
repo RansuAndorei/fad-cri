@@ -1,7 +1,5 @@
 import Error404Page from "./components/Error404Page";
 
-const Page = () => {
+export default function NotFound() {
   return <Error404Page />;
-};
-
-export default Page;
+}

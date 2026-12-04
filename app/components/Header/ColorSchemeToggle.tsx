@@ -8,6 +8,7 @@ const ColorSchemeToggle = () => {
 
   return (
     <ActionIcon
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setColorScheme(isDark ? "light" : "dark")}
       variant="light"
       color={isDark ? "gray" : "dark"}

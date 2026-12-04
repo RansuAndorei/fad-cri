@@ -1,70 +1,41 @@
 import { TIME_ZONE } from "@/utils/constants";
-import { formatWordDate, statusToColorHex } from "@/utils/functions";
+import { statusToColorHex } from "@/utils/functions";
 import { MonthlySalesDataTypeWithTotal } from "@/utils/types";
 import { Box, Center, Flex, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconChartBar, IconSquareRoundedFilled } from "@tabler/icons-react";
 import { capitalize } from "lodash";
 import moment from "moment-timezone";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import StackedBarChart from "../Chart/StackedBarChart";
 
 type Props = {
-  startDateFilter: Date | null;
-  endDateFilter: Date | null;
+  startDateFilter: string;
+  endDateFilter: string;
   monthlyChartData: MonthlySalesDataTypeWithTotal["data"];
 };
 
 const statusList = ["PENDING", "SCHEDULED", "COMPLETED", "CANCELLED"];
 
 const MonthlyStatistics = ({ startDateFilter, endDateFilter, monthlyChartData }: Props) => {
-  const [chartData, setChartData] = useState(monthlyChartData);
   const [selectedFilter, setSelectedFilter] = useState<string[]>([]);
 
-  const filterChart = (newFilter: string) => {
-    let updatedFilter = selectedFilter;
-    if (selectedFilter.includes(newFilter)) {
-      updatedFilter = selectedFilter.filter((oldFilter) => oldFilter !== newFilter);
-    } else {
-      updatedFilter.push(newFilter);
-    }
-    setSelectedFilter(updatedFilter);
-
-    const temp: MonthlySalesDataTypeWithTotal["data"] = JSON.parse(
-      JSON.stringify(monthlyChartData),
+  const filterChart = (status: string) =>
+    setSelectedFilter((previous) =>
+      previous.includes(status)
+        ? previous.filter((filter) => filter !== status)
+        : [...previous, status],
     );
-    const newChartData = temp.map((d) => {
-      updatedFilter.forEach((filter) => {
-        switch (filter) {
-          case "PENDING":
-            d.pending = 0;
-            break;
-          case "SCHEDULED":
-            d.scheduled = 0;
-            break;
-          case "COMPLETED":
-            d.completed = 0;
-            break;
-          case "CANCELLED":
-            d.cancelled = 0;
-            break;
+  const chartData = monthlyChartData.map((month) => ({
+    ...month,
+    pending: selectedFilter.includes("PENDING") ? 0 : month.pending,
+    scheduled: selectedFilter.includes("SCHEDULED") ? 0 : month.scheduled,
+    completed: selectedFilter.includes("COMPLETED") ? 0 : month.completed,
+    cancelled: selectedFilter.includes("CANCELLED") ? 0 : month.cancelled,
+  }));
 
-          default:
-            break;
-        }
-      });
-
-      return d;
-    });
-    setChartData(newChartData);
-  };
-
-  const startDate = formatWordDate(startDateFilter ?? moment.tz(TIME_ZONE).toDate());
-  const endDate = formatWordDate(endDateFilter ?? moment.tz(TIME_ZONE).toDate());
+  const startDate = moment.tz(startDateFilter, TIME_ZONE).format("MMM D, YYYY");
+  const endDate = moment.tz(endDateFilter, TIME_ZONE).format("MMM D, YYYY");
   const xAxisChartLabel = startDate === endDate ? startDate : `${startDate} to ${endDate}`;
-
-  useEffect(() => {
-    setChartData(monthlyChartData);
-  }, [monthlyChartData]);
 
   return (
     <Paper w="100%" h="100%" p="lg" withBorder style={{ flex: 1 }}>

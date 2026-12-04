@@ -5,7 +5,9 @@ import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import BookingInfoPage from "./components/BookingInfoPage";
 
-const Page = async () => {
+const Page = async ({ searchParams }: PageProps<"/user/booking-info">) => {
+  const { service } = await searchParams;
+  const serviceId = typeof service === "string" ? service : undefined;
   const supabaseClient = await createSupabaseServerClient();
   const {
     data: { user },
@@ -43,7 +45,7 @@ const Page = async () => {
     redirect("/error/500");
   }
 
-  return <BookingInfoPage bookingFee={bookingFee} lateFee={lateFee} />;
+  return <BookingInfoPage bookingFee={bookingFee} lateFee={lateFee} serviceId={serviceId} />;
 };
 
 export default Page;

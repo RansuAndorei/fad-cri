@@ -75,8 +75,10 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
               })}
             </Stack>
           </Stack>
-          <Hours scheduleList={scheduleList} />
-          <Location specificAddress={specificAddress} pinLocation={pinLocation} />
+          {scheduleList.length > 0 && <Hours scheduleList={scheduleList} />}
+          {specificAddress && (
+            <Location specificAddress={specificAddress} pinLocation={pinLocation} />
+          )}
         </Flex>
       </Box>
 
@@ -93,6 +95,7 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
         </UnstyledButton>
         <Group gap={0} className={classes.links} justify="flex-end" wrap="nowrap">
           <ActionIcon
+            aria-label="Fad Cri on Facebook"
             size="lg"
             color="gray"
             variant="subtle"
@@ -103,6 +106,7 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
             <IconBrandFacebook size={18} stroke={1.5} />
           </ActionIcon>
           <ActionIcon
+            aria-label="Fad Cri on Instagram"
             size="lg"
             color="gray"
             variant="subtle"
@@ -112,16 +116,19 @@ const Footer = ({ scheduleList, specificAddress, pinLocation, email }: Props) =>
           >
             <IconBrandInstagram size={18} stroke={1.5} />
           </ActionIcon>
-          <ActionIcon
-            size="lg"
-            color="gray"
-            variant="subtle"
-            onClick={() => {
-              window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${email}`, "_blank");
-            }}
-          >
-            <IconBrandGmail size={18} stroke={1.5} />
-          </ActionIcon>
+          {email && (
+            <ActionIcon
+              aria-label="Email Fad Cri"
+              size="lg"
+              color="gray"
+              variant="subtle"
+              onClick={() => {
+                window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${email}`, "_blank");
+              }}
+            >
+              <IconBrandGmail size={18} stroke={1.5} />
+            </ActionIcon>
+          )}
         </Group>
       </Container>
     </Box>

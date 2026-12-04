@@ -1,5 +1,7 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { formatPeso, isAppError } from "@/utils/functions";
@@ -11,7 +13,6 @@ import {
   Button,
   Card,
   Divider,
-  Flex,
   Group,
   List,
   Stack,
@@ -93,38 +94,37 @@ const ServiceTypePage = ({ serviceTypeData }: Props) => {
     <Box maw={900} mx="auto" py="xl">
       {/* Header */}
       <Stack gap="md">
-        <Flex align="center" justify="space-between">
-          <Group>
-            <Title order={2}>{serviceTypeData.service_type_label}</Title>
-            <Badge color={serviceTypeData.service_type_is_active ? "green" : "red"}>
-              {serviceTypeData.service_type_is_active ? "Active" : "Inactive"}
-            </Badge>
-          </Group>
-
-          <Group gap="xs">
-            <Button
-              color="yellow"
-              variant="light"
-              leftSection={<IconEdit size={14} />}
-              disabled={isLoading}
-              component={Link}
-              href={`/admin/settings/service-type/${serviceTypeData.service_type_id}/edit`}
-              w={100}
-            >
-              Edit
-            </Button>
-            <Button
-              color="red"
-              variant="light"
-              leftSection={<IconTrash size={14} />}
-              loading={isLoading}
-              onClick={() => deleteModal()}
-              w={100}
-            >
-              Delete
-            </Button>
-          </Group>
-        </Flex>
+        <SettingsHeader
+          title={serviceTypeData.service_type_label}
+          actions={
+            <Group gap="xs">
+              <Badge color={serviceTypeData.service_type_is_active ? "green" : "red"}>
+                {serviceTypeData.service_type_is_active ? "Active" : "Inactive"}
+              </Badge>
+              <Button
+                color="yellow"
+                variant="light"
+                leftSection={<IconEdit size={14} />}
+                disabled={isLoading}
+                component={Link}
+                href={`/admin/settings/service-type/${serviceTypeData.service_type_id}/edit`}
+                w={100}
+              >
+                Edit
+              </Button>
+              <Button
+                color="red"
+                variant="light"
+                leftSection={<IconTrash size={14} />}
+                loading={isLoading}
+                onClick={() => deleteModal()}
+                w={100}
+              >
+                Delete
+              </Button>
+            </Group>
+          }
+        />
         <Text c="dimmed">{serviceTypeData.service_type_subtext}</Text>
         <Text>{serviceTypeData.service_type_description}</Text>
       </Stack>

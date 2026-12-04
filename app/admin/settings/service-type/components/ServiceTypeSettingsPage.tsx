@@ -1,7 +1,10 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+
 import { insertError } from "@/app/actions";
-import { useUserData } from "@/stores/useUserStore";
+import { TableSkeleton } from "@/app/components/Skeletons/Skeletons";
+import { useUserData, useUserIsLoading } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { ServiceTypeTableRow } from "@/utils/types";
@@ -17,7 +20,6 @@ import {
   Paper,
   Stack,
   Text,
-  Title,
   Tooltip,
   useComputedColorScheme,
   useMantineTheme,
@@ -47,6 +49,7 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
   const theme = useMantineTheme();
   const pathname = usePathname();
   const userData = useUserData();
+  const isAccountLoading = useUserIsLoading();
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
 
@@ -128,12 +131,19 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
     <Container p={0} maw={1024} h="100%">
       <Stack>
         {/* Header */}
-        <Group>
-          <Box>
-            <Title order={2}>Service Type</Title>
-            <Text c="dimmed">Set up service types, durations, and related settings.</Text>
-          </Box>
-        </Group>
+        <SettingsHeader
+          title="Service types"
+          description="Set up service types, durations, and related settings."
+          actions={
+            <Button
+              leftSection={<IconPlus size={18} />}
+              component={Link}
+              href="/admin/settings/service-type/create"
+            >
+              Add service type
+            </Button>
+          }
+        />
 
         <Paper p={{ base: "xs", xs: "xl" }} shadow="xl" radius="sm">
           {/* Stats */}
@@ -217,109 +227,105 @@ const ServiceTypeSettingsPage = ({ serviceTypeData }: Props) => {
                   leftSection={<IconRefresh size={14} />}
                   variant={isDark ? "filled" : "light"}
                   onClick={handleRefresh}
-                  disabled={isFetching}
+                  disabled={isFetching || isAccountLoading}
                 >
                   Refresh
                 </Button>
               </Flex>
-              <Button
-                leftSection={<IconPlus size={18} />}
-                component={Link}
-                href="/admin/settings/service-type/create"
-              >
-                Add Type
-              </Button>
             </Flex>
 
             <Divider my="md" />
 
-            <DataTable
-              columns={[
-                {
-                  accessor: "service_type_label",
-                  title: "Service Type",
-                  render: (record) => <Text fw={600}>{record.service_type_label}</Text>,
-                },
-                {
-                  accessor: "service_type_is_active",
-                  title: "Status",
-                  textAlign: "center",
-                  render: (record) => (
-                    <Group gap="xs" justify="center">
-                      <Badge
-                        color={record.service_type_is_active ? "green" : "red"}
-                        variant="light"
-                      >
-                        {record.service_type_is_active ? "Active" : "Inactive"}
-                      </Badge>
-                    </Group>
-                  ),
-                },
-                {
-                  accessor: "service_type_date_created",
-                  title: "Created",
-                  render: (record) => (
-                    <Text size="sm" c="dimmed">
-                      {new Date(record.service_type_date_created).toLocaleDateString()}
-                    </Text>
-                  ),
-                },
-                {
-                  accessor: "service_type_date_updated",
-                  title: "Last Updated",
-                  render: (record) => (
-                    <Text size="sm" c="dimmed">
-                      {record.service_type_date_updated
-                        ? new Date(record.service_type_date_updated).toLocaleDateString()
-                        : "Never"}
-                    </Text>
-                  ),
-                },
-                {
-                  accessor: "actions",
-                  title: "Actions",
-                  textAlign: "center",
-                  render: (record) => (
-                    <Group gap="xs" justify="center">
-                      <Tooltip label="View">
-                        <ActionIcon
-                          color="blue"
+            {isFetching ? (
+              <TableSkeleton label="Loading service types" columns={5} rows={3} minHeight={200} />
+            ) : (
+              <DataTable
+                columns={[
+                  {
+                    accessor: "service_type_label",
+                    title: "Service Type",
+                    render: (record) => <Text fw={600}>{record.service_type_label}</Text>,
+                  },
+                  {
+                    accessor: "service_type_is_active",
+                    title: "Status",
+                    textAlign: "center",
+                    render: (record) => (
+                      <Group gap="xs" justify="center">
+                        <Badge
+                          color={record.service_type_is_active ? "green" : "red"}
                           variant="light"
-                          component={Link}
-                          href={`/admin/settings/service-type/${record.service_type_id}`}
                         >
-                          <IconMaximize size={14} />
-                        </ActionIcon>
-                      </Tooltip>
-                      <Tooltip label="Delete">
-                        <ActionIcon
-                          color="red"
-                          variant="light"
-                          onClick={() =>
-                            deleteModal(record.service_type_label, record.service_type_id)
-                          }
-                          disabled={isLoading}
-                        >
-                          <IconTrash size={14} />
-                        </ActionIcon>
-                      </Tooltip>
-                    </Group>
-                  ),
-                },
-              ]}
-              records={serviceTypes}
-              idAccessor="service_type_id"
-              minHeight={200}
-              highlightOnHover
-              styles={{
-                header: {
-                  background: theme.colors.dark[isDark ? 9 : 0],
-                  fontWeight: 600,
-                  color: theme.colors.dark[isDark ? 0 : 7],
-                },
-              }}
-              fetching={isFetching}
-            />
+                          {record.service_type_is_active ? "Active" : "Inactive"}
+                        </Badge>
+                      </Group>
+                    ),
+                  },
+                  {
+                    accessor: "service_type_date_created",
+                    title: "Created",
+                    render: (record) => (
+                      <Text size="sm" c="dimmed">
+                        {new Date(record.service_type_date_created).toLocaleDateString()}
+                      </Text>
+                    ),
+                  },
+                  {
+                    accessor: "service_type_date_updated",
+                    title: "Last Updated",
+                    render: (record) => (
+                      <Text size="sm" c="dimmed">
+                        {record.service_type_date_updated
+                          ? new Date(record.service_type_date_updated).toLocaleDateString()
+                          : "Never"}
+                      </Text>
+                    ),
+                  },
+                  {
+                    accessor: "actions",
+                    title: "Actions",
+                    textAlign: "center",
+                    render: (record) => (
+                      <Group gap="xs" justify="center">
+                        <Tooltip label="View">
+                          <ActionIcon
+                            color="blue"
+                            variant="light"
+                            component={Link}
+                            href={`/admin/settings/service-type/${record.service_type_id}`}
+                          >
+                            <IconMaximize size={14} />
+                          </ActionIcon>
+                        </Tooltip>
+                        <Tooltip label="Delete">
+                          <ActionIcon
+                            color="red"
+                            variant="light"
+                            onClick={() =>
+                              deleteModal(record.service_type_label, record.service_type_id)
+                            }
+                            disabled={isLoading}
+                          >
+                            <IconTrash size={14} />
+                          </ActionIcon>
+                        </Tooltip>
+                      </Group>
+                    ),
+                  },
+                ]}
+                records={serviceTypes}
+                idAccessor="service_type_id"
+                minHeight={200}
+                highlightOnHover
+                styles={{
+                  header: {
+                    background: theme.colors.dark[isDark ? 9 : 0],
+                    fontWeight: 600,
+                    color: theme.colors.dark[isDark ? 0 : 7],
+                  },
+                }}
+              />
+            )}
           </Paper>
         </Paper>
       </Stack>

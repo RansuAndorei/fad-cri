@@ -1,0 +1,57 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(26rem, 62svh, 42rem);
+  background: #241c1b;
+  color: #fff;
+}
+
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: linear-gradient(
+    90deg,
+    rgb(22 15 16 / 88%),
+    rgb(22 15 16 / 68%) 57%,
+    rgb(22 15 16 / 33%)
+  );
+}
+
+.image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+}
+
+.content {
+  width: 100%;
+  padding-block: clamp(3rem, 9vw, 7rem);
+}
+
+.title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.02;
+  color: inherit;
+}
+
+.book {
+  color: #241c1b;
+  background: #fff;
+  border-color: #fff;
+}
+
+.book:hover {
+  color: #241c1b;
+  background: #eee7e5;
+  border-color: #eee7e5;
+}
+
+@media (max-width: 47.99em) {
+  .hero::before {
+    background: rgb(22 15 16 / 72%);
+  }
+}

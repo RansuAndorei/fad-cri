@@ -44,7 +44,7 @@ import {
 } from "@tabler/icons-react";
 import moment, { Moment } from "moment";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchAppointmentPerMonth, fetchScheduleSlot } from "../actions";
 
 type TimeSlot = {
@@ -78,54 +78,52 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
   const [selectedTime, setSelectedTime] = useState<{ time: string; note?: string } | null>(null);
   const [currentMonth, setCurrentMonth] = useState(moment(serverTime));
   const [days, setDays] = useState<DaySchedule[]>([]);
-  const [isFetching, setIsFetching] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
+  const firstWeekday = currentMonth.clone().startOf("month").day();
 
-  const fetchSchedule = async () => {
-    try {
-      setIsFetching(true);
+  const fetchSchedule = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        const schedules: DaySchedule[] = [];
+        const startOfMonth = currentMonth.clone().startOf("month");
+        const endOfMonth = currentMonth.clone().endOf("month");
+        const day = startOfMonth.clone();
 
-      const schedules: DaySchedule[] = [];
-      const startOfMonth = currentMonth.clone().startOf("month");
-      const endOfMonth = currentMonth.clone().endOf("month");
-      const day = startOfMonth.clone();
+        const formattedStartOfMonth = startOfMonth.format(DATE_AND_TIME_FORMAT);
+        const formattedEndOfMonth = endOfMonth.format(DATE_AND_TIME_FORMAT);
 
-      const formattedStartOfMonth = startOfMonth.format(DATE_AND_TIME_FORMAT);
-      const formattedEndOfMonth = endOfMonth.format(DATE_AND_TIME_FORMAT);
+        const [slotsData, appointmentsData, blockedSchedule] = await Promise.all([
+          fetchScheduleSlot(supabaseClient),
+          fetchAppointmentPerMonth(supabaseClient, {
+            startOfMonth: formattedStartOfMonth,
+            endOfMonth: formattedEndOfMonth,
+          }),
+          fetchBlockedSchedules(supabaseClient, {
+            startDate: formattedStartOfMonth,
+            endDate: formattedEndOfMonth,
+          }),
+        ]);
 
-      const [slotsData, appointmentsData, blockedSchedule] = await Promise.all([
-        fetchScheduleSlot(supabaseClient),
-        fetchAppointmentPerMonth(supabaseClient, {
-          startOfMonth: formattedStartOfMonth,
-          endOfMonth: formattedEndOfMonth,
-        }),
-        fetchBlockedSchedules(supabaseClient, {
-          startDate: formattedStartOfMonth,
-          endDate: formattedEndOfMonth,
-        }),
-      ]);
+        const isBlocked = (date: string, slotTime: string) => {
+          return blockedSchedule.some((blocked) => {
+            if (blocked.blocked_schedule_date !== date) return false;
+            if (!blocked.blocked_schedule_time) return true;
+            return blocked.blocked_schedule_time === slotTime;
+          });
+        };
 
-      const isBlocked = (date: string, slotTime: string) => {
-        return blockedSchedule.some((blocked) => {
-          if (blocked.blocked_schedule_date !== date) return false;
-          if (!blocked.blocked_schedule_time) return true;
-          return blocked.blocked_schedule_time === slotTime;
-        });
-      };
+        while (day.isSameOrBefore(endOfMonth, "day")) {
+          const isPast = day.isSameOrBefore(moment(serverTime), "day");
 
-      while (day.isSameOrBefore(endOfMonth, "day")) {
-        const isCurrentMonth = day.isSame(currentMonth, "month");
-        const isPast = day.isSameOrBefore(moment(serverTime), "day");
+          const dayName = day.format("dddd").toUpperCase();
+          const daySlots = slotsData?.filter((s) => s.schedule_slot_day === dayName) || [];
 
-        const dayName = day.format("dddd").toUpperCase();
-        const daySlots = slotsData?.filter((s) => s.schedule_slot_day === dayName) || [];
+          const bookedTimes =
+            appointmentsData
+              ?.filter((a) => moment(a.appointment_schedule).isSame(day, "day"))
+              .map((a) => moment(a.appointment_schedule).format(TIME_FORMAT)) || [];
 
-        const bookedTimes =
-          appointmentsData
-            ?.filter((a) => moment(a.appointment_schedule).isSame(day, "day"))
-            .map((a) => moment(a.appointment_schedule).format(TIME_FORMAT)) || [];
-
-        const slots: TimeSlot[] =
-          isCurrentMonth && !isPast
+          const slots: TimeSlot[] = !isPast
             ? daySlots.map((s) => ({
                 time: s.schedule_slot_time,
                 available:
@@ -136,40 +134,43 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
               }))
             : [];
 
-        schedules.push({ day: day.clone(), slots });
-        day.add(1, "day");
-      }
-      let removeCount = 0;
-      if (schedules.slice(-7).every(({ day }) => !day.isSame(currentMonth, "month")))
-        removeCount = 7;
-      if (schedules.slice(-14, -7).every(({ day }) => !day.isSame(currentMonth, "month")))
-        removeCount = 14;
-
-      setDays(removeCount ? schedules.slice(0, -removeCount) : schedules);
-    } catch (e) {
-      notifications.show({
-        message: "Something went wrong. Please try again later.",
-        color: "red",
-      });
-      if (isAppError(e)) {
-        await insertError(supabaseClient, {
-          errorTableInsert: {
-            error_message: e.message,
-            error_url: pathname,
-            error_function: "fetchSchedule",
-          },
+          schedules.push({ day: day.clone(), slots });
+          day.add(1, "day");
+        }
+        if (!signal.aborted) setDays(schedules);
+      } catch (e) {
+        if (signal.aborted) return;
+        notifications.show({
+          message: "Something went wrong. Please try again later.",
+          color: "red",
         });
+        if (isAppError(e)) {
+          await insertError(supabaseClient, {
+            errorTableInsert: {
+              error_message: e.message,
+              error_url: pathname,
+              error_function: "fetchSchedule",
+            },
+          });
+        }
+      } finally {
+        if (!signal.aborted) setIsFetching(false);
       }
-    } finally {
-      setIsFetching(false);
-    }
-  };
+    },
+    [currentMonth, pathname, serverTime],
+  );
 
   useEffect(() => {
-    fetchSchedule();
-  }, [currentMonth]);
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void fetchSchedule(controller.signal);
+    });
+    return () => controller.abort();
+  }, [fetchSchedule]);
 
   const handleMonthChange = (direction: "prev" | "next") => {
+    setIsFetching(true);
+    setDays([]);
     setSelectedDate(null);
     setCurrentMonth((prev) =>
       direction === "prev" ? prev.clone().subtract(1, "month") : prev.clone().add(1, "month"),
@@ -283,80 +284,84 @@ const ReservationPage = ({ maxScheduleDateMonth, serverTime }: Props) => {
                 </Grid>
               </Card>
 
-              {/* Day Headers */}
-              <Grid columns={7} gutter={isMobile ? 0 : "xs"} mb="xs">
+              <SimpleGrid cols={7} spacing={{ base: 4, sm: "xs" }} mb="xl" aria-busy={isFetching}>
                 {DAYS_OF_THE_WEEK.map((day) => (
-                  <Grid.Col key={day} span={1}>
-                    <Text ta="center" fw={600} c="dimmed" size={isMobile ? "sm" : "md"}>
-                      {isMobile ? day.slice(0, 3) : day}
-                    </Text>
-                  </Grid.Col>
+                  <Text key={day} ta="center" fw={600} c="dimmed" size={isMobile ? "xs" : "sm"}>
+                    {isMobile ? day.slice(0, 3) : day}
+                  </Text>
                 ))}
-              </Grid>
 
-              {/* Calendar Grid */}
-              <Grid columns={7} gutter={isMobile ? 0 : "xs"} mb="xl">
+                {Array.from({ length: firstWeekday }, (_, index) => (
+                  <Box key={`offset-${index}`} aria-hidden />
+                ))}
+
                 {isFetching &&
-                  Array.from({ length: 35 }).map((_, i) => (
-                    <Grid.Col key={i} span={{ base: 7, sm: 1 }}>
-                      <Skeleton height={80} />
-                    </Grid.Col>
+                  Array.from({ length: currentMonth.daysInMonth() }, (_, index) => (
+                    <Skeleton key={`loading-${index}`} h={{ base: 58, md: 80 }} aria-hidden />
                   ))}
 
                 {!isFetching &&
-                  days.map(({ day, slots }, index) => {
-                    const isCurrentMonth = day.isSame(currentMonth, "month");
+                  days.map(({ day, slots }) => {
                     const isPast = day.isSameOrBefore(moment(serverTime), "day");
                     const isSelected = selectedDate?.isSame(day, "day");
                     const hasSlots = slots.length > 0;
                     const availableSlots = slots.filter((s) => s.available).length;
+                    const slotLabel = `${availableSlots} ${availableSlots === 1 ? "slot" : "slots"}`;
 
                     return (
-                      <Grid.Col key={index} span={1}>
-                        <Card
-                          withBorder
-                          radius="md"
-                          p={{ base: "xs", md: "sm" }}
-                          style={{
-                            opacity: isCurrentMonth && !isPast ? 1 : 0.3,
-                            display: !isCurrentMonth && window.innerWidth < 768 ? "none" : "block",
-                            cursor: hasSlots && !isPast ? "pointer" : "not-allowed",
-                            border: isSelected
-                              ? `3px solid ${colors.dark[5]}`
-                              : `1px solid ${colors.gray[3]}`,
-                            background: isSelected
-                              ? "rgba(180, 180, 180, 0.1)"
-                              : isDark
-                                ? colors["dark"][7]
-                                : "white",
-                          }}
-                          onClick={() => hasSlots && !isPast && handleDateSelect(day)}
-                        >
-                          <Stack gap={4}>
-                            <Text fw={600} ta="center" size={isMobile ? "xs" : "md"}>
-                              {day.format("D")}
-                            </Text>
-                            {!isPast && (
-                              <Badge
-                                size="xs"
-                                color={getSlotColor(availableSlots, slots.length)}
-                                variant="light"
-                                fullWidth
-                                style={{ cursor: hasSlots && !isPast ? "pointer" : "not-allowed" }}
-                              >
-                                {isMobile ? availableSlots : `${availableSlots} slots`}
-                              </Badge>
-                            )}
-                          </Stack>
-                        </Card>
-                      </Grid.Col>
+                      <Card
+                        key={day.format(DATE_FORMAT)}
+                        component="button"
+                        type="button"
+                        disabled={!hasSlots || isPast}
+                        aria-pressed={isSelected}
+                        aria-label={day.format("dddd, MMMM D, YYYY")}
+                        withBorder
+                        radius="md"
+                        p={{ base: 2, sm: "xs" }}
+                        mih={{ base: 58, md: 80 }}
+                        w="100%"
+                        style={{
+                          opacity: isPast ? 0.45 : 1,
+                          cursor: hasSlots && !isPast ? "pointer" : "not-allowed",
+                          borderColor: isSelected
+                            ? isDark
+                              ? colors.gray[4]
+                              : colors.dark[5]
+                            : undefined,
+                          boxShadow: isSelected ? "inset 0 0 0 1px currentColor" : undefined,
+                          background: isSelected
+                            ? "rgba(180, 180, 180, 0.1)"
+                            : isDark
+                              ? colors["dark"][7]
+                              : "white",
+                        }}
+                        onClick={() => handleDateSelect(day)}
+                      >
+                        <Stack gap={4} align="center" justify="center" h="100%">
+                          <Text fw={600} ta="center" size={isMobile ? "xs" : "md"}>
+                            {day.format("D")}
+                          </Text>
+                          {!isPast && (
+                            <Badge
+                              size="xs"
+                              color={getSlotColor(availableSlots, slots.length)}
+                              variant="light"
+                              maw="100%"
+                              title={slotLabel}
+                            >
+                              {isMobile ? availableSlots : slotLabel}
+                            </Badge>
+                          )}
+                        </Stack>
+                      </Card>
                     );
                   })}
-              </Grid>
+              </SimpleGrid>
 
               {/* Time Slots */}
               {selectedDate && (
-                <Box ref={slotsRef}>
+                <Box ref={slotsRef} tabIndex={-1}>
                   <Divider mb="lg" />
                   <Group align="center" mb="md" gap="xs">
                     <Text>Available slots for </Text>

@@ -5,10 +5,11 @@ import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { AppointmentTableType } from "@/utils/types";
 import { redirect } from "next/navigation";
 import { fetchServiceTypeList } from "../booking/actions";
-import { fetchAppointmentList } from "./actions";
+import { fetchAppointmentList, fetchNextAppointment } from "./actions";
 import AppointmentListPage from "./components/AppointmentListPage";
 
-const Page = async () => {
+const Page = async ({ searchParams }: PageProps<"/user/appointment">) => {
+  const pastOnly = (await searchParams).view === "past";
   const supabaseClient = await createSupabaseServerClient();
 
   const {
@@ -21,10 +22,11 @@ const Page = async () => {
 
   let initialAppointmentList: AppointmentTableType[] = [];
   let initialAppointmentListCount = 0;
+  let nextAppointment: AppointmentTableType | null = null;
   let serviceTypeOptions: string[] = [];
 
   try {
-    const [{ data: appointmentListData, count: appointmentListCount }, serviceTypeData] =
+    const [{ data: appointmentListData, count: appointmentListCount }, serviceTypeData, upcoming] =
       await Promise.all([
         fetchAppointmentList(supabaseClient, {
           page: 1,
@@ -37,10 +39,18 @@ const Page = async () => {
           type: null,
           status: null,
           user: null,
+          pastOnly,
         }),
         fetchServiceTypeList(supabaseClient),
+        pastOnly
+          ? null
+          : fetchNextAppointment(supabaseClient, user.id).catch((error) => {
+              console.error("Could not load next appointment", error);
+              return null;
+            }),
       ]);
 
+    nextAppointment = upcoming;
     initialAppointmentList = appointmentListData ?? [];
     initialAppointmentListCount = appointmentListCount ?? 0;
     serviceTypeOptions = serviceTypeData.map((value) => value.service_type_label);
@@ -62,6 +72,9 @@ const Page = async () => {
 
   return (
     <AppointmentListPage
+      key={pastOnly ? "past" : "all"}
+      pastOnly={pastOnly}
+      nextAppointment={nextAppointment}
       initialAppointmentList={initialAppointmentList}
       initialAppointmentListCount={initialAppointmentListCount}
       serviceTypeOptions={serviceTypeOptions}

@@ -1,23 +1,15 @@
 "use client";
 
-import { insertError } from "@/app/actions";
-import { getBookingFee } from "@/app/user/booking/actions";
-import { useUserData } from "@/stores/useUserStore";
-import {
-  PAYMONGO_PAYMENT_FEE,
-  PAYMONGO_PAYMENT_METHOD,
-  PAYMONGO_PAYMENT_METHOD_LABEL,
-} from "@/utils/constants";
-import { formatDecimal, isAppError, statusToColor } from "@/utils/functions";
-import { supabaseClient } from "@/utils/supabase/client";
-import { PaymentMethodType, PaymentTableRow } from "@/utils/types";
+import PaymentBreakdown from "@/app/user/booking/components/PaymentBreakdown";
+import { getPaymentMethodLabel, PAYMONGO_PAYMENT_METHOD } from "@/utils/constants";
+import { statusToColor } from "@/utils/functions";
+import { getBookingAmount } from "@/utils/paymentQuote";
+import { AppointmentType, PaymentMethodType } from "@/utils/types";
 import {
   Alert,
   Badge,
   Button,
-  Flex,
   Group,
-  Loader,
   Modal,
   Paper,
   Radio,
@@ -27,241 +19,163 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconCheck, IconInfoCircle, IconX } from "@tabler/icons-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Ref, useEffect, useState } from "react";
+import ManualTransfer from "./ManualTransfer";
+
+export type CheckoutReturn = "success" | "cancelled";
+
+function getPaymentState(
+  appointment: AppointmentType,
+  serverTime: string,
+  checkoutReturn?: CheckoutReturn,
+) {
+  const payment = appointment.payment;
+  const isManual = payment?.payment_method === "manual_transfer";
+  const paid = payment?.payment_status === "PAID";
+  const processing =
+    !isManual &&
+    appointment.appointment_status === "PENDING" &&
+    checkoutReturn === "success" &&
+    !paid;
+  const holdIsActive =
+    !!appointment.appointment_hold_until &&
+    Date.parse(appointment.appointment_hold_until) >
+      Date.parse(`${serverTime.replace(" ", "T")}+08:00`);
+  const canManage = appointment.appointment_status === "PENDING" && !paid && !processing;
+  const pendingManual = isManual && payment?.payment_status === "PENDING" && canManage;
+  const receiptSubmitted = !!(payment?.payment_receipt_path || payment?.payment_external_id);
+  const canPay = canManage && !pendingManual;
+  const canResume = canPay && holdIsActive && !!payment?.payment_checkout_url;
+  return {
+    payment,
+    isManual,
+    paid,
+    processing,
+    holdIsActive,
+    canManage,
+    pendingManual,
+    receiptSubmitted,
+    canPay,
+    canResume,
+  };
+}
 
 type Props = {
-  appointmentId: string;
-  payment: PaymentTableRow | null;
+  appointment: AppointmentType;
+  bookingFee: number;
+  manualPaymentMode: boolean;
+  transferQr?: string;
+  checkoutReturn?: CheckoutReturn;
+  controller: ReturnType<typeof useAppointmentPayment>;
+  receiptInputRef: Ref<HTMLButtonElement>;
 };
 
-const Payment = ({ appointmentId, payment }: Props) => {
-  const userData = useUserData();
-  const pathname = usePathname();
-
+export function useAppointmentPayment(
+  appointment: AppointmentType,
+  serverTime: string,
+  checkoutReturn?: CheckoutReturn,
+) {
+  const router = useRouter();
   const [method, setMethod] = useState<PaymentMethodType>("qrph");
-  const [bookingFee, setBookingFee] = useState(0);
   const [opened, { open, close }] = useDisclosure(false);
-  const [isFetchingFee, setIsFetchingFee] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const state = getPaymentState(appointment, serverTime, checkoutReturn);
+  const { isManual, processing, canManage, canPay } = state;
 
   useEffect(() => {
-    (async () => {
-      if (!userData) return;
-      try {
-        setIsFetchingFee(true);
-        const data = await getBookingFee(supabaseClient);
-        setBookingFee(data);
-      } catch (e) {
-        notifications.show({
-          message: "Something went wrong. Please try again later.",
-          color: "red",
-        });
-        if (isAppError(e)) {
-          await insertError(supabaseClient, {
-            errorTableInsert: {
-              error_message: e.message,
-              error_url: pathname,
-              error_function: "getBookingFee",
-              error_user_email: userData.email,
-              error_user_id: userData.id,
-            },
-          });
-        }
-      } finally {
-        setIsFetchingFee(false);
-      }
-    })();
-  }, [userData]);
-
-  const paymentStatusAlert = (paymentStatus?: string) => {
-    switch (paymentStatus) {
-      case "PENDING":
-        return (
-          <Alert
-            icon={<IconInfoCircle size={16} />}
-            title="Payment Pending"
-            color="blue"
-            radius="md"
-          >
-            Your appointment is not final until payment is completed.
-          </Alert>
-        );
-      case "FAILED":
-        return (
-          <Alert icon={<IconX size={16} />} title="Payment Failed" color="red" radius="md">
-            Your payment could not be processed. Please try again.
-          </Alert>
-        );
-      case "PAID":
-        return (
-          <Alert
-            icon={<IconCheck size={16} />}
-            title="Payment Successful"
-            color="green"
-            radius="md"
-          >
-            Your appointment has been confirmed!
-          </Alert>
-        );
-      default:
-        return null;
-    }
-  };
-
-  const round2 = (x: number) => Math.round(x * 100) / 100;
-
-  const getGrossAmount = (net: number, rate: number) => {
-    const base = net / (1 - rate);
-
-    for (let i = -2; i <= 2; i++) {
-      const gross = round2(base + i * 0.01);
-      const fee = round2(gross * rate);
-      const computedNet = round2(gross - fee);
-
-      if (computedNet === net) return gross;
-    }
-
-    return round2(base);
-  };
+    if (!processing) return;
+    const interval = window.setInterval(() => router.refresh(), 4_000);
+    const timeout = window.setTimeout(() => window.clearInterval(interval), 60_000);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(timeout);
+    };
+  }, [processing, router]);
 
   const handlePay = async () => {
-    if (isLoading || isFetchingFee || !userData) return;
-
+    if (isLoading || !canPay) return;
     setIsLoading(true);
-
     try {
-      const rate = PAYMONGO_PAYMENT_FEE[method];
-
-      const gross = getGrossAmount(bookingFee, rate);
-
-      const res = await fetch("/api/payments/retry-checkout", {
+      const response = await fetch("/api/payments/retry-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: Math.round(gross * 100), // cents
-          method,
-          appointmentId,
-          userId: userData.id,
-          userEmail: userData.email,
-        }),
+        body: JSON.stringify({ method, appointmentId: appointment.appointment_id }),
       });
-
-      if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(`Request failed with status ${res.status}: ${errorText}`);
-      }
-
-      const data = await res.json();
-
-      if (data.checkout_url) {
-        window.location.href = data.checkout_url;
-      }
-    } catch (e) {
-      notifications.show({
-        message: "Something went wrong. Please try again later.",
-        color: "red",
-      });
-
-      if (isAppError(e)) {
-        await insertError(supabaseClient, {
-          errorTableInsert: {
-            error_message: e.message,
-            error_url: pathname,
-            error_function: "handlePay",
-            error_user_email: userData.email,
-            error_user_id: userData.id,
-          },
+      const data = await response.json().catch(() => null);
+      if (!response.ok || typeof data?.checkout_url !== "string") {
+        notifications.show({
+          message: data?.error ?? "Could not open checkout. Try again.",
+          color: "red",
         });
+        return;
       }
+      window.location.assign(data.checkout_url);
+    } catch {
+      notifications.show({ message: "Could not reach checkout. Try again.", color: "red" });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const renderPaymentModal = () => (
-    <Modal
-      opened={opened}
-      onClose={close}
-      title="Retry Payment"
-      centered
-      withCloseButton={false}
-      closeOnClickOutside={false}
-    >
-      <form>
-        <Stack p="xs">
-          <Title order={5}>Choose Payment Method</Title>
-          <Radio.Group value={method} onChange={(val) => setMethod(val as PaymentMethodType)}>
-            <Stack>
-              {PAYMONGO_PAYMENT_METHOD.map(({ label, value }) => (
-                <Radio key={value} value={value} label={label} />
-              ))}
-            </Stack>
-          </Radio.Group>
+  const cancelCheckout = async () => {
+    if (isLoading || !canManage) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/payments/cancel-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appointmentId: appointment.appointment_id }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        notifications.show({
+          message: data?.error ?? "Could not cancel checkout. Try again.",
+          color: "red",
+        });
+        return;
+      }
+      notifications.show({
+        message: `${isManual ? "Transfer" : "Checkout"} cancelled. Your selected time was released.`,
+      });
+      router.refresh();
+    } catch {
+      notifications.show({ message: "Could not reach checkout. Try again.", color: "red" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-          <Stack mt="lg" gap="xs">
-            {(() => {
-              const rate = PAYMONGO_PAYMENT_FEE[method];
+  return { ...state, method, setMethod, opened, open, close, isLoading, handlePay, cancelCheckout };
+}
 
-              const net = bookingFee;
-
-              const baseGross = net / (1 - rate);
-
-              const round2 = (x: number) => Math.round(x * 100) / 100;
-
-              let gross = round2(baseGross);
-
-              const fee = round2(gross * rate);
-              const computedNet = round2(gross - fee);
-
-              if (computedNet !== net) {
-                gross = round2(gross + (net - computedNet));
-              }
-
-              const transferFee = round2(gross * rate);
-              const totalAmount = gross;
-
-              return (
-                <>
-                  <Group justify="space-between">
-                    <Text size="sm" fw={500}>
-                      Booking Fee
-                    </Text>
-                    <Text size="sm">₱{formatDecimal(net)}</Text>
-                  </Group>
-
-                  <Group justify="space-between">
-                    <Text size="sm" fw={500}>
-                      Payment Processing Fee
-                    </Text>
-                    <Text size="sm">₱{formatDecimal(transferFee)}</Text>
-                  </Group>
-
-                  <Group justify="space-between">
-                    <Text fw={700}>Total Amount</Text>
-                    <Text fw={700}>₱{formatDecimal(totalAmount)}</Text>
-                  </Group>
-                </>
-              );
-            })()}
-          </Stack>
-          <Flex gap="xs" align="center" justify="flex-end" mt="xs">
-            <Button variant="light" onClick={close} disabled={isLoading}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handlePay}
-              disabled={isFetchingFee}
-              leftSection={isLoading ? <Loader size="xs" color={"white"} /> : null}
-            >
-              {isLoading ? "Processing..." : "Pay Now"}
-            </Button>
-          </Flex>
-        </Stack>
-      </form>
-    </Modal>
-  );
+export default function Payment({
+  appointment,
+  bookingFee,
+  manualPaymentMode,
+  transferQr,
+  checkoutReturn,
+  controller,
+  receiptInputRef,
+}: Props) {
+  const {
+    payment,
+    isManual,
+    paid,
+    processing,
+    holdIsActive,
+    pendingManual,
+    canPay,
+    canResume,
+    method,
+    setMethod,
+    opened,
+    open,
+    close,
+    isLoading,
+    handlePay,
+    cancelCheckout,
+  } = controller;
 
   return (
     <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" withBorder style={{ borderTop: 0 }}>
@@ -269,135 +183,103 @@ const Payment = ({ appointmentId, payment }: Props) => {
         <Title c="dimmed" order={3}>
           Payment
         </Title>
-
-        {paymentStatusAlert(payment?.payment_status)}
-
-        {payment ? (
-          <Stack>
-            <Group justify="space-between" mt="lg">
+        {payment?.payment_review_reason && (
+          <Alert color="orange" title="Payment received. Booking needs review.">
+            Your payment was recorded, but the appointment time could not be confirmed. Contact Fad
+            Cri for help.
+          </Alert>
+        )}
+        {paid && !payment?.payment_review_reason && (
+          <Alert color="green" title="Payment confirmed">
+            Your booking fee has been received.
+          </Alert>
+        )}
+        {processing && (
+          <Alert color="blue" title="Confirming payment">
+            We’re waiting for PayMongo to verify your payment.
+          </Alert>
+        )}
+        {canPay && !manualPaymentMode && checkoutReturn === "cancelled" && holdIsActive && (
+          <Alert title="You returned from checkout">
+            You can continue your checkout while the hold is active.
+          </Alert>
+        )}
+        {payment && (
+          <>
+            <Group justify="space-between">
               <Text fw={500}>Payment Method</Text>
-              <Text fw={700}>
-                {PAYMONGO_PAYMENT_METHOD_LABEL[payment.payment_method as PaymentMethodType]}
-              </Text>
+              <Text>{getPaymentMethodLabel(payment.payment_method)}</Text>
             </Group>
-
-            <Stack mt="xs" gap="xs">
-              {(() => {
-                const gross = payment.payment_amount / 100;
-
-                const rate = PAYMONGO_PAYMENT_FEE[payment.payment_method as PaymentMethodType];
-
-                const transferFee = Math.round(gross * rate * 100) / 100;
-                const basePrice = Math.round((gross - transferFee) * 100) / 100;
-
-                return (
-                  <>
-                    <Group justify="space-between">
-                      <Text size="sm" fw={500}>
-                        Booking Fee
-                      </Text>
-                      <Text size="sm">₱{formatDecimal(basePrice)}</Text>
-                    </Group>
-
-                    <Group justify="space-between">
-                      <Text size="sm" fw={500}>
-                        Payment Processing Fee
-                      </Text>
-                      <Text size="sm">₱{formatDecimal(transferFee)}</Text>
-                    </Group>
-
-                    <Group justify="space-between">
-                      <Text fw={700}>Total Amount</Text>
-                      <Text fw={700}>₱{formatDecimal(gross)}</Text>
-                    </Group>
-                  </>
-                );
-              })()}
-            </Stack>
-            <Group justify="space-between" mt="xs">
+            {!pendingManual && (
+              <PaymentBreakdown
+                amount={payment.payment_amount}
+                awaitingPayMongoFee={!paid && payment.payment_expected_net_amount != null}
+              />
+            )}
+            <Group justify="space-between">
               <Text fw={500}>Status</Text>
               <Badge color={statusToColor(payment.payment_status)}>{payment.payment_status}</Badge>
             </Group>
-
-            {["CANCELLED", "FAILED"].includes(payment.payment_status) ? (
-              <Button onClick={open}>Retry Payment</Button>
-            ) : null}
-            {renderPaymentModal()}
-          </Stack>
-        ) : null}
-
-        {!payment ? (
-          <Stack>
-            <Title order={5}>Choose Payment Method</Title>
-            <Radio.Group value={method} onChange={(val) => setMethod(val as PaymentMethodType)}>
-              <Stack>
-                {PAYMONGO_PAYMENT_METHOD.map(({ label, value }) => (
-                  <Radio key={value} value={value} label={label} />
-                ))}
-              </Stack>
-            </Radio.Group>
-
-            <Stack mt="lg" gap="xs">
-              {(() => {
-                const rate = PAYMONGO_PAYMENT_FEE[method];
-
-                const net = bookingFee;
-
-                const baseGross = net / (1 - rate);
-
-                const round2 = (x: number) => Math.round(x * 100) / 100;
-
-                let gross = round2(baseGross);
-
-                const fee = round2(gross * rate);
-                const computedNet = round2(gross - fee);
-
-                if (computedNet !== net) {
-                  gross = round2(gross + (net - computedNet));
-                }
-
-                const transferFee = round2(gross * rate);
-                const totalAmount = gross;
-
-                return (
-                  <>
-                    <Group justify="space-between">
-                      <Text size="sm" fw={500}>
-                        Booking Fee
-                      </Text>
-                      <Text size="sm">₱{formatDecimal(net)}</Text>
-                    </Group>
-
-                    <Group justify="space-between">
-                      <Text size="sm" fw={500}>
-                        Payment Processing Fee
-                      </Text>
-                      <Text size="sm">₱{formatDecimal(transferFee)}</Text>
-                    </Group>
-
-                    <Group justify="space-between">
-                      <Text fw={700}>Total Amount</Text>
-                      <Text fw={700}>₱{formatDecimal(totalAmount)}</Text>
-                    </Group>
-                  </>
-                );
-              })()}
-            </Stack>
-
-            <Button
-              mt="md"
-              fullWidth
-              onClick={handlePay}
-              disabled={isFetchingFee}
-              leftSection={isLoading ? <Loader size="xs" color={"white"} /> : null}
-            >
-              {isLoading ? "Processing..." : "Pay Now"}
-            </Button>
-          </Stack>
-        ) : null}
+          </>
+        )}
+        {pendingManual && payment && (
+          <ManualTransfer
+            key={payment.payment_id}
+            payment={payment}
+            holdUntil={appointment.appointment_hold_until}
+            qr={transferQr}
+            cancelTransfer={cancelCheckout}
+            cancelling={isLoading}
+            receiptInputRef={receiptInputRef}
+          />
+        )}
+        {isManual && payment?.payment_status === "FAILED" && (
+          <Alert color="orange" title="Transfer could not be verified">
+            Contact Fad Cri if your bank shows a completed transfer.
+          </Alert>
+        )}
+        {canPay && (
+          <Group>
+            {manualPaymentMode ? (
+              <Button loading={isLoading} onClick={handlePay}>
+                Continue to bank transfer
+              </Button>
+            ) : canResume ? (
+              <Button disabled={isLoading} onClick={handlePay}>
+                Resume checkout
+              </Button>
+            ) : (
+              <Button disabled={isLoading} onClick={open}>
+                {payment ? "Retry payment" : "Pay booking fee"}
+              </Button>
+            )}
+            {payment?.payment_checkout_url && payment.payment_status !== "CANCELLED" && (
+              <Button variant="default" disabled={isLoading} onClick={cancelCheckout}>
+                Cancel checkout
+              </Button>
+            )}
+          </Group>
+        )}
       </Stack>
+      <Modal opened={opened} onClose={close} title="Pay booking fee" centered>
+        <Stack>
+          <Radio.Group
+            label="Payment method"
+            value={method}
+            onChange={(value) => setMethod(value as PaymentMethodType)}
+          >
+            <Stack mt="xs">
+              {PAYMONGO_PAYMENT_METHOD.map(({ label, value }) => (
+                <Radio key={value} value={value} label={label} />
+              ))}
+            </Stack>
+          </Radio.Group>
+          <PaymentBreakdown amount={getBookingAmount(bookingFee)} awaitingPayMongoFee />
+          <Button loading={isLoading} onClick={handlePay}>
+            Open checkout
+          </Button>
+        </Stack>
+      </Modal>
     </Paper>
   );
-};
-
-export default Payment;
+}

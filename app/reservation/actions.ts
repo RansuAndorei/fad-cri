@@ -12,12 +12,10 @@ export const fetchAppointmentPerMonth = async (
   params: { startOfMonth: string; endOfMonth: string },
 ) => {
   const { startOfMonth, endOfMonth } = params;
-  const { data, error } = await supabaseClient
-    .from("appointment_table")
-    .select("appointment_schedule")
-    .in("appointment_status", ["SCHEDULED", "COMPLETED"])
-    .gte("appointment_schedule", startOfMonth)
-    .lte("appointment_schedule", endOfMonth);
+  const { data, error } = await supabaseClient.rpc("get_occupied_slots", {
+    start_date: startOfMonth,
+    end_date: endOfMonth,
+  });
   if (error) throw error;
   return data;
 };

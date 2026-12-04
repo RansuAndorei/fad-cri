@@ -6,3 +6,9 @@
 .custom-appointment-table thead th:hover {
   background-color: #242424 !important;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .mantine-Skeleton-root[data-animate]::after {
+    animation: none;
+  }
+}

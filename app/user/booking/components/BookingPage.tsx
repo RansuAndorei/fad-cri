@@ -2,10 +2,19 @@
 
 import { useIsLoading } from "@/stores/useLoadingStore";
 import { BookingFormValues, ScheduleSlotTableRow, SelectDataType } from "@/utils/types";
-import { Button, Container, Group, Stepper, Title } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import {
+  Box,
+  Button,
+  Container,
+  Group,
+  Progress,
+  Stack,
+  Stepper,
+  Text,
+  Title,
+} from "@mantine/core";
 import { IconCalendarPlus } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import AppointmentType from "./AppointmentType";
 import NailDesign from "./NailDesign";
@@ -13,37 +22,55 @@ import Payment from "./Payment";
 import Reminders from "./Reminders";
 import Schedule from "./Schedule";
 import Summary from "./Summary";
+import classes from "./BookingPage.module.css";
+
+const stepNames = [
+  "Appointment details",
+  "Nail inspiration",
+  "Choose a time",
+  "Review booking",
+  "Reminders",
+  "Payment",
+];
+const continueLabels = [
+  "Continue to nail inspiration",
+  "Choose a time",
+  "Review booking",
+  "Read reminders",
+  "Continue to payment",
+];
 
 type Props = {
+  initialService?: string;
   serviceTypeOptions: (SelectDataType & { disabled: boolean })[];
   scheduleSlot: ScheduleSlotTableRow[];
   maxScheduleDate: string;
   reminderList: string[];
   serverTime: string;
+  manualPaymentMode: boolean;
 };
 
 const BookingPage = ({
+  initialService,
   serviceTypeOptions,
   scheduleSlot,
   maxScheduleDate,
   reminderList,
   serverTime,
+  manualPaymentMode,
 }: Props) => {
   const isLoading = useIsLoading();
 
   const [active, setActive] = useState(0);
-  const [highestStepVisited, setHighestStepVisited] = useState(active);
+  const [scheduleConflict, setScheduleConflict] = useState(false);
+  const stepHeading = useRef<HTMLParagraphElement>(null);
 
-  const isMobile = useMediaQuery("(max-width: 768px)");
-  const orientation = isMobile ? "vertical" : "horizontal";
-
-  const shouldAllowSelectStep = (step: number) =>
-    highestStepVisited >= step && active !== step && !isLoading;
+  const shouldAllowSelectStep = (step: number) => step < active && !isLoading;
 
   const methods = useForm<BookingFormValues>({
     mode: "onChange",
     defaultValues: {
-      type: "",
+      type: initialService ?? "",
       removal: "",
       removalType: "",
       inspo: null,
@@ -53,16 +80,26 @@ const BookingPage = ({
       availableSlot: [],
     },
   });
-  const { trigger } = methods;
+  const { trigger, setValue } = methods;
+  const previousStep = useRef(0);
+
+  useEffect(() => {
+    if (active !== previousStep.current) stepHeading.current?.focus();
+    previousStep.current = active;
+  }, [active]);
 
   const handleStepChange = async (nextStep: number) => {
-    const isOutOfBounds = nextStep > 6 || nextStep < 0;
-    const valid = await trigger();
-
-    if (isOutOfBounds || (nextStep > active && !valid)) return;
-
+    if (nextStep < 0 || nextStep >= stepNames.length) return;
+    if (nextStep > active && !(await trigger(undefined, { shouldFocus: true }))) return;
     setActive(nextStep);
-    setHighestStepVisited((hSC) => Math.max(hSC, nextStep));
+  };
+
+  const returnToSchedule = () => {
+    setValue("scheduleTime", "");
+    setValue("scheduleNote", null);
+    setValue("availableSlot", []);
+    setScheduleConflict(true);
+    setActive(2);
   };
 
   return (
@@ -73,13 +110,22 @@ const BookingPage = ({
           <Title order={2}>Booking Form</Title>
         </Group>
 
-        <form>
+        <form onSubmit={(event) => event.preventDefault()}>
+          <Stack gap="xs" mt="md" mb="md">
+            <Text ref={stepHeading} tabIndex={-1} fw={600}>
+              Step {active + 1} of {stepNames.length} · {stepNames[active]}
+            </Text>
+            <Progress
+              hiddenFrom="md"
+              value={((active + 1) / stepNames.length) * 100}
+              aria-label="Booking progress"
+            />
+          </Stack>
           <Stepper
             active={active}
             onStepClick={setActive}
-            mt="xl"
-            allowNextStepsSelect
-            orientation={orientation}
+            allowNextStepsSelect={false}
+            classNames={{ steps: classes.steps }}
           >
             <Stepper.Step
               label="Appointment Details"
@@ -106,6 +152,8 @@ const BookingPage = ({
                 scheduleSlot={scheduleSlot}
                 maxScheduleDate={maxScheduleDate}
                 serverTime={serverTime}
+                slotChanged={scheduleConflict}
+                onAvailabilityCheck={() => setScheduleConflict(false)}
               />
             </Stepper.Step>
 
@@ -130,31 +178,33 @@ const BookingPage = ({
               description="Secure your schedule"
               allowStepSelect={shouldAllowSelectStep(5)}
             >
-              <Payment handleStepChange={handleStepChange} />
+              <Payment onSlotUnavailable={returnToSchedule} manualPaymentMode={manualPaymentMode} />
             </Stepper.Step>
           </Stepper>
 
-          <Group justify="flex-end" gap="xs" mt="xl">
-            {active > 0 && (
-              <Button
-                type="button"
-                variant="default"
-                onClick={() => handleStepChange(active - 1)}
-                disabled={isLoading}
-              >
-                Back
-              </Button>
-            )}
-            {active < 5 ? (
-              <Button
-                type="button"
-                onClick={() => handleStepChange(active + 1)}
-                disabled={isLoading}
-              >
-                Next
-              </Button>
-            ) : null}
-          </Group>
+          <Box className={classes.actions}>
+            <Group justify="flex-end" gap="xs">
+              {active > 0 && (
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={() => handleStepChange(active - 1)}
+                  disabled={isLoading}
+                >
+                  Back
+                </Button>
+              )}
+              {active < 5 ? (
+                <Button
+                  type="button"
+                  onClick={() => handleStepChange(active + 1)}
+                  disabled={isLoading}
+                >
+                  {continueLabels[active]}
+                </Button>
+              ) : null}
+            </Group>
+          </Box>
         </form>
       </Container>
     </FormProvider>

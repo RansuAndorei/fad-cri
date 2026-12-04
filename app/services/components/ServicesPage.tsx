@@ -446,7 +446,10 @@ const ServicesPage = ({ services }: Props) => {
 
             <Button
               component={Link}
-              href="/user/booking-info"
+              href={{
+                pathname: "/user/booking-info",
+                query: { service: selectedService.service_type_id },
+              }}
               fullWidth
               size="lg"
               radius="xl"

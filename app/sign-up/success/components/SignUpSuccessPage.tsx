@@ -1,6 +1,8 @@
 "use client";
 
 import { insertError } from "@/app/actions";
+import { SkeletonStatus } from "@/app/components/Skeletons/Skeletons";
+import { bookingServiceHref } from "@/utils/bookingService";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import {
@@ -9,6 +11,7 @@ import {
   Container,
   Flex,
   Paper,
+  Skeleton,
   Stack,
   Text,
   ThemeIcon,
@@ -20,7 +23,9 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getEmailResendTimer } from "../../actions";
-import { resendEmail } from "../actions";
+import { recordConfirmationEmail } from "../actions";
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 const SignUpSuccessPage = () => {
   const pathname = usePathname();
@@ -29,23 +34,21 @@ const SignUpSuccessPage = () => {
 
   const [isResending, setIsResending] = useState(false);
   const [timer, setTimer] = useState(0);
-  const [isFetching, setIsFetching] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const fetchResendData = async () => {
       try {
         setIsFetching(true);
-        if (!emailQuery || typeof emailQuery !== "string") throw new Error();
+        setTimer(0);
+        if (!emailQuery) return;
         const data = await getEmailResendTimer(supabaseClient, { email: emailQuery });
 
-        setTimer(data);
+        if (active) setTimer(data > 0 ? data + 1 : 0);
       } catch (e) {
-        notifications.show({
-          message: "Something went wrong. Please try again later.",
-          color: "red",
-        });
-        if (isAppError(e)) {
-          await insertError(supabaseClient, {
+        if (active && isAppError(e)) {
+          void insertError(supabaseClient, {
             errorTableInsert: {
               error_message: e.message,
               error_url: pathname,
@@ -54,11 +57,14 @@ const SignUpSuccessPage = () => {
           });
         }
       } finally {
-        setIsFetching(false);
+        if (active) setIsFetching(false);
       }
     };
-    fetchResendData();
-  }, [emailQuery]);
+    void fetchResendData();
+    return () => {
+      active = false;
+    };
+  }, [emailQuery, pathname]);
 
   useEffect(() => {
     let countdown: NodeJS.Timeout;
@@ -71,18 +77,35 @@ const SignUpSuccessPage = () => {
   }, [timer]);
 
   const handleResend = async () => {
+    if (!emailQuery || isFetching || isResending || timer > 0) return;
+
     try {
       setIsResending(true);
-      if (!emailQuery || typeof emailQuery !== "string") throw new Error();
 
       const { error } = await supabaseClient.auth.resend({
         type: "signup",
         email: emailQuery,
+        options: {
+          emailRedirectTo: `${window.location.origin}${bookingServiceHref("/auth/callback", searchParams.get("service"))}`,
+        },
       });
+      const cooldown = error?.message.match(/request this after (\d+) seconds?/i);
+      if (
+        error &&
+        (cooldown || error.status === 429 || error.code === "over_email_send_rate_limit")
+      ) {
+        const seconds = cooldown ? Math.max(1, Number(cooldown[1])) : RESEND_COOLDOWN_SECONDS;
+        setTimer(seconds);
+        notifications.show({
+          message: `Please wait ${seconds} seconds before requesting another verification email.`,
+          color: "orange",
+        });
+        return;
+      }
       if (error) throw error;
 
-      await resendEmail(supabaseClient, { email: emailQuery });
-      setTimer(60);
+      setTimer(RESEND_COOLDOWN_SECONDS);
+      await recordConfirmationEmail(supabaseClient, { email: emailQuery });
 
       notifications.show({
         message: "Confirmation email sent. Please check your email inbox to proceed.",
@@ -94,7 +117,7 @@ const SignUpSuccessPage = () => {
         color: "red",
       });
       if (isAppError(e)) {
-        await insertError(supabaseClient, {
+        void insertError(supabaseClient, {
           errorTableInsert: {
             error_message: e.message,
             error_url: pathname,
@@ -123,16 +146,22 @@ const SignUpSuccessPage = () => {
               your spam folder.
             </Text>
             <Stack gap="xs">
-              <Button
-                h={38}
-                fullWidth
-                variant="light"
-                onClick={handleResend}
-                loading={isResending || isFetching}
-                disabled={Boolean(timer)}
-              >
-                Resend Email Verification {timer ? timer : ""}
-              </Button>
+              {isFetching ? (
+                <SkeletonStatus label="Checking when you can resend the email">
+                  <Skeleton height={38} />
+                </SkeletonStatus>
+              ) : (
+                <Button
+                  h={38}
+                  fullWidth
+                  variant="light"
+                  onClick={handleResend}
+                  loading={isResending}
+                  disabled={!emailQuery || timer > 0}
+                >
+                  Resend Email Verification {timer ? timer : ""}
+                </Button>
+              )}
               <Link href={"/"} style={{ textDecoration: "none", width: "100%" }}>
                 <Button h={38} fullWidth>
                   Return to Home Page

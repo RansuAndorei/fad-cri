@@ -2,6 +2,7 @@
 
 import { insertError } from "@/app/actions";
 import OAuth from "@/app/components/OAuth/OAuth";
+import { bookingServiceHref } from "@/utils/bookingService";
 import { SMALL_SCREEN } from "@/utils/constants";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
@@ -28,9 +29,10 @@ import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import validator from "validator";
 import { checkIfEmailExists, signUpUser } from "../actions";
+import { recordConfirmationEmail } from "../success/actions";
 import PasswordInputWithStrengthMeter from "./PasswordInputWithStrengthMeter";
 
-const SignUpPage = () => {
+const SignUpPage = ({ service }: { service?: string }) => {
   const router = useRouter();
   const pathname = usePathname();
   const smallScreen = useMediaQuery(SMALL_SCREEN);
@@ -75,6 +77,7 @@ const SignUpPage = () => {
       const { data: newUserData, customError } = await signUpUser(supabaseClient, {
         email: data.email,
         password: data.password,
+        service,
       });
       if (customError && customError === "Email already registered.") {
         notifications.show({
@@ -86,12 +89,16 @@ const SignUpPage = () => {
         return;
       }
 
+      await recordConfirmationEmail(supabaseClient, { email: data.email });
       notifications.show({
         message: "Confirmation email sent. Please check your email inbox to proceed.",
         color: "green",
         autoClose: false,
       });
-      router.push(`/sign-up/success?confirmationId=${newUserData.user?.id}&email=${data.email}`);
+      const params = new URLSearchParams({ email: data.email });
+      if (service) params.set("service", service);
+      if (newUserData.user) params.set("confirmationId", newUserData.user.id);
+      router.push(`/sign-up/success?${params}`);
     } catch (e) {
       notifications.show({
         message: "Something went wrong. Please try again later.",
@@ -169,12 +176,16 @@ const SignUpPage = () => {
                 Sign Up
               </Button>
 
-              <OAuth />
+              <OAuth service={service} />
 
               <Center>
                 <Text fz={14} c="dimmed">
                   Already have an account?{" "}
-                  <Link href="/log-in" style={{ textDecoration: "none" }} color="blue">
+                  <Link
+                    href={bookingServiceHref("/log-in", service)}
+                    style={{ textDecoration: "none" }}
+                    color="blue"
+                  >
                     Log In
                   </Link>
                 </Text>

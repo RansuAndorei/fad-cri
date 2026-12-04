@@ -7,6 +7,7 @@ import {
   Skeleton,
   Stack,
   useMantineTheme,
+  VisuallyHidden,
 } from "@mantine/core";
 
 const ProfileSkeleton = ({ isDark = false }: { isDark?: boolean }) => {
@@ -14,12 +15,14 @@ const ProfileSkeleton = ({ isDark = false }: { isDark?: boolean }) => {
 
   return (
     <Box
+      role="status"
       style={{
         minHeight: "100vh",
         background: theme.colors.gray[isDark ? 8 : 1],
         padding: "48px 0",
       }}
     >
+      <VisuallyHidden>Loading profile</VisuallyHidden>
       <Container size="md">
         {/* Header */}
         <Box>

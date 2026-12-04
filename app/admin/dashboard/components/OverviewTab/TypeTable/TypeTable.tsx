@@ -1,6 +1,7 @@
+import { SkeletonStatus } from "@/app/components/Skeletons/Skeletons";
 import { ROW_PER_PAGE } from "@/utils/constants";
 import { DashboardTypeType } from "@/utils/types";
-import { Box, Center, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Box, Center, Group, Paper, ScrollArea, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { IconTrophyFilled } from "@tabler/icons-react";
 import { Dispatch, SetStateAction, useCallback, useRef } from "react";
 import TypeItem from "./TypeItem";
@@ -12,6 +13,7 @@ type Props = {
   typeOffset: number;
   setTypeOffset: Dispatch<SetStateAction<number>>;
   isFetchingType: boolean;
+  isRefreshing: boolean;
 };
 
 const TypeTable = ({
@@ -21,6 +23,7 @@ const TypeTable = ({
   typeOffset,
   setTypeOffset,
   isFetchingType,
+  isRefreshing,
 }: Props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +59,15 @@ const TypeTable = ({
 
       <ScrollArea onScrollCapture={handleScroll} h={410} viewportRef={viewportRef}>
         <Stack p="lg" mb="sm" gap={32}>
-          {typeList.length > 0 ? (
+          {isRefreshing ? (
+            <SkeletonStatus label="Loading top service types">
+              <Stack gap={32}>
+                {[0, 1, 2, 3].map((row) => (
+                  <Skeleton key={row} height={44} />
+                ))}
+              </Stack>
+            </SkeletonStatus>
+          ) : typeList.length > 0 ? (
             typeList.map((type) => {
               return (
                 <Box key={type.typeLabel}>
@@ -70,6 +81,11 @@ const TypeTable = ({
                 No data to display
               </Text>
             </Center>
+          )}
+          {isFetchingType && !isRefreshing && (
+            <SkeletonStatus label="Loading more service types">
+              <Skeleton height={44} />
+            </SkeletonStatus>
           )}
         </Stack>
       </ScrollArea>

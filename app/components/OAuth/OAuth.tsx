@@ -1,4 +1,5 @@
 import { insertError } from "@/app/actions";
+import { bookingServiceHref } from "@/utils/bookingService";
 import { isAppError } from "@/utils/functions";
 import { FacebookIcon } from "@/utils/icons/FacebookIcon";
 import { GoogleIcon } from "@/utils/icons/GoogleIcon";
@@ -9,7 +10,7 @@ import { notifications } from "@mantine/notifications";
 import { Provider } from "@supabase/supabase-js";
 import { usePathname } from "next/navigation";
 
-const OAuth = () => {
+const OAuth = ({ service }: { service?: string | null }) => {
   const pathname = usePathname();
 
   const handleSignin = async (provider: Provider) => {
@@ -17,7 +18,7 @@ const OAuth = () => {
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}${bookingServiceHref("/auth/callback", service)}`,
         },
       });
 
@@ -44,6 +45,7 @@ const OAuth = () => {
       <Divider label="Or with" mt="xl" />
       <Flex align="center" justify="center" gap="md">
         <Button
+          type="button"
           leftSection={<FacebookIcon />}
           variant="outline"
           color="blue"
@@ -55,6 +57,7 @@ const OAuth = () => {
           Facebook
         </Button>
         <Button
+          type="button"
           leftSection={<GoogleIcon />}
           variant="outline"
           color="gray"

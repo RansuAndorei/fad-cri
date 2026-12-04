@@ -11,7 +11,8 @@ import {
   Title,
   useComputedColorScheme,
 } from "@mantine/core";
-import { Dropzone, IMAGE_MIME_TYPE } from "@mantine/dropzone";
+import { MAX_IMAGE_BYTES, UPLOAD_IMAGE_TYPES } from "@/utils/imageTypes";
+import { Dropzone } from "@mantine/dropzone";
 import { IconPhoto, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import { useFormContext } from "react-hook-form";
@@ -53,9 +54,9 @@ const NailDesign = () => {
                 shouldDirty: true,
               })
             }
-            accept={IMAGE_MIME_TYPE}
+            accept={UPLOAD_IMAGE_TYPES}
             multiple={false}
-            maxSize={5 * 1024 ** 2}
+            maxSize={MAX_IMAGE_BYTES}
           >
             <Stack align="center" gap="sm">
               {/* Icon OR Preview */}

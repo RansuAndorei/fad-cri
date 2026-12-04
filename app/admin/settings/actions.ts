@@ -1,4 +1,5 @@
 import { Database } from "@/utils/database";
+import { readWithRetry } from "@/utils/supabase/read";
 import { SettingsEnum } from "@/utils/types";
 import { SupabaseClient } from "@supabase/supabase-js";
 
@@ -22,11 +23,13 @@ export const fetchSystemSettings = async (
   },
 ) => {
   const { keyList } = params;
-  const { data, error } = await supabaseClient
-    .from("system_setting_table")
-    .select("*")
-    .in("system_setting_key", keyList);
-  if (error) throw error;
+  const data = await readWithRetry((signal) =>
+    supabaseClient
+      .from("system_setting_table")
+      .select("*")
+      .in("system_setting_key", keyList)
+      .abortSignal(signal),
+  );
 
   const dataMap = new Map(data.map((item) => [item.system_setting_key, item]));
   const missingKeys = keyList.filter((key) => !dataMap.has(key));

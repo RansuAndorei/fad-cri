@@ -1,34 +1,32 @@
 "use client";
 
 import { OnboardingFormValues } from "@/utils/types";
+import { UPLOAD_IMAGE_TYPES } from "@/utils/imageTypes";
 import { Box, Center, Paper, rem, Stack, Text, Title } from "@mantine/core";
 import { IconUpload } from "@tabler/icons-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 const ProfileSetup = () => {
   const {
     control,
-    watch,
     setValue,
     formState: { errors },
   } = useFormContext<OnboardingFormValues>();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const file = watch("user_avatar");
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
+  const file = useWatch({ control, name: "user_avatar" });
 
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setPreview(objectUrl);
-
-    return () => URL.revokeObjectURL(objectUrl);
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setPreview({ file, url: reader.result });
+    };
+    reader.readAsDataURL(file);
+    return () => reader.abort();
   }, [file]);
 
   const handleImageClick = () => {
@@ -52,7 +50,7 @@ const ProfileSetup = () => {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={UPLOAD_IMAGE_TYPES.join(",")}
           onChange={handleFileChange}
           style={{ display: "none" }}
         />
@@ -62,6 +60,9 @@ const ProfileSetup = () => {
           control={control}
           render={() => (
             <Box
+              component="button"
+              type="button"
+              aria-label="Choose profile photo"
               onClick={handleImageClick}
               style={{
                 cursor: "pointer",
@@ -73,9 +74,9 @@ const ProfileSetup = () => {
                 position: "relative",
               }}
             >
-              {preview ? (
+              {preview?.file === file && preview ? (
                 <Image
-                  src={preview}
+                  src={preview.url}
                   alt="Avatar"
                   width={120}
                   height={120}

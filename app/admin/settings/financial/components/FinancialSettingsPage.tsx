@@ -1,5 +1,8 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+import SettingsSaveBar from "@/app/admin/settings/SettingsSaveBar";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { LATE_FEE_LABEL_LIST } from "@/utils/constants";
@@ -9,20 +12,17 @@ import { SettingsEnum } from "@/utils/types";
 import {
   Badge,
   Box,
-  Button,
   Container,
   Divider,
-  Flex,
   Group,
   NumberInput,
   Paper,
   Stack,
   Text,
-  Title,
   useMantineTheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconCalendar, IconCurrencyPeso, IconDeviceFloppy } from "@tabler/icons-react";
+import { IconCalendar, IconCurrencyPeso } from "@tabler/icons-react";
 import { isEqual } from "lodash";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -43,7 +43,18 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
     useState<Record<SettingsEnum, string>>(financialData);
   const [isLoading, setIsLoading] = useState(false);
 
-  const updateLateFee = (label: string, amount: number) => {
+  const [showErrors, setShowErrors] = useState(false);
+  const feeError = (value: string) =>
+    !value.trim() || !Number.isFinite(Number(value)) || Number(value) < 0
+      ? "Enter a fee of ₱0 or more."
+      : undefined;
+  const months = Number(financialSettings.MAX_SCHEDULE_DATE_MONTH);
+  const monthsError =
+    !Number.isInteger(months) || months < 1 || months > 12
+      ? "Enter a whole number from 1 to 12."
+      : undefined;
+
+  const updateLateFee = (label: SettingsEnum, amount: string) => {
     setFinancialSettings((prev) => ({
       ...prev,
       [label]: amount,
@@ -53,19 +64,11 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
   const handleSave = async () => {
     if (!userData) return;
 
-    const { BOOKING_FEE, MAX_SCHEDULE_DATE_MONTH, LATE_FEE_1, LATE_FEE_2, LATE_FEE_3, LATE_FEE_4 } =
-      financialSettings;
-    const errors: string[] = [];
-
-    if (!BOOKING_FEE.trim()) errors.push("Booking Fee");
-    if (!MAX_SCHEDULE_DATE_MONTH.trim()) errors.push("Max Schedule Date");
-    if (!(LATE_FEE_1 && LATE_FEE_2 && LATE_FEE_3 && LATE_FEE_4)) errors.push("Late Fees");
-
-    if (errors.length > 0) {
-      notifications.show({
-        message: `${errors.join(", ")} ${errors.length === 1 ? "is" : "are"} required`,
-        color: "orange",
-      });
+    const lateFeeHasError = LATE_FEE_LABEL_LIST.some((_, index) =>
+      feeError(financialSettings[`LATE_FEE_${index + 1}` as SettingsEnum]),
+    );
+    if (feeError(financialSettings.BOOKING_FEE) || monthsError || lateFeeHasError) {
+      setShowErrors(true);
       return;
     }
 
@@ -78,9 +81,10 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
         })),
       });
       setInitialFinancialSettings(financialSettings);
+      setShowErrors(false);
 
       notifications.show({
-        message: "Financial settingss updated successfully.",
+        message: "Financial settings updated successfully.",
         color: "green",
       });
     } catch (e) {
@@ -108,12 +112,7 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
     <Container p={0} maw={1024} h="100%">
       <Stack>
         {/* Header */}
-        <Group>
-          <Box>
-            <Title order={2}>Financial</Title>
-            <Text c="dimmed">Manage booking fees and late penalties</Text>
-          </Box>
-        </Group>
+        <SettingsHeader title="Financial" description="Manage booking fees and late penalties" />
 
         <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" radius="sm">
           <Stack gap="lg">
@@ -133,13 +132,15 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
                     Booking Fee
                   </Text>
                   <Text size="sm" c="dimmed">
-                    Amount charged for each booking
+                    Amount the studio receives after PayMongo processing fees
                   </Text>
                 </Box>
               </Group>
 
               <NumberInput
                 size="md"
+                aria-label="Booking fee"
+                error={showErrors && feeError(financialSettings.BOOKING_FEE)}
                 value={financialSettings.BOOKING_FEE}
                 onChange={(val) =>
                   setFinancialSettings((prev) => ({ ...prev, BOOKING_FEE: String(val) }))
@@ -173,6 +174,8 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
 
               <NumberInput
                 size="md"
+                aria-label="Maximum months ahead for booking"
+                error={showErrors && monthsError}
                 value={financialSettings.MAX_SCHEDULE_DATE_MONTH}
                 onChange={(val) =>
                   setFinancialSettings((prev) => ({
@@ -216,7 +219,14 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
                     <NumberInput
                       flex={1}
                       value={financialSettings[`LATE_FEE_${index + 1}` as SettingsEnum]}
-                      onChange={(val) => updateLateFee(`LATE_FEE_${index + 1}`, Number(val))}
+                      aria-label={`Late fee for ${label}`}
+                      error={
+                        showErrors &&
+                        feeError(financialSettings[`LATE_FEE_${index + 1}` as SettingsEnum])
+                      }
+                      onChange={(val) =>
+                        updateLateFee(`LATE_FEE_${index + 1}` as SettingsEnum, String(val))
+                      }
                       prefix="₱"
                       thousandSeparator=","
                       min={0}
@@ -227,17 +237,11 @@ const FinancialSettingsPage = ({ financialData }: Props) => {
             </Paper>
 
             {/* Save Button */}
-            <Flex align="center" justify="flex-end">
-              <Button
-                size="md"
-                leftSection={<IconDeviceFloppy size={18} />}
-                onClick={handleSave}
-                loading={isLoading}
-                disabled={isEqual(initialFinancialSettings, financialSettings)}
-              >
-                Save
-              </Button>
-            </Flex>
+            <SettingsSaveBar
+              dirty={!isEqual(initialFinancialSettings, financialSettings)}
+              loading={isLoading}
+              onSave={handleSave}
+            />
           </Stack>
         </Paper>
       </Stack>

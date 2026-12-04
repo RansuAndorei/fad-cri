@@ -6,23 +6,33 @@ import { useRef } from "react";
 type Props = {
   schedule_slot_id: string;
   value: string;
+  label: string;
+  error?: string;
   updateSlot: (schedule_slot_id: string, value: string) => void;
 };
 
-const TimeInput = ({ schedule_slot_id, value, updateSlot }: Props) => {
+const TimeInput = ({ schedule_slot_id, value, label, error, updateSlot }: Props) => {
   const theme = useMantineTheme();
 
   const ref = useRef<HTMLInputElement>(null);
   const pickerControl = (
-    <ActionIcon variant="subtle" color="gray" onClick={() => ref.current?.showPicker()}>
+    <ActionIcon
+      aria-label="Open time picker"
+      variant="subtle"
+      color="gray"
+      onClick={() => ref.current?.showPicker()}
+    >
       <IconClock size={16} stroke={1.5} />
     </ActionIcon>
   );
   return (
     <MantineTimeInput
       value={value}
+      aria-label={label}
+      error={error}
       onChange={(e) => {
-        updateSlot(schedule_slot_id, e.currentTarget.value);
+        const value = e.currentTarget.value;
+        updateSlot(schedule_slot_id, value.length === 5 ? `${value}:00` : value);
       }}
       styles={{
         input: {

@@ -1,61 +1,83 @@
 import { fetchHours, insertError } from "@/app/actions";
 import { fetchSystemSettings } from "@/app/admin/settings/actions";
 import { isAppError } from "@/utils/functions";
-import { createSupabaseServerClient } from "@/utils/supabase/server";
-import { ScheduleRangeType } from "@/utils/types";
-import { Box, Flex } from "@mantine/core";
-import { redirect } from "next/navigation";
+import { createSupabasePublicClient } from "@/utils/supabase/server";
+import { SimpleGrid, Skeleton, Stack } from "@mantine/core";
+import { after, connection } from "next/server";
+import { Suspense } from "react";
 import Footer from "../Footer/Footer";
 import Header from "../Header/Header";
-import classes from "./HomeLayout.module.css";
+import { SkeletonStatus } from "../Skeletons/Skeletons";
+import SiteLayout from "./SiteLayout";
 
 type Props = {
   children?: React.ReactNode;
 };
 
-const HomeLayout = async ({ children }: Props) => {
-  const supabaseClient = await createSupabaseServerClient();
+async function FooterWithSettings() {
+  await connection();
+  const supabaseClient = createSupabasePublicClient();
 
-  let scheduleList: ScheduleRangeType[] = [];
-  let specificAddress: string = "";
-  let pinLocation: string = "";
-  let email: string = "";
-  try {
-    const [hours, location] = await Promise.all([
-      fetchHours(supabaseClient),
-      fetchSystemSettings(supabaseClient, {
-        keyList: ["SPECIFIC_ADDRESS", "PIN_LOCATION", "EMAIL"],
-      }),
-    ]);
-    scheduleList = hours;
-    specificAddress = location.SPECIFIC_ADDRESS.system_setting_value;
-    pinLocation = location.PIN_LOCATION.system_setting_value;
-    email = location.EMAIL.system_setting_value;
-  } catch (e) {
-    if (isAppError(e)) {
-      await insertError(supabaseClient, {
-        errorTableInsert: {
-          error_message: e.message,
-          error_url: "/home-layout",
-          error_function: "fetchHomeLayoutInitialData",
-        },
-      });
+  const [hours, settings] = await Promise.allSettled([
+    fetchHours(supabaseClient),
+    fetchSystemSettings(supabaseClient, {
+      keyList: ["SPECIFIC_ADDRESS", "PIN_LOCATION", "EMAIL"],
+    }),
+  ]);
+  for (const result of [hours, settings]) {
+    if (result.status === "rejected" && isAppError(result.reason)) {
+      const message = result.reason.message;
+      after(() =>
+        insertError(supabaseClient, {
+          errorTableInsert: {
+            error_message: message,
+            error_url: "/home-layout",
+            error_function: "fetchHomeLayoutInitialData",
+          },
+        }),
+      );
     }
-    redirect("/error/500");
   }
+  const location = settings.status === "fulfilled" ? settings.value : null;
 
   return (
-    <Flex direction={"column"} className={classes.container}>
-      <Header />
-      <Box className={classes.main}>{children}</Box>
-      <Footer
-        scheduleList={scheduleList}
-        specificAddress={specificAddress}
-        pinLocation={pinLocation}
-        email={email}
-      />
-    </Flex>
+    <Footer
+      scheduleList={hours.status === "fulfilled" ? hours.value : []}
+      specificAddress={location?.SPECIFIC_ADDRESS.system_setting_value ?? ""}
+      pinLocation={location?.PIN_LOCATION.system_setting_value ?? ""}
+      email={location?.EMAIL.system_setting_value ?? ""}
+    />
   );
-};
+}
+
+function FooterSkeleton() {
+  return (
+    <SkeletonStatus label="Loading footer">
+      <SimpleGrid cols={{ base: 2, sm: 4 }} maw={1600} mx="auto" p="xl">
+        {[0, 1, 2, 3].map((column) => (
+          <Stack key={column}>
+            <Skeleton height={24} width="60%" />
+            <Skeleton height={16} width="80%" />
+            <Skeleton height={16} width="70%" />
+            <Skeleton height={16} width="75%" />
+          </Stack>
+        ))}
+      </SimpleGrid>
+    </SkeletonStatus>
+  );
+}
+
+const HomeLayout = ({ children }: Props) => (
+  <SiteLayout
+    header={<Header />}
+    footer={
+      <Suspense fallback={<FooterSkeleton />}>
+        <FooterWithSettings />
+      </Suspense>
+    }
+  >
+    {children}
+  </SiteLayout>
+);
 
 export default HomeLayout;

@@ -1,35 +1,28 @@
 "use client";
 
 import { insertError, uploadImage } from "@/app/actions";
+import { SkeletonStatus } from "@/app/components/Skeletons/Skeletons";
 import { useUserData } from "@/stores/useUserStore";
-import { PAYMONGO_PAYMENT_FEE, PAYMONGO_PAYMENT_METHOD } from "@/utils/constants";
-import { combineDateTime, formatDecimal, isAppError } from "@/utils/functions";
+import { PAYMONGO_PAYMENT_METHOD } from "@/utils/constants";
+import { combineDateTime, isAppError } from "@/utils/functions";
+import { getBookingAmount, getManualTransferAmount } from "@/utils/paymentQuote";
 import { supabaseClient } from "@/utils/supabase/client";
 import { AttachmentTableInsert, BookingFormValues, PaymentMethodType } from "@/utils/types";
-import {
-  Alert,
-  Button,
-  Group,
-  Loader,
-  LoadingOverlay,
-  Paper,
-  Radio,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Alert, Button, Group, Paper, Radio, Skeleton, Stack, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { getBookingFee, recheckSchedule } from "../actions";
+import PaymentBreakdown from "./PaymentBreakdown";
 
 type Props = {
-  handleStepChange: (nextStep: number) => Promise<void>;
+  onSlotUnavailable: () => void;
+  manualPaymentMode: boolean;
 };
 
-const Payment = ({ handleStepChange }: Props) => {
+const Payment = ({ onSlotUnavailable, manualPaymentMode }: Props) => {
   const pathname = usePathname();
   const userData = useUserData();
   const ref = useRef<HTMLHeadingElement>(null);
@@ -42,11 +35,12 @@ const Payment = ({ handleStepChange }: Props) => {
   }, []);
 
   const [method, setMethod] = useState<PaymentMethodType>("qrph");
-  const [isFetchingFee, setIsFetchingFee] = useState(false);
+  const [isFetchingFee, setIsFetchingFee] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [bookingFee, setBookingFee] = useState(0);
+  const [bookingFee, setBookingFee] = useState<number | null>(null);
+  const bookingAmount = bookingFee === null ? null : getBookingAmount(bookingFee);
 
-  const { getValues, setValue } = useFormContext<BookingFormValues>();
+  const { getValues } = useFormContext<BookingFormValues>();
 
   useEffect(() => {
     (async () => {
@@ -75,10 +69,10 @@ const Payment = ({ handleStepChange }: Props) => {
         setIsFetchingFee(false);
       }
     })();
-  }, [userData]);
+  }, [pathname, userData]);
 
   const handlePay = async () => {
-    if (isLoading || isFetchingFee || !userData) return;
+    if (isLoading || isFetchingFee || bookingFee === null || !userData) return;
 
     setIsLoading(true);
 
@@ -100,9 +94,7 @@ const Payment = ({ handleStepChange }: Props) => {
           message: "Sorry, this schedule is no longer available. Please select a different time.",
           color: "orange",
         });
-        setValue("scheduleDate", "");
-        setValue("scheduleTime", "");
-        handleStepChange(2);
+        onSlotUnavailable();
         setIsLoading(false);
         return;
       }
@@ -110,7 +102,7 @@ const Payment = ({ handleStepChange }: Props) => {
       let inspoData: AttachmentTableInsert | null = null;
 
       if (inspo) {
-        const { publicUrl } = await uploadImage(supabaseClient, {
+        const { storagePath } = await uploadImage(supabaseClient, {
           image: inspo,
           bucket: "NAIL_INSPO",
           fileName: inspo.name,
@@ -118,65 +110,50 @@ const Payment = ({ handleStepChange }: Props) => {
 
         inspoData = {
           attachment_name: inspo.name,
-          attachment_path: publicUrl,
+          attachment_path: storagePath,
           attachment_bucket: "NAIL_INSPO",
           attachment_mime_type: inspo.type,
           attachment_size: inspo.size,
         };
       }
 
-      const rate = PAYMONGO_PAYMENT_FEE[method];
-
-      const round2 = (x: number) => Math.round(x * 100) / 100;
-
-      const getGrossAmount = (net: number, rate: number) => {
-        const base = net / (1 - rate);
-
-        for (let i = -2; i <= 2; i++) {
-          const gross = round2(base + i * 0.01);
-          const fee = round2(gross * rate);
-          const computedNet = round2(gross - fee);
-
-          if (computedNet === net) return gross;
-        }
-
-        return round2(base);
-      };
-
-      const gross = getGrossAmount(bookingFee, rate);
-
       const res = await fetch("/api/payments/create-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: Math.round(gross * 100), // cents (THIS is what PayMongo receives)
           method,
-          bookingData,
+          bookingData: {
+            type: bookingData.type,
+            removal: bookingData.removal,
+            removalType: bookingData.removalType,
+            reconstruction: bookingData.reconstruction,
+          },
           inspoData,
-          userId: userData.id,
-          userEmail: userData.email,
           combinedDateAndTime,
         }),
       });
 
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(`Request failed with status ${res.status}: ${errorText}`);
+        notifications.show({
+          message: data?.error ?? "Could not open checkout. Try again.",
+          color: "red",
+        });
+        if (data?.code === "slot_unavailable") {
+          onSlotUnavailable();
+        }
+        return;
       }
-
-      const data = await res.json();
-
-      if (data.checkout_url) {
-        window.location.href = data.checkout_url;
-      }
+      if (!data?.checkout_url) throw new Error("Checkout response did not include a payment link.");
+      window.location.href = data.checkout_url;
     } catch (e) {
       notifications.show({
-        message: "Something went wrong. Please try again later.",
+        message: "Could not open checkout. Please try again in a moment.",
         color: "red",
       });
 
       if (isAppError(e)) {
-        await insertError(supabaseClient, {
+        void insertError(supabaseClient, {
           errorTableInsert: {
             error_message: e.message,
             error_url: pathname,
@@ -194,7 +171,6 @@ const Payment = ({ handleStepChange }: Props) => {
   return (
     <Paper p={{ base: "lg", xs: "xl" }} shadow="xl" withBorder ref={ref}>
       <Stack gap="md">
-        <LoadingOverlay visible={isFetchingFee} />
         <Title c="dimmed" order={3}>
           Payment
         </Title>
@@ -205,74 +181,58 @@ const Payment = ({ handleStepChange }: Props) => {
           radius="md"
           variant="light"
         >
-          Once you proceed to payment, the details can no longer be edited. Your appointment will
-          only be confirmed after the payment is successfully received.
+          {manualPaymentMode
+            ? "Continue to reserve your time for 30 minutes and get the bank transfer instructions."
+            : "Your selected time is held for five minutes while you pay. Your appointment is confirmed when the payment is verified."}
         </Alert>
         <Stack>
-          <Title order={5}>Choose Payment Method</Title>
-          <Radio.Group value={method} onChange={(val) => setMethod(val as PaymentMethodType)}>
-            <Stack>
-              {PAYMONGO_PAYMENT_METHOD.map(({ label, value }) => (
-                <Radio key={value} value={value} label={label} />
-              ))}
-            </Stack>
-          </Radio.Group>
+          {manualPaymentMode ? (
+            <Title order={5}>Manual bank transfer</Title>
+          ) : (
+            <>
+              <Title order={5}>Choose Payment Method</Title>
+              <Radio.Group
+                aria-label="Payment method"
+                value={method}
+                onChange={(val) => setMethod(val as PaymentMethodType)}
+              >
+                <Stack>
+                  {PAYMONGO_PAYMENT_METHOD.map(({ label, value }) => (
+                    <Radio key={value} value={value} label={label} />
+                  ))}
+                </Stack>
+              </Radio.Group>
+            </>
+          )}
 
-          <Stack mt="lg" gap="xs">
-            {(() => {
-              const rate = PAYMONGO_PAYMENT_FEE[method];
-
-              const net = bookingFee;
-
-              const baseGross = net / (1 - rate);
-
-              const round2 = (x: number) => Math.round(x * 100) / 100;
-
-              let gross = round2(baseGross);
-
-              const fee = round2(gross * rate);
-              const computedNet = round2(gross - fee);
-
-              if (computedNet !== net) {
-                gross = round2(gross + (net - computedNet));
-              }
-
-              const transferFee = round2(gross * rate);
-              const totalAmount = gross;
-
-              return (
-                <>
-                  <Group justify="space-between">
-                    <Text size="sm" fw={500}>
-                      Booking Fee
-                    </Text>
-                    <Text size="sm">₱{formatDecimal(net)}</Text>
-                  </Group>
-
-                  <Group justify="space-between">
-                    <Text size="sm" fw={500}>
-                      Payment Processing Fee
-                    </Text>
-                    <Text size="sm">₱{formatDecimal(transferFee)}</Text>
-                  </Group>
-
-                  <Group justify="space-between">
-                    <Text fw={700}>Total Amount</Text>
-                    <Text fw={700}>₱{formatDecimal(totalAmount)}</Text>
-                  </Group>
-                </>
-              );
-            })()}
-          </Stack>
+          {isFetchingFee ? (
+            <SkeletonStatus label="Loading booking fee">
+              <Stack gap="xs">
+                <Group justify="space-between">
+                  <Skeleton height={20} width={105} />
+                  <Skeleton height={20} width={65} />
+                </Group>
+                <Skeleton height={16} width="80%" />
+              </Stack>
+            </SkeletonStatus>
+          ) : (
+            bookingAmount !== null && (
+              <PaymentBreakdown
+                amount={manualPaymentMode ? getManualTransferAmount(bookingAmount) : bookingAmount}
+                awaitingPayMongoFee={!manualPaymentMode}
+                includesQrPhAdjustment={manualPaymentMode}
+              />
+            )
+          )}
 
           <Button
             mt="md"
             fullWidth
             onClick={handlePay}
-            disabled={isFetchingFee}
-            leftSection={isLoading ? <Loader size="xs" color={"white"} /> : null}
+            disabled={isFetchingFee || bookingFee === null}
+            loading={isLoading}
           >
-            {isLoading ? "Processing..." : "Pay Now"}
+            {manualPaymentMode ? "Continue to bank transfer" : "Pay Now"}
           </Button>
         </Stack>
       </Stack>

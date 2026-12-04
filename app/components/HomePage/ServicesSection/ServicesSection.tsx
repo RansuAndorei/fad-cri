@@ -1,12 +1,13 @@
+import ClientLink from "@/app/components/ClientLink";
 import { Button, Center, Grid, GridCol, Stack, Text, Title } from "@mantine/core";
 import Image from "next/image";
-import Link from "next/link";
+import type { ReactNode } from "react";
 
 type Props = {
-  serviceList: string[];
+  serviceLabels: ReactNode;
 };
 
-const ServicesSection = ({ serviceList }: Props) => {
+const ServicesSection = ({ serviceLabels }: Props) => {
   return (
     <Grid justify="center" align="center" py={80} px="xs">
       <GridCol span={{ base: 12, md: 4 }}>
@@ -33,17 +34,13 @@ const ServicesSection = ({ serviceList }: Props) => {
             <Title ta="center">Professional Care for Your Needs</Title>
           </Stack>
           <Text
+            component="div"
             ta="center"
             style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px" }}
           >
-            {serviceList.map((service, idx) => (
-              <span key={idx} style={{ whiteSpace: "nowrap" }}>
-                {service}
-                {idx < serviceList.length - 1 && " |"}
-              </span>
-            ))}
+            {serviceLabels}
           </Text>
-          <Button variant="outline" component={Link} href="/services">
+          <Button variant="outline" component={ClientLink} href="/services">
             See More
           </Button>
         </Stack>

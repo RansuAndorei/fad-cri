@@ -5,27 +5,26 @@ const RATE_LIMIT_MAX_REQUESTS = 30;
 
 const rateLimitMap = new Map<string, { count: number; windowStart: number }>();
 
-const getIp = (req: Request) => {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown"
-  );
-};
-
 export const checkRateLimit = (
-  req: Request,
+  key: string,
   options?: { windowMs?: number; maxRequests?: number },
 ) => {
   const windowMs = options?.windowMs ?? RATE_LIMIT_WINDOW_MS;
   const maxRequests = options?.maxRequests ?? RATE_LIMIT_MAX_REQUESTS;
 
-  const ip = getIp(req);
   const now = Date.now();
-  const entry = rateLimitMap.get(ip);
+  const entry = rateLimitMap.get(key);
 
   if (!entry || now - entry.windowStart > windowMs) {
-    rateLimitMap.set(ip, { count: 1, windowStart: now });
+    if (rateLimitMap.size >= 10_000) {
+      for (const [storedKey, limit] of rateLimitMap) {
+        if (now - limit.windowStart > windowMs) rateLimitMap.delete(storedKey);
+      }
+      if (rateLimitMap.size >= 10_000 && !entry) {
+        return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+      }
+    }
+    rateLimitMap.set(key, { count: 1, windowStart: now });
     return null;
   }
 

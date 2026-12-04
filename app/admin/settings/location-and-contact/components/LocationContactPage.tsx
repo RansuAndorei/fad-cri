@@ -1,5 +1,8 @@
 "use client";
 
+import SettingsHeader from "@/app/admin/settings/SettingsHeader";
+import SettingsSaveBar from "@/app/admin/settings/SettingsSaveBar";
+
 import { insertError } from "@/app/actions";
 import { useUserData } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
@@ -9,19 +12,17 @@ import {
   Box,
   Button,
   Container,
-  Flex,
   Group,
   Paper,
   Stack,
   Text,
   TextInput,
   Textarea,
-  Title,
   useComputedColorScheme,
   useMantineTheme,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconDeviceFloppy, IconMail, IconMap, IconMap2, IconPhone } from "@tabler/icons-react";
+import { IconMail, IconMap, IconMap2, IconPhone } from "@tabler/icons-react";
 import { isEqual } from "lodash";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -45,20 +46,23 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
     useState<Record<SettingsEnum, string>>(locationAndContactData);
   const [isLoading, setIsLoading] = useState(false);
 
+  const [showErrors, setShowErrors] = useState(false);
+  const { SPECIFIC_ADDRESS, PIN_LOCATION, CONTACT_NUMBER } = locationAndContactSettings;
+  const addressError = SPECIFIC_ADDRESS.trim() ? undefined : "Enter the studio address.";
+  const pinError = !PIN_LOCATION.trim()
+    ? "Enter the map location."
+    : !/^https?:\/\/(?:(?:www\.)?google\.com\/maps(?:[/?]|$)|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/i.test(
+          PIN_LOCATION,
+        )
+      ? "Enter a valid Google Maps link."
+      : undefined;
+  const phoneError = CONTACT_NUMBER.trim() ? undefined : "Enter the studio contact number.";
+
   const handleSave = async () => {
     if (!userData) return;
 
-    const { SPECIFIC_ADDRESS, PIN_LOCATION, CONTACT_NUMBER } = locationAndContactSettings;
-    const errors: string[] = [];
-    if (!SPECIFIC_ADDRESS.trim()) errors.push("Specific address");
-    if (!PIN_LOCATION.trim()) errors.push("PIN location");
-    if (!CONTACT_NUMBER.trim()) errors.push("Contact number");
-
-    if (errors.length > 0) {
-      notifications.show({
-        message: `${errors.join(", ")} ${errors.length === 1 ? "is" : "are"} required`,
-        color: "orange",
-      });
+    if (addressError || pinError || phoneError) {
+      setShowErrors(true);
       return;
     }
 
@@ -71,6 +75,7 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
         })),
       });
       setInitialLocationAndContactSettings(locationAndContactSettings);
+      setShowErrors(false);
 
       notifications.show({
         message: "Location and Contact settings updated successfully.",
@@ -101,12 +106,10 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
     <Container p={0} maw={1024} h="100%">
       <Stack>
         {/* Header */}
-        <Group>
-          <Box>
-            <Title order={2}>Location & Contact</Title>
-            <Text c="dimmed">Update studio address and contact information</Text>
-          </Box>
-        </Group>
+        <SettingsHeader
+          title="Location & Contact"
+          description="Update studio address and contact information"
+        />
 
         <Paper p={{ base: "sm", xs: "xl" }} shadow="xl" radius="sm">
           <Stack gap="lg">
@@ -133,6 +136,8 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
 
               <Textarea
                 size="md"
+                aria-label="Studio address"
+                error={showErrors && addressError}
                 value={locationAndContactSettings.SPECIFIC_ADDRESS}
                 onChange={(e) => {
                   const value = e.currentTarget.value;
@@ -169,6 +174,7 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
 
               <TextInput
                 size="md"
+                aria-label="Map location"
                 value={locationAndContactSettings.PIN_LOCATION}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   const value = e.currentTarget.value;
@@ -179,14 +185,7 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
                   }));
                 }}
                 placeholder="Paste Google Maps URL here"
-                error={
-                  locationAndContactSettings.PIN_LOCATION &&
-                  !/^https?:\/\/(www\.)?google\.com\/maps/.test(
-                    locationAndContactSettings.PIN_LOCATION,
-                  )
-                    ? "Must be a valid Google Maps link"
-                    : undefined
-                }
+                error={(showErrors || Boolean(PIN_LOCATION)) && pinError}
               />
 
               {locationAndContactSettings.PIN_LOCATION && (
@@ -227,6 +226,8 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
               </Group>
 
               <TextInput
+                aria-label="Contact number"
+                error={showErrors && phoneError}
                 value={locationAndContactSettings.CONTACT_NUMBER}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   let value = e.currentTarget.value;
@@ -271,6 +272,7 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
 
               <TextInput
                 type="email"
+                aria-label="Contact email"
                 value={locationAndContactSettings.EMAIL}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   const value = e.currentTarget.value.trim();
@@ -285,17 +287,11 @@ const LocationContactPage = ({ locationAndContactData }: Props) => {
             </Paper>
 
             {/* Save Button */}
-            <Flex align="center" justify="flex-end">
-              <Button
-                size="md"
-                leftSection={<IconDeviceFloppy size={18} />}
-                onClick={handleSave}
-                loading={isLoading}
-                disabled={isEqual(initialLocationAndContactSettings, locationAndContactSettings)}
-              >
-                Save
-              </Button>
-            </Flex>
+            <SettingsSaveBar
+              dirty={!isEqual(initialLocationAndContactSettings, locationAndContactSettings)}
+              loading={isLoading}
+              onSave={handleSave}
+            />
           </Stack>
         </Paper>
       </Stack>

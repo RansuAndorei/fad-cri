@@ -1,8 +1,9 @@
 "use client";
 
 import { insertError } from "@/app/actions";
+import { FormPageSkeleton } from "@/app/components/Skeletons/Skeletons";
 import PasswordInputWithStrengthMeter from "@/app/sign-up/components/PasswordInputWithStrengthMeter";
-import { useUserData } from "@/stores/useUserStore";
+import { useUserData, useUserIsLoading } from "@/stores/useUserStore";
 import { isAppError } from "@/utils/functions";
 import { supabaseClient } from "@/utils/supabase/client";
 import { SignUpFormValues } from "@/utils/types";
@@ -32,6 +33,7 @@ const ResetPasswordPage = () => {
   const pathname = usePathname();
   const router = useRouter();
   const userData = useUserData();
+  const isAccountLoading = useUserIsLoading();
   const isMobile = useMediaQuery("(max-width: 992px)");
   const computedColorScheme = useComputedColorScheme();
   const isDark = computedColorScheme === "dark";
@@ -101,6 +103,10 @@ const ResetPasswordPage = () => {
       setIsLoading(false);
     }
   };
+
+  if (isAccountLoading) {
+    return <FormPageSkeleton label="Loading password reset" sections={1} />;
+  }
 
   return (
     <Box
