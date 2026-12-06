@@ -90,6 +90,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
   const [currentMonth, setCurrentMonth] = useState(moment(serverTime));
   const [agendaDate, setAgendaDate] = useState(serverTime.slice(0, 10));
+  const [scrollTargetDate, setScrollTargetDate] = useState<string | null>(null);
   const [days, setDays] = useState<DayWithScheduleType[]>([]);
   const [isFetching, setIsFetching] = useState(true);
   const [blockedSchedules, setBlockedSchedules] = useState<BlockedScheduleTableRow[]>([]);
@@ -200,6 +201,14 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
     return () => controller.abort();
   }, [fetchScheduleInitialData]);
 
+  useEffect(() => {
+    if (isFetching || !scrollTargetDate) return;
+    document
+      .getElementById(`calendar-day-${scrollTargetDate}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    queueMicrotask(() => setScrollTargetDate(null));
+  }, [isFetching, scrollTargetDate]);
+
   const scheduleSlotByDay = useMemo(() => {
     const grouped: Record<string, string[]> = {};
     for (const slot of scheduleSlot) {
@@ -242,6 +251,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       setCurrentMonth(today);
     }
     setAgendaDate(today.format(DATE_FORMAT));
+    setScrollTargetDate(today.format(DATE_FORMAT));
   };
 
   const handleAppointmentClick = async (appointmentId: string, user: UserTableRow) => {
@@ -565,10 +575,14 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
       <DatePickerInput
         hiddenFrom="lg"
-        label="Agenda date"
+        label="Jump to date"
         mb="md"
         value={agendaDate}
-        onChange={(value) => value && setAgendaDate(value)}
+        onChange={(value) => {
+          if (!value) return;
+          setAgendaDate(value);
+          setScrollTargetDate(value);
+        }}
         minDate={currentMonth.clone().startOf("month").format(DATE_FORMAT)}
         maxDate={currentMonth.clone().endOf("month").format(DATE_FORMAT)}
         valueFormat="dddd, MMM D, YYYY"
@@ -642,7 +656,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       <Grid columns={7} gutter="xs">
         {isFetching &&
           Array.from({ length: 14 }).map((_, i) => (
-            <Grid.Col key={i} span={{ base: 7, lg: 1 }} visibleFrom={i === 0 ? undefined : "lg"}>
+            <Grid.Col key={i} span={{ base: 7, lg: 1 }} visibleFrom={i < 3 ? undefined : "lg"}>
               <Skeleton height={160} />
             </Grid.Col>
           ))}
@@ -683,8 +697,10 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
             return (
               <Grid.Col
                 key={dateKey}
+                id={isCurrentMonth ? `calendar-day-${dateKey}` : undefined}
                 span={{ base: 7, lg: 1 }}
-                visibleFrom={dateKey === agendaDate ? undefined : "lg"}
+                visibleFrom={isCurrentMonth ? undefined : "lg"}
+                style={{ scrollMarginTop: 80 }}
               >
                 <Card
                   withBorder
