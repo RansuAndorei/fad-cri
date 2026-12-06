@@ -574,7 +574,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       </Card>
 
       <DatePickerInput
-        hiddenFrom="lg"
+        hiddenFrom="md"
         label="Jump to date"
         mb="md"
         value={agendaDate}
@@ -642,7 +642,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       </Card>
 
       {/* Day Headers */}
-      <Grid columns={7} gutter="xs" mt="xl" visibleFrom="lg" mb="xs">
+      <Grid columns={7} gutter="xs" mt="xl" visibleFrom="md" mb="xs">
         {DAYS_OF_THE_WEEK.map((day) => (
           <Grid.Col key={day} span={1}>
             <Text ta="center" fw={600} c="dimmed">
@@ -656,7 +656,7 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
       <Grid columns={7} gutter="xs">
         {isFetching &&
           Array.from({ length: 14 }).map((_, i) => (
-            <Grid.Col key={i} span={{ base: 7, lg: 1 }} visibleFrom={i < 3 ? undefined : "lg"}>
+            <Grid.Col key={i} span={{ base: 7, md: 1 }} visibleFrom={i < 3 ? undefined : "md"}>
               <Skeleton height={160} />
             </Grid.Col>
           ))}
@@ -698,8 +698,8 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
               <Grid.Col
                 key={dateKey}
                 id={isCurrentMonth ? `calendar-day-${dateKey}` : undefined}
-                span={{ base: 7, lg: 1 }}
-                visibleFrom={isCurrentMonth ? undefined : "lg"}
+                span={{ base: 7, md: 1 }}
+                visibleFrom={isCurrentMonth ? undefined : "md"}
                 style={{ scrollMarginTop: 80 }}
               >
                 <Card
@@ -755,10 +755,10 @@ const CalendarPage = ({ scheduleSlot, serverTime }: Props) => {
 
                   <Group justify="space-between" mb={4} style={{ position: "relative", zIndex: 1 }}>
                     <Text fw={600} c={isDayBlocked ? "red" : "dimmed"}>
-                      <Box component="span" visibleFrom="lg">
+                      <Box component="span" visibleFrom="md">
                         {day.format("D")}
                       </Box>
-                      <Box component="span" hiddenFrom="lg">
+                      <Box component="span" hiddenFrom="md">
                         {day.format("dddd, MMMM D")}
                       </Box>
                     </Text>
